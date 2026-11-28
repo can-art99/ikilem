@@ -1,0 +1,680 @@
+[
+[
+"Tavla",
+"Geleneksel · Orta Doğu",
+"Zar, pul ve biraz şansla oynanan; kahvehanelerin vazgeçilmez iki kişilik klasiği.",
+"Backgammon"
+],
+[
+"Okey",
+"Geleneksel · Türkiye",
+"Dört kişinin istekalara dizdiği taşlarla per ve seri kovaladığı Türkiye'nin en sevilen taş oyunu.",
+"Okey"
+],
+[
+"101 Okey",
+"Geleneksel · Türkiye",
+"Okey'in açma barajı ve puan hesabıyla oynanan, daha uzun ve stratejik çeşidi.",
+"Okey 101"
+],
+[
+"Satranç",
+"Geleneksel · Hindistan kökenli",
+"Altmış dört karede şahı köşeye sıkıştırma sanatı; şansın hiç olmadığı akıl oyunu.",
+"Chess"
+],
+[
+"Dama",
+"Geleneksel",
+"Taşları çaprazda değil düz atlatarak rakibi temizlemeye çalıştığın Türk daması.",
+"Turkish draughts"
+],
+[
+"Mangala",
+"Geleneksel · Orta Asya",
+"Çukurlara dağıtılan taşlarla oynanan, hesap ve sabır isteyen kadim zekâ oyunu.",
+"Mangala"
+],
+[
+"Go",
+"Geleneksel · Çin",
+"Siyah ve beyaz taşlarla tahtada toprak kapma savaşı; kuralı basit, derinliği sonsuz.",
+"Go (game)"
+],
+[
+"Domino",
+"Geleneksel",
+"Uçları eşleşen taşları sırayla dizerek elini ilk bitirmeye çalıştığın klasik.",
+"Dominoes"
+],
+[
+"Tombala",
+"Geleneksel",
+"Çekilen numaraları kartında işaretleyip ilk çinkoyu kovaladığın yılbaşı geleneği.",
+"Tombola"
+],
+[
+"Dokuz Taş",
+"Geleneksel",
+"Üçlü dizi kurup rakibin taşını aldığın, tarihi Roma'ya uzanan strateji oyunu.",
+"Nine men's morris"
+],
+[
+"Çin Daması",
+"Klasik · 1892",
+"Yıldız şeklindeki tahtada bilyeleri karşı köşeye atlatarak taşıdığın yarış.",
+"Chinese checkers"
+],
+[
+"Kızma Birader",
+"Klasik · Almanya",
+"Dört piyonunu eve ilk götürmeye çalışırken rakibini başa yolladığın aile klasiği.",
+"Mensch ärgere Dich nicht"
+],
+[
+"Yılan ve Merdiven",
+"Klasik · Hindistan kökenli",
+"Merdivenle tırmanıp yılanla aşağı kaydığın, tamamen zara bağlı çocukluk oyunu.",
+"Snakes and ladders"
+],
+[
+"Mahjong",
+"Geleneksel · Çin",
+"Desenli taşlarla setler kurduğun, dört kişilik Çin klasiği.",
+"Mahjong"
+],
+[
+"Rummikub",
+"Klasik · İsrail · 1977",
+"Sayılı taşlarla masadaki dizileri sürekli yeniden kurduğun okey akrabası.",
+"Rummikub"
+],
+[
+"Reversi",
+"Klasik",
+"Taşları iki yandan sıkıştırıp kendi rengine çevirdiğin siyah-beyaz düello.",
+"Reversi"
+],
+[
+"XOX",
+"Kâğıt kalem",
+"Üçü yan yana dizen kazanır; teneffüslerin en hızlı oyunu.",
+"Tic-tac-toe"
+],
+[
+"Pişti",
+"İskambil · Türkiye",
+"Masadaki kartı aynısıyla ya da valeyle alıp pişti yaptığın, en bilinen kâğıt oyunu.",
+"Pişti"
+],
+[
+"Batak",
+"İskambil · Türkiye",
+"İhaleyi alan kozu belirler; söylediği eli yapamayan batar.",
+"Batak (card game)"
+],
+[
+"King",
+"İskambil · Türkiye",
+"Rıfkı, kız, erkek ve koz partileriyle dört kişilik uzun soluklu kâğıt oyunu.",
+"King (card game)"
+],
+[
+"Konken",
+"İskambil",
+"Elindeki kartlardan per ve seri yapıp ilk bitirmeye çalıştığın rami çeşidi.",
+"Conquian"
+],
+[
+"Briç",
+"İskambil",
+"Eşlerin ihaleyle anlaştığı, dünya şampiyonaları yapılan zihin sporu.",
+"Contract bridge"
+],
+[
+"Poker",
+"İskambil",
+"Blöf, sabır ve olasılık hesabının buluştuğu dünyaca ünlü kart oyunu.",
+"Poker"
+],
+[
+"Papaz Kaçtı",
+"İskambil",
+"Eşleri atıp elinde papazla kalmamaya çalıştığın çocukluk oyunu.",
+"Old maid (card game)"
+],
+[
+"Pis Yedili",
+"İskambil",
+"Yedi çeken, as yön değiştirir; elini ilk bitiren kazanır.",
+"Crazy Eights"
+],
+[
+"Solitaire",
+"İskambil · Tek kişilik",
+"Kartları renk ve sıraya göre dizerek tek başına açtığın klasik sabır oyunu.",
+"Klondike (solitaire)"
+],
+[
+"Blackjack",
+"İskambil",
+"Yirmi bire en çok yaklaşan ama geçmeyen kazanır.",
+"Blackjack"
+],
+[
+"UNO",
+"Kart oyunu · 1971",
+"Renk ve sayı eşleştirip son kartında “UNO!” diye bağırmayı unutmadığın parti klasiği.",
+"Uno (card game)"
+],
+[
+"Monopoly",
+"Klasik · 1935",
+"Mülk alıp ev dikerek rakiplerini iflasa sürüklediğin dünyanın en ünlü emlak oyunu.",
+"Monopoly (game)"
+],
+[
+"Scrabble",
+"Kelime · 1938",
+"Harf taşlarıyla tahtaya kelime dizip katlı puanları kovaladığın kelime oyunu.",
+"Scrabble"
+],
+[
+"Tabu",
+"Parti · 1989",
+"Yasaklı kelimeleri söylemeden takım arkadaşına kelimeyi anlattığın kahkaha oyunu.",
+"Taboo (game)"
+],
+[
+"Risk",
+"Strateji · 1957",
+"Ordularını dünya haritasına yayıp kıtaları ele geçirmeye çalıştığın savaş oyunu.",
+"Risk (game)"
+],
+[
+"Cluedo",
+"Gizem · 1949",
+"Konaktaki cinayetin katilini, silahını ve odasını bulmaya çalıştığın dedektif oyunu.",
+"Cluedo"
+],
+[
+"Trivial Pursuit",
+"Bilgi · 1981",
+"Altı kategoride soruları bilip dilimleri topladığın genel kültür yarışı.",
+"Trivial Pursuit"
+],
+[
+"Pictionary",
+"Parti · 1985",
+"Kelimeyi çizerek anlattığın, çizim yeteneğinin değil hızın konuştuğu oyun.",
+"Pictionary"
+],
+[
+"Jenga",
+"Beceri · 1983",
+"Kuleden tahta blokları çekip tepesine koyarken kuleyi yıkmamaya çalıştığın gerilim.",
+"Jenga"
+],
+[
+"Catan",
+"Modern · 1995",
+"Ada kaynaklarıyla yol, köy ve şehir kurduğun; takasın her şey olduğu modern klasik.",
+"Catan"
+],
+[
+"Carcassonne",
+"Modern · 2000",
+"Karolarla Orta Çağ Fransası'nı döşeyip şehir, yol ve manastır kurduğun oyun.",
+"Carcassonne (board game)"
+],
+[
+"Ticket to Ride",
+"Modern · 2004",
+"Kartları toplayıp şehirler arası tren hatları döşediğin rota yarışı.",
+"Ticket to Ride (board game)"
+],
+[
+"Pandemic",
+"Modern · 2008",
+"Salgınları birlikte durdurmaya çalıştığınız iş birliği oyunu.",
+"Pandemic (board game)"
+],
+[
+"Dixit",
+"Modern · 2008",
+"Rüya gibi resimli kartları tek kelimeyle anlattığın hayal gücü oyunu.",
+"Dixit (board game)"
+],
+[
+"Codenames",
+"Parti · 2015",
+"Tek kelimelik ipuçlarıyla takımına doğru ajanları buldurduğun kelime oyunu.",
+"Codenames (board game)"
+],
+[
+"Azul",
+"Modern · 2017",
+"Renkli karoları çekip saray duvarını desenlerle süslediğin zarif oyun.",
+"Azul (board game)"
+],
+[
+"Splendor",
+"Modern · 2014",
+"Değerli taş fişleriyle kart alıp soyluları kendine çektiğin ticaret oyunu.",
+"Splendor (game)"
+],
+[
+"7 Wonders",
+"Modern · 2010",
+"Kart seçip yan yana aktararak antik bir uygarlık ve harikasını kurduğun oyun.",
+"7 Wonders (board game)"
+],
+[
+"Exploding Kittens",
+"Kart · 2015",
+"Patlayan kediyi çekmemek için kartlarla kaçtığın hızlı ve absürt kart oyunu.",
+"Exploding Kittens"
+],
+[
+"Dobble",
+"Parti · 2009",
+"İki kart arasındaki tek ortak resmi herkesten önce bulduğun hız oyunu.",
+"Spot It!"
+],
+[
+"Mastermind",
+"Klasik · 1970",
+"Renkli çivilerle rakibin gizli şifresini ipuçlarıyla çözdüğün mantık oyunu.",
+"Mastermind (board game)"
+],
+[
+"Dört Bir Arada",
+"Klasik · 1974",
+"Pulları dikey ızgaraya atıp dördünü yan yana getirmeye çalıştığın oyun.",
+"Connect Four"
+],
+[
+"Amiral Battı",
+"Klasik",
+"Gizli ızgaradaki gemileri koordinat söyleyerek tek tek batırdığın deniz savaşı.",
+"Battleship (game)"
+],
+[
+"Twister",
+"Beceri · 1966",
+"Renkli dairelere el ve ayakla uzanırken düğüm olduğun hareketli parti oyunu.",
+"Twister (game)"
+],
+[
+"Ameliyat",
+"Beceri · 1965",
+"Cımbızla organları vızıldatmadan çıkarmaya çalıştığın el sabitliği oyunu.",
+"Operation (game)"
+],
+[
+"Stratego",
+"Strateji · 1946",
+"Gizli rütbeli askerlerle rakibin bayrağını ele geçirmeye çalıştığın savaş oyunu.",
+"Stratego"
+],
+[
+"Yahtzee",
+"Zar · 1956",
+"Beş zarla full, kent ve beşli kovaladığın şans ve karar oyunu.",
+"Yahtzee"
+],
+[
+"Kim Bu?",
+"Klasik · 1979",
+"Evet-hayır sorularıyla rakibin gizli karakterini tahmin ettiğin yüz bulmaca oyunu.",
+"Guess Who?"
+],
+[
+"Labirent",
+"Modern · 1986",
+"Koridor karolarını kaydırıp hazineye giden yolu değiştirdiğin hareketli labirent.",
+"Labyrinth (board game)"
+],
+[
+"Vampir Köylü",
+"Parti · Rol saklama",
+"Gece vampirler avlanır, gündüz köy oylamayla suçluyu arar; arkadaş gruplarının efsanesi.",
+"Mafia (party game)"
+],
+[
+"Avalon",
+"Parti · 2012",
+"Kral Arthur'un şövalyeleri arasında gizli hainleri bulmaya çalıştığın sosyal çıkarım oyunu.",
+"The Resistance (game)"
+],
+[
+"Secret Hitler",
+"Parti · 2016",
+"Liberaller ve gizli faşistler arasında güven ve yalan savaşı.",
+"Secret Hitler"
+],
+[
+"Coup",
+"Kart · 2012",
+"Blöfle rakiplerinin etkisini tek tek yok ettiğin kısa ve sert kart oyunu.",
+"Coup (card game)"
+],
+[
+"Love Letter",
+"Kart · 2012",
+"On altı kartla prensese aşk mektubunu ulaştırmaya çalıştığın mini oyun.",
+"Love Letter (card game)"
+],
+[
+"Sushi Go!",
+"Kart · 2013",
+"Elden ele geçen kartlarla en lezzetli suşi tabağını kurduğun hafif oyun.",
+"Sushi Go!"
+],
+[
+"King of Tokyo",
+"Zar · 2011",
+"Dev canavarlarla Tokyo'yu ele geçirmek için zar attığın kaotik oyun.",
+"King of Tokyo"
+],
+[
+"Munchkin",
+"Kart · 2001",
+"Zindanlarda canavar kesip eşya toplarken arkadaşlarını sabote ettiğin parodi oyunu.",
+"Munchkin (card game)"
+],
+[
+"Bang!",
+"Kart · 2002",
+"Şerif, haydut ve hainin gizli rollerle çatıştığı Vahşi Batı düellosu.",
+"Bang! (card game)"
+],
+[
+"Sabotaj",
+"Kart · 2004",
+"Madende altın arayan cücelerin arasında gizli sabotajcıyı bulduğun oyun.",
+"Saboteur (card game)"
+],
+[
+"Hanabi",
+"Kart · 2010",
+"Kendi kartlarını göremeden birlikte havai fişek gösterisi kurduğunuz iş birliği oyunu.",
+"Hanabi (card game)"
+],
+[
+"Kingdomino",
+"Modern · 2016",
+"Domino gibi karolarla kendi küçük krallığını kurduğun hızlı aile oyunu.",
+"Kingdomino"
+],
+[
+"Patchwork",
+"Modern · 2014",
+"Kumaş parçalarını yerleştirip en güzel yorganı diktiğin iki kişilik bulmaca.",
+"Patchwork (board game)"
+],
+[
+"Puerto Rico",
+"Modern · 2002",
+"Plantasyon, bina ve gemilerle sömürge ekonomisi kurduğun strateji klasiği.",
+"Puerto Rico (board game)"
+],
+[
+"Agricola",
+"Modern · 2007",
+"Çiftliğini büyütüp aileni doyurmaya çalıştığın derin işçi yerleştirme oyunu.",
+"Agricola (board game)"
+],
+[
+"Power Grid",
+"Modern · 2004",
+"Santral alıp şehirleri elektrik ağına bağladığın ekonomi oyunu.",
+"Power Grid"
+],
+[
+"Dominion",
+"Modern · 2008",
+"Desteni oyun içinde kurduğun ilk ve en ünlü deste geliştirme oyunu.",
+"Dominion (card game)"
+],
+[
+"Small World",
+"Modern · 2009",
+"Çöküşe giden fantastik ırklarla küçük bir dünyayı paylaşmaya çalıştığın oyun.",
+"Small World (board game)"
+],
+[
+"Mysterium",
+"Modern · 2015",
+"Bir hayaletin rüya kartlarıyla cinayeti çözmeye çalıştığınız iş birliği oyunu.",
+"Mysterium (board game)"
+],
+[
+"Arkham Horror",
+"Modern · 1987",
+"Lovecraft evreninde kadim kötülüklere karşı birlikte savaştığınız korku oyunu.",
+"Arkham Horror"
+],
+[
+"Terraforming Mars",
+"Modern · 2016",
+"Şirketlerin Mars'ı yaşanabilir hâle getirmek için yarıştığı strateji oyunu.",
+"Terraforming Mars (board game)"
+],
+[
+"Wingspan",
+"Modern · 2019",
+"Kuş kartlarıyla doğal yaşam alanları kurduğun zarif motor oyunu.",
+"Wingspan (board game)"
+],
+[
+"Gloomhaven",
+"Modern · 2017",
+"Kampanya boyunca karakterlerini geliştirdiğin dev zindan macerası.",
+"Gloomhaven"
+],
+[
+"Scythe",
+"Modern · 2016",
+"Alternatif 1920'ler Avrupa'sında dev robotlarla toprak ve kaynak savaşı.",
+"Scythe (board game)"
+],
+[
+"Root",
+"Modern · 2018",
+"Ormanın hâkimiyeti için birbirinden çok farklı oynayan hayvan grupları.",
+"Root (board game)"
+],
+[
+"Brass",
+"Modern · 2007",
+"Sanayi Devrimi İngiltere'sinde kanal, demiryolu ve fabrika kurduğun ekonomi oyunu.",
+"Brass (board game)"
+],
+[
+"Twilight Imperium",
+"Modern · 1997",
+"Galaksinin tahtı için diplomasi ve savaşla geçen saatler süren uzay destanı.",
+"Twilight Imperium"
+],
+[
+"Cascadia",
+"Modern · 2021",
+"Doğa karoları ve hayvan jetonlarıyla Kuzeybatı Pasifik'i kurduğun bulmaca oyunu.",
+"Cascadia (board game)"
+],
+[
+"Takenoko",
+"Modern · 2011",
+"İmparatorun pandası için bambu bahçesi yetiştirdiğin sevimli oyun.",
+"Takenoko"
+],
+[
+"Jaipur",
+"Kart · 2009",
+"Hindistan pazarında deve ve mallarla takas yaptığın iki kişilik ticaret oyunu.",
+"Jaipur (card game)"
+],
+[
+"Qwirkle",
+"Modern · 2006",
+"Renk ve şekil eşleştirerek sıralar kurduğun basit ama akıllı karo oyunu.",
+"Qwirkle"
+],
+[
+"Blokus",
+"Modern · 2000",
+"Renkli parçaları köşeden köşeye ekleyerek tahtada yer kaptığın oyun.",
+"Blokus"
+],
+[
+"Dungeons & Dragons",
+"Rol yapma · 1974",
+"Zar ve hayal gücüyle bir anlatıcının kurduğu dünyada maceraya atıldığın efsane.",
+"Dungeons & Dragons"
+],
+[
+"Magic: The Gathering",
+"Kart · 1993",
+"Kendi büyü desteni kurup rakip büyücüyle düello ettiğin koleksiyon kart oyunu.",
+"Magic: The Gathering"
+],
+[
+"Pokémon Kart Oyunu",
+"Kart · 1996",
+"Pokémon destenle rakibinin ödül kartlarını toplamaya çalıştığın koleksiyon oyunu.",
+"Pokémon Trading Card Game"
+],
+[
+"Yu-Gi-Oh!",
+"Kart · 1999",
+"Canavar, büyü ve tuzak kartlarıyla oynanan ünlü koleksiyon kart oyunu.",
+"Yu-Gi-Oh! Trading Card Game"
+],
+[
+"Bilardo",
+"Masa sporu",
+"Istaka ve toplarla oynanan, kafelerin ve salonların klasik masa oyunu.",
+"Carom billiards"
+],
+[
+"Langırt",
+"Masa sporu",
+"Çubuklara dizili oyuncuları çevirerek gol attığın masa futbolu.",
+"Table football"
+],
+[
+"Masa Tenisi",
+"Masa sporu",
+"Küçük top ve raketlerle oynanan hızlı refleks oyunu.",
+"Table tennis"
+],
+[
+"Air Hockey",
+"Masa sporu",
+"Hava yastığında kayan diski rakibin kalesine sokmaya çalıştığın salon oyunu.",
+"Air hockey"
+],
+[
+"Dart",
+"Salon oyunu",
+"Oku hedef tahtasına fırlatıp puan saydığın birahane ve kafe klasiği.",
+"Darts"
+],
+[
+"Mancala Kalah",
+"Geleneksel",
+"Mangala ailesinin dünyada en çok bilinen, altı çukurlu kalah çeşidi.",
+"Kalah"
+],
+[
+"Kelime Avı (Boggle)",
+"Kelime · 1972",
+"Karışık harf küplerinden süre bitmeden kelime çıkardığın hız oyunu.",
+"Boggle"
+],
+[
+"İsim Şehir Hayvan",
+"Kâğıt kalem",
+"Seçilen harfle başlayan isim, şehir, hayvan ve daha fazlasını en hızlı yazan kazanır.",
+"Categories (game)"
+],
+[
+"Adam Asmaca",
+"Kâğıt kalem",
+"Harf tahmin ederek gizli kelimeyi adam asılmadan bulmaya çalıştığın oyun.",
+"Hangman (game)"
+],
+[
+"Kutu Kapatma (Noktalar)",
+"Kâğıt kalem",
+"Noktaları birleştirip kutuları kapattığın sıra tabanlı kâğıt oyunu.",
+"Dots and boxes"
+],
+[
+"Kerplunk",
+"Beceri · 1967",
+"Çubukları çekerken bilyeleri düşürmemeye çalıştığın gerilimli çocuk oyunu.",
+"Ker-Plunk"
+],
+[
+"Aç Su Aygırları",
+"Beceri · 1978",
+"Kolu basıp su aygırına en çok bilyeyi yedirmeye çalıştığın gürültülü yarış.",
+"Hungry Hungry Hippos"
+],
+[
+"Korsan Fıçısı",
+"Beceri · 1975",
+"Fıçıya kılıç sapladıkça korsanın fırlamasını beklediğin şans oyunu.",
+"Pop-up Pirate"
+],
+[
+"Hızlı Bardak (Speed Cups)",
+"Parti · 2013",
+"Renkli bardakları karttaki diziliş gibi herkesten önce dizdiğin refleks oyunu.",
+"Speed Cups"
+],
+[
+"Ganz Schön Clever",
+"Zar · 2018",
+"Zar sonuçlarını renk renk puan tablosuna yazdığın akıllı roll-and-write.",
+"Ganz schön clever"
+],
+[
+"Halli Galli",
+"Kart · 1990",
+"Aynı meyveden beş tane görünce zile herkesten önce bastığın hız oyunu.",
+"Halli Galli"
+],
+[
+"Bohnanza",
+"Kart · 1997",
+"Fasulye tarlalarını ekip takasla hasat ettiğin pazarlık oyunu.",
+"Bohnanza"
+],
+[
+"Citadels",
+"Kart · 2000",
+"Gizli karakter seçimleriyle Orta Çağ şehrini en güzel kurmaya çalıştığın oyun.",
+"Citadels (card game)"
+],
+[
+"Spirit Island",
+"Modern · 2017",
+"Adanın ruhları olarak sömürgecileri birlikte püskürttüğünüz iş birliği oyunu.",
+"Spirit Island (board game)"
+],
+[
+"Everdell",
+"Modern · 2018",
+"Orman hayvanlarıyla dev ağacın altında şehir kurduğun sevimli strateji oyunu.",
+"Everdell"
+],
+[
+"Betrayal at House on the Hill",
+"Modern · 2004",
+"Lanetli konağı keşfederken içinizden birinin hain çıktığı korku oyunu.",
+"Betrayal at House on the Hill"
+]
+]
