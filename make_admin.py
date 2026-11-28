@@ -3,6 +3,12 @@
 import re, pathlib
 d = pathlib.Path(__file__).parent
 s = (d / 'index.html').read_text(encoding='utf-8')
+# Önbellek kırıcı: yerel dosyalara içeriklerinin özetini sürüm olarak ekle (dosya değişince adres değişir, tarayıcı yenisini alır)
+import hashlib
+for f in ['style.css', 'config.js', 'seed-data.js', 'tr-map.js', 'app.js']:
+    v = hashlib.sha1((d / f).read_bytes()).hexdigest()[:10]
+    s = re.sub(r'(href|src)="' + re.escape(f) + r'(\?v=[0-9a-f]+)?"', lambda m: f'{m.group(1)}="{f}?v={v}"', s)
+(d / 'index.html').write_text(s, encoding='utf-8')
 rep = [
   ('<title>İkilem</title>', '<title>İkilem · Yönetim</title>'),
   ('<link rel="apple-touch-icon" href="icon-180.png" id="touchicon">', '<link rel="apple-touch-icon" href="icon-admin-180.png" id="touchicon">'),
