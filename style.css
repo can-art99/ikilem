@@ -680,3 +680,22 @@ body.noscroll{overflow:hidden}
 .istep ol b{color:var(--ink)}
 .kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border:1px solid var(--ln);border-radius:7px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap}
 .kbd svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Masaüstü: daha geniş sayfa, devam eden düellolar alt alta, daha büyük harita (telefon görünümü değişmez) */
+@media(min-width:901px){
+  #live{grid-template-columns:minmax(0,1fr)}
+  #live .hd2{flex-direction:row;align-items:center;gap:12px}
+  #live .av{width:52px;height:52px;font-size:18px;border-radius:14px}
+  #live .side h3{font-size:clamp(18px,2.2vw,24px)}
+  #live .desc{font-size:15px}
+  #live .q blockquote{font-size:16px}
+  #live .media.slim{height:84px}
+}
+@media(min-width:1300px){
+  .hd,main,footer{max-width:min(1560px,94vw)}
+  .sgrid{grid-template-columns:minmax(0,2.1fr) minmax(360px,1fr)}
+  .filters>*{max-width:760px}
+}
+/* Akıcı geçişler: ekran dışındaki kartlar ve uzun listeler kaydırılana kadar çizilmez */
+#live>.duel{content-visibility:auto;contain-intrinsic-size:auto 340px}
+#done>*{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.cands>li{content-visibility:auto;contain-intrinsic-size:auto 96px}

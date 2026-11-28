@@ -529,7 +529,21 @@ function pRow(p, admin) {
   ${admin ? `<div class="acts"><button class="btn sm" data-ok="${esc(p.id)}">Onayla</button><button class="btn ghost sm" data-no="${esc(p.id)}">Reddet</button></div>` : `<span class="st st-${esc(p.status)}">${ST[p.status] || esc(p.status)}</span>`}</div>`;
 }
 
-async function rKesfet() { const [a, c, tours, dv, pr] = await Promise.all([api.duels('active'), api.duels('closed'), api.tournaments(), api.me() ? api.myDuelVotes() : Promise.resolve([]), api.me() ? api.myCupPredictions().catch(() => []) : Promise.resolve([])]); ui.active = a; ui.closed = c; ui.tours = tours; ui.dv = dv; ui.cupPred = {}; (pr || []).forEach(x => { ui.cupPred[x.tournament_id] = x; }); paintKesfet(); }
+// Hafıza: son veriyi tut, ekranı anında çiz, sunucudan gelen yeni veri farklıysa sessizce güncelle
+const C = { m: new Map(),
+  has(k) { return this.m.has(k); }, get(k) { return this.m.get(k)?.v; },
+  fresh(k, ms = 15000) { const e = this.m.get(k); return !!e && Date.now() - e.t < ms; },
+  set(k, v) { const s = JSON.stringify(v), e = this.m.get(k), ch = !e || e.s !== s; this.m.set(k, { v, s, t: Date.now() }); return ch; },
+  clear(p) { for (const k of [...this.m.keys()]) if (!p || k.startsWith(p)) this.m.delete(k); } };
+const cached = async (k, ms, fn) => { if (C.fresh(k, ms)) return C.get(k); const v = await fn(); C.set(k, v); return v; };
+async function rKesfet() {
+  if (ui.active) paintKesfet();
+  const res = await Promise.all([api.duels('active'), api.duels('closed'), api.tournaments(), api.me() ? api.myDuelVotes() : Promise.resolve([]), api.me() ? api.myCupPredictions().catch(() => []) : Promise.resolve([])]);
+  const [a, c, tours, dv, pr] = res, ch = C.set('kesfet', res);
+  if (!ch && ui.active) return;
+  ui.active = a; ui.closed = c; ui.tours = tours; ui.dv = dv; ui.cupPred = {}; (pr || []).forEach(x => { ui.cupPred[x.tournament_id] = x; });
+  if (ui.v === 'duello') paintKesfet();
+}
 function refreshPts() { const k = todayKey(); if (ui.ptsDay === k) return; ui.ptsDay = k; setTimeout(async () => { try { await api.myPoints(); } catch (e) { } renderUser(); }, 400); }
 function paintKesfet() {
   const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
@@ -550,14 +564,14 @@ async function rLider() {
   if (mode === 'kisi') {
     const dd = ui.lbDays ?? 7;
     $('#tabs').innerHTML = `<div class="subs"><button type="button" class="fsub ${dd === 7 ? 'on' : ''}" data-lbd="7">Bu hafta</button><button type="button" class="fsub ${dd === 30 ? 'on' : ''}" data-lbd="30">Bu ay</button><button type="button" class="fsub ${dd === 0 ? 'on' : ''}" data-lbd="0">Tüm zamanlar</button></div>`;
-    const us = await api.pointsBoard(dd), me = api.me();
+    const us = await cached('pb' + dd, 30000, () => api.pointsBoard(dd)), me = api.me();
     $('#lb').innerHTML = us.length ? us.map((u, i) => { const L = lvl(u.total); return `<li class="lr ur ${L.i >= 5 ? 'gold' : ''} ${i === 0 ? 'first' : ''} ${me && me.username === u.username ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="lvb l${L.i}">${ico('star')}</span><div><b>@${esc(u.username)}</b><span class="mut">${esc(L.name)}</span></div><div class="elo"><b>${Number(u.pts).toLocaleString('tr')}</b><span class="mut pu">yıldız</span></div></li>`; }).join('')
       : '<li class="empty">Bu dönemde henüz yıldız kazanan yok. Oy ver, ilk sen ol.</li>';
     return;
   }
   const lg = gOfCat(ui.lb) || GROUPS[0];
   $('#tabs').innerHTML = filterHtml(GROUPS.filter(g => g.cats.length), lg.k, lg.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })), ui.lb);
-  const ws = await api.board(ui.lb);
+  const ws = await cached('lb' + ui.lb, 30000, () => api.board(ui.lb));
   if (!ws.length) { $('#lb').innerHTML = '<li class="empty">Bu kategoride henüz eser yok.</li>'; return; }
   const mx = ws[0].elo, mn = ws[ws.length - 1].elo;
   $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b>${esc(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
@@ -854,7 +868,7 @@ function cityBar(sel) {
     : '<button class="btn sm" type="button" data-act="city">Şehrini seç</button>';
 }
 const cityOpts = sel => '<option value="0">Türkiye geneli</option>' + MAP.names.map((n, i) => [n, i + 1]).sort((x, y) => x[0].localeCompare(y[0], 'tr')).map(([n, i]) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
-async function rSehirler() {
+async function rSehirler(force) {
   cityBar('#citybar');
   const ts = await getTopics(); if (!ts.length) { $('#rankp').innerHTML = '<p class="empty">Henüz açık konu yok.</p>'; return; }
   if (ui.topicSlug) { const t0 = ts.find(t => t.slug === ui.topicSlug); if (t0) ui.st = t0.id; ui.topicSlug = null; }
@@ -862,19 +876,35 @@ async function rSehirler() {
   if (ui.city == null) ui.city = 0;
   const cur = ts.find(x => x.id === ui.st), tg = gOfTopic(cur.slug), tgs = GROUPS.filter(g => ts.some(x => g.tp.includes(x.slug)));
   $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
-  const t = ts.find(x => x.id === ui.st);
-  const [win, mine] = await Promise.all([api.cityWinners(t.id), api.myNational()]);
-  ui.mineNat = mine;
+  const t = ts.find(x => x.id === ui.st), kW = 'cw' + t.id;
+  if (C.has(kW) && C.has('mine')) { ui.mineNat = C.get('mine'); paintMap(t, C.get(kW)); }
+  const need = force || !C.fresh(kW) || !C.fresh('mine');
+  await Promise.all([rankPanel(t, force), need && Promise.all([api.cityWinners(t.id), api.myNational()]).then(([win, mine]) => {
+    const cw = C.set(kW, win), cm = C.set('mine', mine); ui.mineNat = mine;
+    if (ui.v !== 'turkiye' || ui.st !== t.id) return;
+    if (cw || !$('#smap').firstChild) paintMap(t, win);
+    if (cm) rankPanel(t);
+  })]);
+}
+function paintMap(t, win) {
   const W = Object.fromEntries(win.map(w => [w.city, w])), byId = Object.fromEntries(t.candidates.map(c => [c.id, c]));
   $('#smap').innerHTML = mapSvg(W, byId, ui.city);
   const wonBy = {}; win.forEach(w => { wonBy[w.candidate_id] = (wonBy[w.candidate_id] || 0) + 1; });
   $('#slegend').innerHTML = win.length ? [...t.candidates].filter(c => wonBy[c.id]).sort((a, b) => wonBy[b.id] - wonBy[a.id]).map(c => `<span><i style="background:${esc(c.color)}"></i>${esc(c.title)} <em>${wonBy[c.id]} ilde birinci</em></span>`).join('') : '';
   $('#smapnote').textContent = win.length ? `${win.length} ilde sayılan oy var. Bir ile dokununca o ilin sıralaması açılır.` : 'Bu konuda henüz sayılan oy yok. Oylar geldikçe iller birincinin rengine boyanır.';
-  await rankPanel(t);
 }
-async function rankPanel(t) {
-  const c = ui.city || 0, me = api.me(), my = (ui.mineNat || {})[t.id];
+async function rankPanel(t, force) {
+  const c = ui.city || 0, kR = `rs${t.id}|${c}`, kS = 'cs' + c, cur = () => ui.v === 'turkiye' && ui.st === t.id && (ui.city || 0) === c;
+  const have = C.has(kR) && (!c || C.has(kS));
+  if (have) paintRank(t, C.get(kR), c ? C.get(kS) : null);
+  if (have && !force && C.fresh(kR) && (!c || C.fresh(kS))) return;
   const [r, sm] = await Promise.all([api.results(t.id, c || null), c ? api.citySummary(c) : Promise.resolve(null)]);
+  const ch = C.set(kR, r) | (c ? C.set(kS, sm) : 0);
+  if ((ch || !have) && cur()) paintRank(t, r, sm);
+}
+function paintRank(t, r, sm) {
+  const c = ui.city || 0, me = api.me(), my = (ui.mineNat || {})[t.id];
+  const qv = $('#csq')?.value || '';
   const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < AGE_H * HR;
   const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
     : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 2 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
@@ -889,14 +919,15 @@ async function rankPanel(t) {
     <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
     <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 2 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
   }).join('');
-  const others = sm ? (await getTopics()).filter(x => x.id !== t.id).map(x => {
+  const others = sm ? (ui.topics || []).filter(x => x.id !== t.id).map(x => {
     const s = sm.find(y => y.topic_id === x.id), k = s && x.candidates.find(y => y.id === s.candidate_id);
     return `<div class="crow"><span class="k">${esc(SHORT[x.slug] || x.title)}</span><b>${k ? `<i style="background:${esc(k.color)}"></i><span>${esc(k.title)}</span>` : '<span class="mut">Henüz oy yok</span>'}</b><span class="p">${s ? `%${pct(s.votes, s.total)}` : ''}</span></div>`;
   }).join('') : '';
   $('#rankp').innerHTML = `<label class="cpick" for="cpick">Kapsam<select id="cpick">${cityOpts(c)}</select></label>
   <h2 class="rt">${c ? esc(cityName(c)) : 'Türkiye geneli'}</h2><p class="mut sm0">${esc(t.title)} · ${tot.toLocaleString('tr')} oy</p>
-  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands">${rows}</ol>${open ? '' : `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>`}
+  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands">${rows}</ol>${open ? '' : `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>`}
   ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
+  if (qv) $('#csq').dispatchEvent(new Event('input', { bubbles: true }));
 }
 const trq = x => String(x).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 document.addEventListener('input', e => {
@@ -915,7 +946,7 @@ async function natVote(tid, cid) {
   if (my && ui.confirm !== key) { ui.confirm = key; await rSehirler(); return; }
   ui.confirm = null;
   try { await api.castVote(tid, cid); toast(my ? 'Tercihin değiştirildi. Bu konudaki oyun artık kesin.' : 'Oy verildi.'); } catch (e) { toast(tr(e.message)); }
-  await rSehirler();
+  C.clear(); await rSehirler(true);
 }
 function openCity() {
   const me = api.me(), o = MAP.names.map((n, i) => [n, i + 1]).sort((a, b) => a[0].localeCompare(b[0], 'tr'));
@@ -1303,7 +1334,7 @@ async function poll() {
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }
-  api.onAuth(ev => { if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); if (api.me() && !$('#intro').hidden) introDone(); render(); });
+  api.onAuth(ev => { C.clear(); if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); if (api.me() && !$('#intro').hidden) introDone(); render(); });
   if (RECOVERY && api.me()) setTimeout(() => openAuth('newpw'), 300);
   if (LINKERR) toast(LINKERR[1] === 'otp_expired' ? 'Bağlantının süresi dolmuş. Yeni bir bağlantı iste.' : 'Bağlantı geçersiz. Yeni bir bağlantı iste.');
   if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#duello');
