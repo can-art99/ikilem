@@ -654,3 +654,4 @@ body.noscroll{overflow:hidden}
 .kin input{flex:1;min-width:0}
 .kst{font-style:normal;font-weight:500;font-size:12px;color:var(--mut)}
 .kst.on{color:light-dark(#18794e,#4cc38a)}
+#ov{z-index:70}

@@ -975,11 +975,16 @@ function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttrib
 function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
 function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
 
-document.addEventListener('click', e => { const b = e.target.closest('[data-intro]'); if (!b) return;
-  try { localStorage.setItem('ikilem-intro', '1'); } catch (er) { }
-  $('#intro').hidden = true; document.body.classList.remove('noscroll'); window.scrollTo(0, 0);
-  if (b.dataset.intro === 'up' || b.dataset.intro === 'in') openAuth(b.dataset.intro); });
-document.addEventListener('click', e => { const a = e.target.closest('[data-legal-from-auth]'); if (!a) return; e.preventDefault(); ui.legalAuth = ui.mode; $('#ov').classList.remove('on'); location.hash = '#gizlilik'; window.scrollTo(0, 0); });
+// Tanıtım: yalnızca "Önce bir göz at" ya da giriş/üyelik tamamlanınca bir daha gösterilmez
+const introDone = () => { try { localStorage.setItem('ikilem-intro', '1'); } catch (er) { } hideIntro(); };
+const hideIntro = () => { $('#intro').hidden = true; document.body.classList.remove('noscroll'); };
+const showIntro = () => { $('#intro').hidden = false; document.body.classList.add('noscroll'); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-intro]'); if (!b) return; e.preventDefault();
+  const k = b.dataset.intro;
+  if (k === 'up' || k === 'in') return openAuth(k);
+  if (k === 'legal') { ui.introBack = true; hideIntro(); location.hash = '#gizlilik'; window.scrollTo(0, 0); return; }
+  introDone(); window.scrollTo(0, 0); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-legal-from-auth]'); if (!a) return; e.preventDefault(); ui.legalAuth = ui.mode; $('#ov').classList.remove('on'); if (!$('#intro').hidden) { ui.introBack = true; hideIntro(); } location.hash = '#gizlilik'; window.scrollTo(0, 0); });
 document.addEventListener('pointerdown', e => { const p = $('#npanel'); if (p && !p.hidden && !e.target.closest('#npanel,#notifBtn')) closeNotifs(); });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 document.addEventListener('click', async e => {
@@ -1017,7 +1022,7 @@ document.addEventListener('click', async e => {
     else if (t.dataset.hide) { await api.hideReason(Number(t.dataset.hide)); toast('Not gizlendi.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
     else if (t.dataset.gotoDuel) gotoDuel(Number(t.dataset.gotoDuel) || t.dataset.gotoDuel);
     else if (t.id === 'shclose') $('#shov').classList.remove('on');
-    else if (t.dataset.legalBack !== undefined) { const b = ui.legalAuth; ui.legalAuth = null; location.hash = '#' + (ui.legalFrom || 'duello'); window.scrollTo(0, 0); if (b) setTimeout(() => { openAuth(b); }, 120); }
+    else if (t.dataset.legalBack !== undefined) { const b = ui.legalAuth; ui.legalAuth = null; location.hash = '#' + (ui.introBack ? 'duello' : ui.legalFrom || 'duello'); if (ui.introBack) { ui.introBack = false; showIntro(); } window.scrollTo(0, 0); if (b) setTimeout(() => { openAuth(b); }, 120); }
     else if (t.id === 'pwchange') openAuth('newpw');
     else if (t.id === 'galrun') galRun(60, $('#galretry').checked);
     else if (t.dataset.galf) { ui.galF = t.dataset.galf; rGallery(); }
@@ -1226,7 +1231,7 @@ async function poll() {
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }
-  api.onAuth(ev => { if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); render(); });
+  api.onAuth(ev => { if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); if (api.me() && !$('#intro').hidden) introDone(); render(); });
   if (RECOVERY && api.me()) setTimeout(() => openAuth('newpw'), 300);
   if (LINKERR) toast(LINKERR[1] === 'otp_expired' ? 'Bağlantının süresi dolmuş. Yeni bir bağlantı iste.' : 'Bağlantı geçersiz. Yeni bir bağlantı iste.');
   if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#duello');
