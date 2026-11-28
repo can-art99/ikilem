@@ -65,13 +65,15 @@ const GROUPS = [
   { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'sair'] },
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci', 'sarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun'], tp: ['oyun'] },
-  { k: 'lezzet', l: 'Lezzet', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] }
+  { k: 'lezzet', l: 'Yiyecek', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] }
 ];
 const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
 const gOfTopic = s => GROUPS.find(g => g.tp.includes(s)) || GROUPS[0];
 // İki katmanlı filtre: üstte ekrana sığan grup sekmeleri, altta grubun alt seçenekleri (alt satıra geçer, kaydırma yok)
-const filterHtml = (groups, g, subs, s) => `<div class="seg2" role="tablist">${groups.map(x => `<button type="button" role="tab" aria-selected="${x.k === g}" class="${x.k === g ? 'on' : ''}" data-g="${esc(x.k)}">${esc(x.l)}</button>`).join('')}</div>`
-  + (subs.length > 1 ? `<div class="subs">${subs.map(x => `<button type="button" class="fsub ${String(x.k) === String(s) ? 'on' : ''}" data-s="${esc(x.k)}">${x.ic ? ico(x.ic) : ''}${esc(x.l)}</button>`).join('')}</div>` : '');
+// Filtre: renkli ana konular + altı çizili alt konu bağlantıları (her konunun kendi rengi var)
+const gcol = k => `--gc:var(--g-${esc(k)},var(--ink));--gt:var(--gt-${esc(k)},var(--bg))`;
+const filterHtml = (groups, g, subs, s) => `<div class="gchips" role="tablist">${groups.map(x => `<button type="button" role="tab" aria-selected="${x.k === g}" class="gchip ${x.k === g ? 'on' : ''}" style="${gcol(x.k)}" data-g="${esc(x.k)}"><i class="gd" aria-hidden="true"></i>${esc(x.l)}</button>`).join('')}</div>`
+  + (subs.length > 1 ? `<div class="slinks" style="${gcol(g)}">${subs.map(x => `<button type="button" class="slink ${String(x.k) === String(s) ? 'on' : ''}" aria-pressed="${String(x.k) === String(s)}" data-s="${esc(x.k)}">${esc(x.l)}</button>`).join('')}</div>` : '');
 const catOpts = () => Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 
 /* ---------- Demo veri katmanı (önizleme) ---------- */

@@ -256,7 +256,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 36px;color:var(
 .tbtn:hover{border-color:var(--ink)}
 .tbtn svg{width:18px;height:18px}
 .filters{position:sticky;top:var(--hh,61px);z-index:4;margin:0 calc(-1 * max(16px,4vw)) 18px;padding:8px max(16px,4vw) 10px;background:var(--bg)}
-.filters>*{max-width:680px}
+.filters>*{max-width:900px}
 .filters.stuck{box-shadow:0 1px 0 var(--ln)}
 .seg2{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:4px;background:var(--card);border:1px solid var(--ln);border-radius:14px}
 .seg2 button{min-height:38px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s}
@@ -693,7 +693,7 @@ body.noscroll{overflow:hidden}
 @media(min-width:1300px){
   .hd,main,footer{max-width:min(1560px,94vw)}
   .sgrid{grid-template-columns:minmax(0,2.1fr) minmax(360px,1fr)}
-  .filters>*{max-width:760px}
+  .filters>*{max-width:960px}
 }
 /* Akıcı geçişler: ekran dışındaki kartlar ve uzun listeler kaydırılana kadar çizilmez */
 #live>.duel{content-visibility:auto;contain-intrinsic-size:auto 340px}
@@ -707,3 +707,25 @@ body.noscroll{overflow:hidden}
 .list.flat{border:0;background:none;padding:0;border-radius:0}
 .list.flat>:last-child{border-bottom:0}
 .delacc{max-width:none;margin-top:20px}
+/* Filtre (tasarım D): her ana konunun kendi rengi, alt konular altı çizili yazı */
+:root{
+  --g-ekran:light-dark(#d94a37,#ff8473);--gt-ekran:light-dark(#fff,#121214);
+  --g-edebiyat:light-dark(#4a5fe0,#8d9cff);--gt-edebiyat:light-dark(#fff,#121214);
+  --g-muzik:light-dark(#f2b81c,#ffcf4a);--gt-muzik:#121214;
+  --g-oyun:light-dark(#138a6c,#4cc3a5);--gt-oyun:light-dark(#fff,#121214);
+  --g-lezzet:light-dark(#c93d84,#f08ac0);--gt-lezzet:light-dark(#fff,#121214)}
+.gchips{display:flex;flex-wrap:wrap;gap:8px}
+.gchip{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.gchip:hover{border-color:var(--gc)}
+.gchip .gd{width:8px;height:8px;border-radius:99px;flex:none;background:var(--gc)}
+.gchip.on{background:var(--gc);border-color:var(--gc);color:var(--gt)}
+.gchip.on .gd{background:currentColor}
+.slinks{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-top:4px;padding:0 2px}
+.slink{border:0;background:none;padding:8px 0;min-height:40px;color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:3px;text-underline-offset:8px;transition:color .15s,text-decoration-color .15s}
+.slink:hover{color:var(--ink)}
+.slink.on{color:var(--ink);text-decoration-color:var(--gc)}
+@media(max-width:600px){
+  .gchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .gchip{justify-content:center;gap:6px;min-height:40px;padding:0 6px;font-size:13px}
+  .slinks{gap:0 18px}.slink{font-size:13.5px}
+}
