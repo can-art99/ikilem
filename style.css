@@ -570,3 +570,24 @@ body:not([data-v=profil]) #ubox .who{display:none}
 .pmail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 0 4px;font-size:14.5px;color:var(--ink);word-break:break-all}
 .pmail svg{width:16px;height:16px;flex:none;color:var(--mut)}
 .pmail .mut{font-size:12.5px;word-break:normal}
+/* Görsel galerisi */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gal{margin-bottom:16px}
+.galbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.galbar select{flex:1;min-width:200px}
+.galseg{flex:none}
+.galrun{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:6px}
+.galrun .ck{font-size:13.5px}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px}
+.gi{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--ln);border-radius:14px;background:var(--bg)}
+.gi.miss{border-style:dashed}
+.gth{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;border:0;padding:0;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;cursor:zoom-in}
+.gth img{width:100%;height:100%;object-fit:cover}
+.gth.ph0{cursor:default;font:700 18px "Plus Jakarta Sans",Inter,sans-serif;color:var(--mut)}
+.gb{flex:1;min-width:0;display:grid;gap:2px}
+.gb b{font-size:14.5px}
+.gb .mut{font-size:12px}
+.gs{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gform{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gform input{flex:1;min-width:150px}

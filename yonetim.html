@@ -197,7 +197,18 @@
     <div class="atab" data-at="denetim" hidden><div class="cols"><div class="panel"><h2 class="ph0">Karantinadaki oylar</h2>
         <p class="mut sm0">Aynı ağdan kısa sürede yığılan oylar otomatik olarak buraya düşer ve sayılmaz. İnceleyip onayla ya da iptal et.</p>
         <div class="list" id="quar"></div></div><div class="panel"><h2 class="ph0">Onay bekleyen öneriler</h2><div class="list" id="pend"></div></div></div></div>
-    <div class="atab" data-at="icerik" hidden><div class="cols"><div><div class="panel">
+    <div class="atab" data-at="icerik" hidden>
+    <div class="panel gal">
+      <div class="sth"><h2 class="ph0">Görsel galerisi</h2><span class="mut" id="galsum"></span></div>
+      <div class="galbar">
+        <label for="galcat" class="sr">Kategori</label><select id="galcat"></select>
+        <div class="seg galseg"><button type="button" data-galf="all">Tümü</button><button type="button" data-galf="miss">Eksik</button></div>
+      </div>
+      <div class="galrun"><button class="btn sm" type="button" id="galrun">Eksik görselleri sunucuda bul</button><label class="ck"><input type="checkbox" id="galretry">Daha önce bulunamayanları da dene</label></div>
+      <p class="msg" id="galmsg" role="status"></p>
+      <div class="galgrid" id="galgrid"></div>
+    </div>
+    <div class="cols"><div><div class="panel">
           <h2 class="ph0">Yeni eser</h2>
           <form id="wform" class="form" novalidate>
             <div class="two">

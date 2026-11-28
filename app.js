@@ -222,7 +222,11 @@ function demoApi() {
     memberNo: async () => S.me ? 1 : null,
     myReasonCount: async () => S.me ? S.reasons.filter(r => r.user_id === S.me.id).length : 0,
     missingImages: async () => [],
-    setImage: async () => { },
+    setImage: async (t, id, url, src) => { const o = t === 'works' ? S.works.find(w => w.id === id) : SN.flatMap(x => x.candidates).find(c => c.id === id); if (o) { o.image_url = url; o.image_source = src; } },
+    allImages: async () => [...S.works.map(w => ({ t: 'works', id: w.id, title: w.title, sub: w.subtitle, grp: w.category, kind: KIND[w.category] || '', image_url: w.image_url || null, image_source: w.image_source || null })),
+      ...SN.flatMap(x => x.candidates.map(c => ({ t: 'candidates', id: c.id, title: c.title, sub: c.subtitle, grp: 't' + x.id, grpName: 'Türkiye · ' + x.title, kind: x.kind, image_url: c.image_url || null, image_source: c.image_source || null })))],
+    fillImages: async () => { throw new Error('Sunucuda görsel bulma gerçek sitede çalışır.'); },
+    fillResult: async () => ({ done: true }),
     quarantineGroups: async () => quar,
     resolveQuarantine: async (tid, h) => { quar = quar.filter(q => !(q.topic_id === tid && q.ip_hash === h)); },
     sim: () => { return; const act = S.duels.filter(d => d.status === 'active' && d.ends_at > Date.now()); if (!act.length) return; const d = act[Math.floor(Math.random() * act.length)], p = 1 / (1 + 10 ** ((wk(d.work_b).elo - wk(d.work_a).elo) / 400)); for (let i = 1 + Math.floor(Math.random() * 3); i > 0; i--) Math.random() < p ? d.votes_a++ : d.votes_b++; }
@@ -303,6 +307,13 @@ async function sbApi() {
       return [...w.map(x => ({ t: 'works', id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] })), ...c.map(x => ({ t: 'candidates', id: x.id, title: x.title, sub: x.subtitle, kind: x.topics.kind }))];
     },
     setImage: async (t, id, url, src) => { ok(await sb.from(t).update({ image_url: url, image_source: src }).eq('id', id)); },
+    allImages: async () => {
+      const [w, c] = await Promise.all([sb.from('works').select('id,title,subtitle,category,image_url,image_source').order('category').order('title'), sb.from('candidates').select('id,title,subtitle,image_url,image_source,topic_id,topics(title,kind)').order('topic_id').order('title')]);
+      return [...ok(w).map(x => ({ t: 'works', id: x.id, title: x.title, sub: x.subtitle, grp: x.category, kind: KIND[x.category] || '', image_url: x.image_url, image_source: x.image_source })),
+        ...ok(c).map(x => ({ t: 'candidates', id: x.id, title: x.title, sub: x.subtitle, grp: 't' + x.topic_id, grpName: 'Türkiye · ' + (x.topics?.title || ''), kind: x.topics?.kind || '', image_url: x.image_url, image_source: x.image_source }))];
+    },
+    fillImages: async (limit, retry) => ok(await sb.rpc('admin_fill_images', { p_limit: limit, p_retry: !!retry })),
+    fillResult: async id => ok(await sb.rpc('admin_fill_result', { p_id: id })),
     quarantineGroups: async () => ok(await sb.rpc('quarantine_groups')).map(q => ({ ...q, first_at: Date.parse(q.first_at), last_at: Date.parse(q.last_at) })),
     resolveQuarantine: async (tid, h, act) => { ok(await sb.rpc('resolve_quarantine', { p_topic: tid, p_ip_hash: h, p_action: act })); },
     expire: async () => { },
@@ -655,7 +666,35 @@ function showAt() {
   document.querySelectorAll('.atabs [data-at]').forEach(b => { const on = b.dataset.at === ui.at; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
   document.querySelectorAll('.atab').forEach(t => { t.hidden = t.dataset.at !== ui.at; });
 }
+async function rGallery(reload) {
+  if (reload || !ui.gal) { try { ui.gal = await api.allImages(); } catch (e) { $('#galgrid').innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; } }
+  const all = ui.gal, groups = [];
+  all.forEach(x => { if (!groups.find(g => g.k === x.grp)) groups.push({ k: x.grp, l: x.grpName || CATS[x.grp] || x.grp }); });
+  const cat = ui.galCat || 'all', f = ui.galF || 'all';
+  $('#galcat').innerHTML = `<option value="all">Tümü (${all.length})</option>` + groups.map(g => { const n = all.filter(x => x.grp === g.k), m = n.filter(x => !hasImg(x)).length; return `<option value="${esc(g.k)}" ${cat === g.k ? 'selected' : ''}>${esc(g.l)} · ${n.length - m}/${n.length}${m ? ` (${m} eksik)` : ''}</option>`; }).join('');
+  document.querySelectorAll('[data-galf]').forEach(b => b.classList.toggle('on', b.dataset.galf === f));
+  const list = all.filter(x => (cat === 'all' || x.grp === cat) && (f === 'all' || !hasImg(x)));
+  const okN = all.filter(hasImg).length; $('#galsum').textContent = `${okN} / ${all.length} görselli`;
+  $('#galgrid').innerHTML = list.map(x => { const k = x.t + ':' + x.id, ed = ui.galEdit === k, im = hasImg(x);
+    return `<div class="gi ${im ? '' : 'miss'}">${im ? `<button type="button" class="gth" ${zAttr(x)}><img src="${esc(x.image_url)}" alt="" loading="lazy"></button>` : `<span class="gth ph0">${esc(ini(x.title))}</span>`}
+    <div class="gb"><b>${esc(x.title)}</b><span class="mut">${esc(x.grpName || CATS[x.grp] || '')}</span><span class="gs">${im ? esc(x.image_source || '') : x.image_source === 'yok' ? 'Serbest lisanslı görsel bulunamadı' : 'Görsel yok'}</span>
+    ${ed ? `<form class="gform" data-galset="${esc(k)}"><input type="url" inputmode="url" placeholder="https://… görsel adresi" value="${esc(im ? x.image_url : '')}"><button class="btn sm" type="submit">Kaydet</button><button class="btn ghost sm" type="button" data-galcancel>Vazgeç</button></form>`
+      : `<div class="ga"><button type="button" class="mini" data-galedit="${esc(k)}">Değiştir</button>${im ? `<button type="button" class="mini" data-galdel="${esc(k)}">Kaldır</button>` : ''}<button type="button" class="mini" data-galre="${esc(k)}">Yeniden ara</button></div>`}</div></div>`; }).join('') || '<p class="empty">Bu seçimde görsel yok.</p>';
+}
+const galItem = k => { const [t, id] = k.split(':'); return (ui.gal || []).find(x => x.t === t && String(x.id) === id); };
+async function galRun(limit, retry) {
+  const m = $('#galmsg'), b = $('#galrun'); b.disabled = true;
+  try {
+    const id = await api.fillImages(limit, retry); msg(m, 'Sunucu görselleri arıyor… Bu 1–2 dakika sürebilir, sayfadan ayrılabilirsin.');
+    for (let i = 0; i < 45; i++) { await new Promise(r => setTimeout(r, 4000)); const r = await api.fillResult(id); if (!r.done) continue;
+      let o = {}; try { o = JSON.parse(r.body || '{}'); } catch (e) { }
+      msg(m, r.status === 200 ? `${o.tried ?? 0} eser denendi, ${o.found ?? 0} tanesine görsel bulundu.${o.tried === 0 ? ' Eksik kalanların hepsi daha önce denenmiş; "Daha önce bulunamayanları da dene"yi işaretleyebilirsin.' : ''}` : 'Sunucu hata verdi: ' + (r.error || r.status), r.status === 200 ? 'ok' : 'err');
+      await rGallery(true); return; }
+    msg(m, 'İşlem uzun sürdü; birazdan sayfayı yenileyip sonuca bak.');
+  } catch (e) { msg(m, tr(e.message), 'err'); } finally { b.disabled = false; }
+}
 async function rTools() {
+  if (ui.at === 'icerik') rGallery();
   await fillDuelSel();
   if (!$('#tlist').children.length) await fillTList();
   $('#imgstat').textContent = imgStatus(); $('#ktmdb').value = akey('tmdb'); $('#krawg').value = akey('rawg');
@@ -935,6 +974,14 @@ document.addEventListener('click', async e => {
     else if (t.id === 'shclose') $('#shov').classList.remove('on');
     else if (t.dataset.legalBack !== undefined) { const b = ui.legalAuth; ui.legalAuth = null; location.hash = '#' + (ui.legalFrom || 'duello'); window.scrollTo(0, 0); if (b) setTimeout(() => { openAuth(b); }, 120); }
     else if (t.id === 'pwchange') openAuth('newpw');
+    else if (t.id === 'galrun') galRun(60, $('#galretry').checked);
+    else if (t.dataset.galf) { ui.galF = t.dataset.galf; rGallery(); }
+    else if (t.dataset.galedit) { ui.galEdit = t.dataset.galedit; rGallery(); }
+    else if (t.dataset.galcancel !== undefined) { ui.galEdit = null; rGallery(); }
+    else if (t.dataset.galdel) { const x = galItem(t.dataset.galdel); if (x) { await api.setImage(x.t, x.id, null, 'yok'); x.image_url = null; x.image_source = 'yok'; toast('Görsel kaldırıldı.'); rGallery(); } }
+    else if (t.dataset.galre) { const x = galItem(t.dataset.galre); if (!x) return; t.disabled = true;
+      if (x.kind === 'movie' || x.kind === 'tv') { try { const r = await findImage(x.kind, x.title, x.sub); if (r) { await api.setImage(x.t, x.id, r.url, r.src); toast('Yeni görsel bulundu.'); await rGallery(true); } else toast(akey('tmdb') ? 'Görsel bulunamadı.' : 'Film ve dizi için önce TMDB anahtarını kaydet.'); } catch (e) { toast(tr(e.message)); } t.disabled = false; return; }
+      await api.setImage(x.t, x.id, null, null); x.image_url = null; x.image_source = null; galRun(80, false); }
     else if (t.id === 'shdl') saveShare();
     else if (t.dataset.cupplay) { const [tid, i] = t.dataset.cupplay.split(':'); openCup(Number(tid) || tid, i !== undefined ? +i : undefined); }
     else if (t.dataset.cupi !== undefined && ui.cupPlay) { ui.cupPlay.i = +t.dataset.cupi; paintCup(); }
@@ -993,6 +1040,13 @@ document.addEventListener('submit', async e => {
   const tid = Number(f.dataset.cupform) || f.dataset.cupform, v = f.querySelector('select').value; if (!v) return toast('Önce bir eser seç.');
   try { await api.predictCup(tid, Number(v) || v); ui.cupPred = ui.cupPred || {}; ui.cupPred[tid] = { tournament_id: tid, work_id: Number(v) || v, points: null }; toast('Şampiyon tahminin kaydedildi.'); paintKesfet(); } catch (er) { toast(tr(er.message)); }
 });
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-galset]'); if (!f) return; e.preventDefault();
+  const x = galItem(f.dataset.galset), u = f.querySelector('input').value.trim(); if (!x) return;
+  if (!/^https:\/\/\S+$/.test(u)) return toast('Görsel adresi https:// ile başlamalı.');
+  try { await api.setImage(x.t, x.id, u, 'Görsel: yönetici tarafından eklendi'); x.image_url = u; x.image_source = 'Görsel: yönetici tarafından eklendi'; ui.galEdit = null; toast('Görsel kaydedildi.'); rGallery(); } catch (er) { toast(tr(er.message)); }
+});
+$('#galcat').addEventListener('change', e => { ui.galCat = e.target.value; rGallery(); });
 $('#delform').addEventListener('submit', async e => {
   e.preventDefault(); const me = api.me(), m = $('#delmsg'); if (!me) return;
   if ($('#delconf').value.trim().toLowerCase() !== String(me.username).toLowerCase()) return msg(m, 'Kullanıcı adın eşleşmedi.', 'err');
