@@ -736,13 +736,14 @@ async function rGallery(reload) {
   const cat = ui.galCat || 'all', f = ui.galF || 'all';
   $('#galcat').innerHTML = `<option value="all">Tümü (${all.length})</option>` + groups.map(g => { const n = all.filter(x => x.grp === g.k), m = n.filter(x => !hasImg(x)).length; return `<option value="${esc(g.k)}" ${cat === g.k ? 'selected' : ''}>${esc(g.l)} · ${n.length - m}/${n.length}${m ? ` (${m} eksik)` : ''}</option>`; }).join('');
   document.querySelectorAll('[data-galf]').forEach(b => b.classList.toggle('on', b.dataset.galf === f));
-  const list = all.filter(x => (cat === 'all' || x.grp === cat) && (f === 'all' || !hasImg(x)));
+  const gq = trq(($('#galq').value || '').trim()), lim = ui.galN || 30;
+  const full = all.filter(x => (cat === 'all' || x.grp === cat) && (f === 'all' || !hasImg(x)) && (!gq || trq(x.title).includes(gq))), list = full.slice(0, lim);
   const okN = all.filter(hasImg).length; $('#galsum').textContent = `${okN} / ${all.length} görselli`;
   $('#galgrid').innerHTML = list.map(x => { const k = x.t + ':' + x.id, ed = ui.galEdit === k, im = hasImg(x);
     return `<div class="gi ${im ? '' : 'miss'}">${im ? `<button type="button" class="gth" ${zAttr(x)}><img src="${esc(x.image_url)}" alt="" loading="lazy"></button>` : `<span class="gth ph0">${esc(ini(x.title))}</span>`}
     <div class="gb"><b>${esc(x.title)}</b><span class="mut">${esc(x.grpName || CATS[x.grp] || '')}</span><span class="gs">${im ? esc(x.image_source || '') : x.image_source === 'yok' ? 'Serbest lisanslı görsel bulunamadı' : 'Görsel yok'}</span>
     ${ed ? `<form class="gform" data-galset="${esc(k)}"><input type="url" inputmode="url" placeholder="https://… görsel adresi" value="${esc(im ? x.image_url : '')}"><button class="btn sm" type="submit">Kaydet</button><button class="btn ghost sm" type="button" data-galcancel>Vazgeç</button></form>`
-      : `<div class="ga"><button type="button" class="mini" data-galedit="${esc(k)}">Değiştir</button>${im ? `<button type="button" class="mini" data-galdel="${esc(k)}">Kaldır</button>` : ''}<button type="button" class="mini" data-galre="${esc(k)}">Yeniden ara</button></div>`}</div></div>`; }).join('') || '<p class="empty">Bu seçimde görsel yok.</p>';
+      : `<div class="ga"><button type="button" class="mini" data-galedit="${esc(k)}">Değiştir</button>${im ? `<button type="button" class="mini" data-galdel="${esc(k)}">Kaldır</button>` : ''}<button type="button" class="mini" data-galre="${esc(k)}">Yeniden ara</button></div>`}</div></div>`; }).join('') + (full.length > lim ? `<button type="button" class="btn ghost sm galmore" data-galmore>Daha fazla göster (${full.length - lim} kaldı)</button>` : '') || `<p class="empty">${gq ? 'Bu aramayla eşleşen eser yok.' : 'Bu seçimde görsel yok.'}</p>`;
 }
 const galItem = k => { const [t, id] = k.split(':'); return (ui.gal || []).find(x => x.t === t && String(x.id) === id); };
 async function galRun(limit, retry) {
@@ -1028,6 +1029,18 @@ function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttrib
 function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
 function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
 
+// Ana ekrana ekle: uygulama olarak açıldıysa rehberi gizle, cihaza uyan adımı öne al, destekleyen tarayıcıda yükle butonu
+let instEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; const b = $('#iinstall'); if (b) b.hidden = false; });
+document.addEventListener('click', async e => { if (!e.target.closest('#iinstall') || !instEvt) return; instEvt.prompt(); try { await instEvt.userChoice; } catch (er) { } instEvt = null; $('#iinstall').hidden = true; });
+function paintInstall() {
+  const sec = $('#iinst'); if (!sec) return;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) { sec.hidden = true; return; }
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(navigator.userAgent);
+  const box = sec.querySelector('.isteps'), first = ios ? 'ios' : and ? 'android' : null;
+  if (first) { const el = box.querySelector(`[data-os="${first}"]`); box.prepend(el); el.classList.add('me'); }
+}
+paintInstall();
 // Tanıtım: yalnızca "Önce bir göz at" ya da giriş/üyelik tamamlanınca bir daha gösterilmez
 const introDone = () => { try { localStorage.setItem('ikilem-intro', '1'); } catch (er) { } hideIntro(); };
 const hideIntro = () => { $('#intro').hidden = true; document.body.classList.remove('noscroll'); };
@@ -1078,7 +1091,9 @@ document.addEventListener('click', async e => {
     else if (t.dataset.legalBack !== undefined) { const b = ui.legalAuth; ui.legalAuth = null; location.hash = '#' + (ui.introBack ? 'duello' : ui.legalFrom || 'duello'); if (ui.introBack) { ui.introBack = false; showIntro(); } window.scrollTo(0, 0); if (b) setTimeout(() => { openAuth(b); }, 120); }
     else if (t.id === 'pwchange') openAuth('newpw');
     else if (t.id === 'galrun') galRun(60, $('#galretry').checked);
-    else if (t.dataset.galf) { ui.galF = t.dataset.galf; rGallery(); }
+    else if (t.dataset.galf) { ui.galF = t.dataset.galf; ui.galN = 30; rGallery(); }
+    else if (t.dataset.galmore !== undefined) { ui.galN = (ui.galN || 30) + 30; rGallery(); }
+    else if (t.dataset.jump) { $('#' + t.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (t.dataset.galedit) { ui.galEdit = t.dataset.galedit; rGallery(); }
     else if (t.dataset.galcancel !== undefined) { ui.galEdit = null; rGallery(); }
     else if (t.dataset.galdel) { const x = galItem(t.dataset.galdel); if (x) { await api.setImage(x.t, x.id, null, 'yok'); x.image_url = null; x.image_source = 'yok'; toast('Görsel kaldırıldı.'); rGallery(); } }
@@ -1149,7 +1164,8 @@ document.addEventListener('submit', async e => {
   if (!/^https:\/\/\S+$/.test(u)) return toast('Görsel adresi https:// ile başlamalı.');
   try { await api.setImage(x.t, x.id, u, 'Görsel: yönetici tarafından eklendi'); x.image_url = u; x.image_source = 'Görsel: yönetici tarafından eklendi'; ui.galEdit = null; toast('Görsel kaydedildi.'); rGallery(); } catch (er) { toast(tr(er.message)); }
 });
-$('#galcat').addEventListener('change', e => { ui.galCat = e.target.value; rGallery(); });
+$('#galcat').addEventListener('change', e => { ui.galCat = e.target.value; ui.galN = 30; rGallery(); });
+let galT; $('#galq').addEventListener('input', () => { clearTimeout(galT); galT = setTimeout(() => { ui.galN = 30; rGallery(); }, 200); });
 $('#delform').addEventListener('submit', async e => {
   e.preventDefault(); const me = api.me(), m = $('#delmsg'); if (!me) return;
   if ($('#delconf').value.trim().toLowerCase() !== String(me.username).toLowerCase()) return msg(m, 'Kullanıcı adın eşleşmedi.', 'err');

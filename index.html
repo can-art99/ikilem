@@ -52,6 +52,16 @@
       <li><span class="fi b"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><b>Türkiye'nin en sevilenleri</b><p>Her konuda tek oyla Türkiye geneli ve il il sıralamaya katkı ver. Haritada hangi ilin neyi sevdiğini gör.</p></div></li>
       <li><span class="fi y"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></span><div><b>Yıldız topla, seviye atla</b><p>Kazanan tarafı seçtikçe yıldız kazanırsın. Seviye atladıkça düello önermek gibi yeni haklar açılır.</p></div></li>
     </ul>
+    <section class="iinst" id="iinst" aria-labelledby="iinstt">
+      <h2 id="iinstt">Uygulama gibi kullan</h2>
+      <p class="mut">İkilem'i ana ekranına ekle; tek dokunuşla açılsın, düello sonuçlarını bildirim olarak al.</p>
+      <button class="btn ghost big" type="button" id="iinstall" hidden>Uygulamayı yükle</button>
+      <div class="isteps">
+        <div class="istep" data-os="ios"><b>iPhone · Safari</b><ol><li>Alttaki <span class="kbd"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Paylaş</span> simgesine dokun.</li><li>Listeden <b>Ana Ekrana Ekle</b>'yi seç.</li><li>Sağ üstteki <b>Ekle</b>'ye dokun.</li></ol></div>
+        <div class="istep" data-os="android"><b>Android · Chrome</b><ol><li>Sağ üstteki <span class="kbd">⋮</span> menüsüne dokun.</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç.</li><li><b>Ekle</b>'ye dokunarak onayla.</li></ol></div>
+      </div>
+      <p class="mut sm0">iPhone'da bildirim almak için İkilem'i ana ekrandaki simgeden açman gerekir.</p>
+    </section>
     <div class="icta"><button class="btn big" type="button" data-intro="up">Ücretsiz hesap oluştur</button><button class="btn ghost big" type="button" data-intro="look">Önce bir göz at</button><p class="mut">Hesapsız da gezebilirsin. Seçim yapmak için hesap gerekir.</p></div>
     <p class="ifoot"><a href="#gizlilik" data-intro="legal">Gizlilik ve koşullar</a></p>
   </div>
@@ -236,17 +246,19 @@
         <p class="mut sm0">Aynı ağdan kısa sürede yığılan oylar otomatik olarak buraya düşer ve sayılmaz. İnceleyip onayla ya da iptal et.</p>
         <div class="list" id="quar"></div></div><div class="panel"><h2 class="ph0">Onay bekleyen öneriler</h2><div class="list" id="pend"></div></div></div></div>
     <div class="atab" data-at="icerik" hidden>
-    <div class="panel gal">
+    <nav class="jump" aria-label="İçerik bölümleri"><button type="button" data-jump="pgal">Görsel galerisi</button><button type="button" data-jump="pweser">Yeni eser</button><button type="button" data-jump="pgkey">Görsel kaynakları</button></nav>
+    <div class="panel gal" id="pgal">
       <div class="sth"><h2 class="ph0">Görsel galerisi</h2><span class="mut" id="galsum"></span></div>
       <div class="galbar">
         <label for="galcat" class="sr">Kategori</label><select id="galcat"></select>
         <div class="seg galseg"><button type="button" data-galf="all">Tümü</button><button type="button" data-galf="miss">Eksik</button></div>
       </div>
+      <label class="galq" for="galq"><span class="sr">Galeride ara</span><input type="search" id="galq" placeholder="Eser adıyla ara (ör. Hades)" autocomplete="off"></label>
       <div class="galrun"><button class="btn sm" type="button" id="galrun">Eksik görselleri sunucuda bul</button><label class="ck"><input type="checkbox" id="galretry">Daha önce bulunamayanları da dene</label></div>
       <p class="msg" id="galmsg" role="status"></p>
       <div class="galgrid" id="galgrid"></div>
     </div>
-    <div class="cols"><div><div class="panel">
+    <div class="cols"><div><div class="panel" id="pweser">
           <h2 class="ph0">Yeni eser</h2>
           <form id="wform" class="form" novalidate>
             <div class="two">
@@ -266,7 +278,7 @@
             <div class="row"><button class="btn" type="submit">Eseri ekle</button></div>
             <p class="msg" id="wmsg" role="status"></p>
           </form>
-        </div></div><div><div class="panel">
+        </div></div><div><div class="panel" id="pgkey">
           <h2 class="ph0">Görseller</h2>
           <p class="mut sm0" id="imgstat"></p>
           <div class="two"><label for="ktmdb">TMDB anahtarı<input id="ktmdb" autocomplete="off" placeholder="Film ve dizi afişleri için"></label><label for="krawg">RAWG anahtarı<input id="krawg" autocomplete="off" placeholder="Oyun görselleri için"></label></div>
