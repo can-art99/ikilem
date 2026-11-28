@@ -552,7 +552,7 @@ function paintKesfet() {
   const act = ui.active.filter(d => inF(d) && !d.tournament_id), f = act.find(d => d.featured) || act[0];
   $('#chips').innerHTML = filterHtml([{ k: 'all', l: 'Tümü' }, ...GROUPS.filter(g => g.cats.length)], ui.fg || 'all', grp ? grp.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })) : [], ui.f);
   $('#feat').innerHTML = f ? `<h2 class="ph0 fh">${f.featured ? 'Günün düellosu' : 'Öne çıkan düello'}</h2>` + card(f, true) : '<p class="empty">Bu kategoride şu an açık düello yok.</p>';
-  $('#forme').innerHTML = formeHtml();
+  $('#forme').innerHTML = ''; // "Senin için" bölümü kaldırıldı
   const cupsVis = !grp || (ui.tours || []).some(t => grp.cats.includes(t.category));
   $('#cups').innerHTML = cupsVis ? cupsHtml() : '';
   $('#live').innerHTML = act.filter(d => d !== f).map(d => card(d, false)).join('') || '<p class="empty">Başka açık düello yok.</p>';
@@ -831,7 +831,7 @@ async function vote(id, c) {
   const d = ui.active.find(x => x.id === id); if (!d || d.mine) return;
   if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
   d.mine = c; d['votes_' + c]++; swap(d, true); if (ui.cupPlay) paintCup();
-  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() }); const f = $('#forme'); if (f) f.innerHTML = formeHtml(); } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
+  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() });  } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
 }
 function route() {
   const h = location.hash.slice(1); ui.confirm = null;
