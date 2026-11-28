@@ -1029,6 +1029,9 @@ function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttrib
 function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
 function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
 
+// Üst başlığın gerçek yüksekliği: yapışkan çubuklar tam altına otursun, arada boşluk kalmasın
+(() => { const h = document.querySelector('header'); if (!h) return; const set = () => document.documentElement.style.setProperty('--hh', h.getBoundingClientRect().height + 'px');
+  set(); addEventListener('resize', set); if ('ResizeObserver' in window) new ResizeObserver(set).observe(h); })();
 // Ana ekrana ekle: uygulama olarak açıldıysa rehberi gizle, cihaza uyan adımı öne al, destekleyen tarayıcıda yükle butonu
 let instEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; const b = $('#iinstall'); if (b) b.hidden = false; });
