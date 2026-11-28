@@ -76,11 +76,11 @@
 </section>
 
 <section class="view" id="v-yonetim">
-  <div class="lock" id="adm-lock"><h1>Yönetim</h1><p class="lead" style="margin-inline:auto">Bu sayfa yalnızca yönetici hesabıyla açılır.</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-act="login">Giriş yap</button><a class="btn ghost" href="#duello">Siteye dön</a></div></div>
+  <div class="lock" id="adm-lock"><h1>Yönetim</h1><p class="lead" style="margin-inline:auto">Bu sayfa yalnızca yönetici hesabıyla açılır.</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-act="login">Giriş yap</button></div></div>
   <div id="adm-body" hidden>
-    <div class="top"><div><h1>Yönetim</h1><p class="lead">Sitenin güncel durumu, eser ve düello araçları.</p></div><a class="btn ghost sm" href="#duello">Siteye dön</a></div>
+    <div class="top"><div><h1>Yönetim</h1><p class="lead">Sitenin güncel durumu.</p></div><button class="btn ghost sm" type="button" id="admOut">Çıkış yap</button></div>
     <div id="astats"></div>
-    <h2 class="ph0">Araçlar</h2>
+    <details class="tools"><summary>Araçlar <span class="mut">(eser, düello, kupa, öneri onayı; gerektiğinde aç)</span></summary>
     <div class="cols">
       <div>
         <div class="panel">
@@ -152,6 +152,7 @@
         <h2>Açık düellolar</h2><div class="list" id="act"></div>
       </div>
     </div>
+    </details>
   </div>
 </section>
 </main>

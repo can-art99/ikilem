@@ -519,6 +519,10 @@ async function rStats() {
 async function rAdmin() {
   const adm = !!api.me()?.is_admin; $('#adm-lock').hidden = adm; $('#adm-body').hidden = !adm; if (!adm) return;
   await rStats();
+  const tl = $('#v-yonetim details.tools'); if (!tl.open) { tl.ontoggle = () => { if (tl.open) rTools(); }; return; }
+  await rTools();
+}
+async function rTools() {
   await fillDuelSel();
   if (!$('#tlist').children.length) await fillTList();
   $('#imgstat').textContent = imgStatus(); $('#ktmdb').value = akey('tmdb'); $('#krawg').value = akey('rawg');
@@ -560,6 +564,7 @@ function route() {
   else if (h === 'oner') { ui.v = 'profil'; ui.openOner = true; }
   else ui.v = VIEWS.includes(h) ? h : 'duello';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + ui.v));
+  document.body.classList.toggle('adm', ui.v === 'yonetim'); document.title = ui.v === 'yonetim' ? 'İkilem · Yönetim' : 'İkilem';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + ui.v));
   render().then(() => { if (ui.openOner) { ui.openOner = false; $('#onerp').scrollIntoView({ block: 'start' }); } }); window.scrollTo(0, 0);
 }
@@ -731,6 +736,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'ccancel') closeCity();
     else if (t.id === 'loginBtn2' || t.dataset.act === 'login') openAuth('in');
     else if (t.id === 'stRef') rStats();
+    else if (t.id === 'admOut') api.signOut();
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
     else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
     else if (t.dataset.why) { const id = Number(t.dataset.why) || t.dataset.why; ui.whyOpen = ui.whyOpen || {}; ui.whyOpen[id] = !ui.whyOpen[id]; const d = ui.active.find(x => x.id === id); if (d) swap(d, false); if (ui.whyOpen[id]) await loadWhy(id); }
