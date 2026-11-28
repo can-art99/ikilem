@@ -1,7 +1,7 @@
 {
   "name": "İkilem",
   "short_name": "İkilem",
-  "description": "İki eser, sınırlı süre. Düellolarda oyunu ver, Türkiye'nin en sevilenlerini birlikte seç.",
+  "description": "İki eser, sınırlı süre. Düellolarda seçimini yap, Türkiye'nin en sevilenlerini birlikte seç.",
   "lang": "tr",
   "start_url": "./#duello",
   "scope": "./",

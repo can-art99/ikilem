@@ -453,7 +453,7 @@ async function profStats(me, ts, mine, dv) {
   });
   const total = dv.length + voted.length, P = (v, n) => `${Math.min(v, n)}/${n}`;
   const B = [
-    ['İlk adım', 'İlk oyunu ver.', total >= 1, P(total, 1)], ['Meraklı', '10 düelloda oy ver.', dv.length >= 10, P(dv.length, 10)],
+    ['İlk adım', 'İlk seçimini yap.', total >= 1, P(total, 1)], ['Meraklı', '10 düelloda oy ver.', dv.length >= 10, P(dv.length, 10)],
     ['Tutkulu', '50 düelloda oy ver.', dv.length >= 50, P(dv.length, 50)], ["Türkiye'nin sesi", 'Bütün Türkiye konularında oy ver.', voted.length >= ts.length && ts.length > 0, P(voted.length, ts.length)],
     ['Kâhin', 'Seçtiğin taraf 5 düelloda kazansın.', wins >= 5, P(wins, 5)], ['Sinefil', 'Film ve dizi düellolarında 10 oy ver.', (cat.ekran || 0) >= 10, P(cat.ekran || 0, 10)],
     ['Kitap kurdu', 'Edebiyat düellolarında 5 oy ver.', (cat.edebiyat || 0) >= 5, P(cat.edebiyat || 0, 5)], ['Meloman', 'Müzik düellolarında 5 oy ver.', (cat.muzik || 0) >= 5, P(cat.muzik || 0, 5)],
