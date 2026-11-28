@@ -256,7 +256,7 @@ async function sbApi() {
   const loadMe = async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { me = null; return null; }
-    const { data } = await sb.from('profiles').select('id,username,is_admin,city,city_set_at,created_at,points').eq('id', session.user.id).maybeSingle();
+    const { data: rows } = await sb.rpc('my_profile'); const data = (rows || [])[0] || null;
     me = data || { id: session.user.id, username: session.user.email.split('@')[0], is_admin: false }; me.email = session.user.email;
     return me;
   };
