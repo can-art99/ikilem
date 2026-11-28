@@ -63,7 +63,7 @@ const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" st
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
   { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'sair'] },
-  { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci'] },
+  { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci', 'sarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun'], tp: ['oyun'] },
   { k: 'lezzet', l: 'Lezzet', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] }
 ];
@@ -849,7 +849,7 @@ function route() {
 /* ---------- Türkiye ve Şehirler ---------- */
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
-const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Oyun', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', yemek: 'Yemek', tatli: 'Tatlı' };
+const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Oyun', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
 async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }
@@ -1313,7 +1313,10 @@ setInterval(async () => {
   if (cdUpd() && Date.now() - lastExp > 15e3) { lastExp = Date.now(); await api.expire(); if (!api.demo) await new Promise(r => setTimeout(r, 4000)); await render(); }
 }, 1000);
 async function poll() {
-  if (document.hidden || ui.v !== 'duello') return;
+  if (document.hidden) return;
+  // Türkiye sekmesi açıkken sonuçlar ve harita 15 saniyede bir yenilenir (değişiklik varsa ekrana yansır)
+  if (ui.v === 'turkiye') { if (Date.now() - (ui.trPoll || 0) > 14000 && !ui.confirm && !document.activeElement?.matches?.('#csq, select')) { ui.trPoll = Date.now(); try { await rSehirler(true); } catch (e) { } } return; }
+  if (ui.v !== 'duello') return;
   api.sim();
   try {
     const act = await api.duels('active'), prev = new Map(ui.active.map(d => [d.id, d]));
