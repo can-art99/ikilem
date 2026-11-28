@@ -69,13 +69,15 @@
 </section>
 
 <section class="view" id="v-liderler">
-  <div class="top"><div><h1>Lider tabloları</h1><p class="lead">Sıralama yalnızca Düello sekmesindeki sonuçlara göre yapılır. Her eser 1500 puanla başlar; düelloyu kazanan puan alır, kaybeden puan kaybeder. Güçlü bir rakibi yenmek daha çok puan getirir.</p></div></div>
+  <div class="top"><div><h1>Lider tabloları</h1><p class="lead" id="lblead"></p></div></div>
+  <div id="lbmode"></div>
   <div class="filters" id="tabs"></div>
   <ol class="lb" id="lb"></ol>
 </section>
 
 <section class="view" id="v-profil">
   <div class="top"><div><h1 id="ptitle">Profil</h1><p class="lead" id="plead"></p></div><div class="row" id="pacts"></div></div>
+  <div id="ppoints"></div>
   <div id="pstats"></div>
   <div class="cols">
     <div>
@@ -86,6 +88,7 @@
       <div class="panel" id="onerp">
         <h2 class="ph0">Düello öner</h2>
         <p class="mut sm0">Aklındaki kapışmayı gönder. Admin onaylarsa 24 saatlik düello olarak Düello sekmesinde yayınlanır.</p>
+        <p class="olock" id="olock" hidden></p>
         <form id="oform" class="form" novalidate>
           <label for="ocat">Kategori<select id="ocat"></select></label>
           <fieldset class="fs"><legend><i class="dot a"></i>Kırmızı köşe</legend><div class="two"><label for="oat">Eser adı<input id="oat" maxlength="120" placeholder="Örn. Kış Uykusu"></label><label for="oas">Alt bilgi<input id="oas" maxlength="120" placeholder="Yazar, yönetmen, yıl"></label></div></fieldset>
@@ -118,7 +121,7 @@
     <h2>2. Hangi verileri işliyoruz?</h2>
     <ul>
       <li><b>Hesap bilgileri:</b> e-posta adresin, kullanıcı adın ve şifren. Şifren geri döndürülemez biçimde şifrelenerek saklanır; biz dahil kimse göremez.</li>
-      <li><b>Site içindeki seçimlerin:</b> düello oyların, Türkiye oyların, seçtiğin il, yazdığın notlar ve gönderdiğin öneriler.</li>
+      <li><b>Site içindeki seçimlerin:</b> düello oyların, kupa tahminlerin, kazandığın yıldızlar, Türkiye oyların, seçtiğin il, yazdığın notlar ve gönderdiğin öneriler.</li>
       <li><b>Güvenlik bilgisi:</b> Türkiye oylarında, aynı ağdan toplu sahte oyları yakalamak için IP adresinin son kısmı atılarak oluşturulan bir özet saklanır. Tam IP adresin saklanmaz.</li>
       <li><b>Ziyaret sayımı:</b> tarayıcına rastgele bir kimlik verilir ve günde bir ziyaret sayılır. Bu kimlik adını, e-postanı ya da cihaz bilgini içermez.</li>
       <li><b>Tarayıcında tutulanlar:</b> oturumun ve tema tercihin. Reklam ya da izleme çerezi kullanılmaz.</li>
@@ -132,7 +135,7 @@
     <p>Verilerin satılmaz, reklam için kullanılmaz ve sana pazarlama e-postası gönderilmez.</p>
     <h2>4. Kimler görebilir?</h2>
     <ul>
-      <li><b>Herkese açık olanlar:</b> kullanıcı adın, yazdığın notlar ve kimliksiz toplu sonuçlar (oy oranları, il bazında dağılım). Kimin neye oy verdiği gösterilmez.</li>
+      <li><b>Herkese açık olanlar:</b> kullanıcı adın, yazdığın notlar, seviyen ve yıldız sayın (Liderler sekmesindeki kullanıcı sıralamasında) ve kimliksiz toplu sonuçlar (oy oranları, il bazında dağılım). Kimin neye oy verdiği gösterilmez.</li>
       <li><b>Hizmet sağlayıcılar:</b> veritabanı ve üyelik için Supabase (sunucular Almanya, Frankfurt), sitenin barındırılması için GitHub Pages (ABD) ve yazı tipleri için Google Fonts. Bu hizmetler yurt dışında olduğundan verilerin yurt dışına aktarılır. Aktarım KVKK m.9 kapsamında, bu sağlayıcıların veri koruma taahhütlerine dayanılarak yapılır.</li>
       <li>E-posta adresin hiçbir kullanıcıya gösterilmez ve üçüncü kişilerle paylaşılmaz.</li>
     </ul>
@@ -145,6 +148,7 @@
       <li>Her kişi tek hesap açar. Bot, otomatik oy ya da birden fazla hesapla oy şişirmek yasaktır; tespit edilen oylar iptal edilir, hesap kapatılabilir.</li>
       <li>Notlarda hakaret, nefret söylemi, kişisel bilgi ve reklam yasaktır. Bu tür notlar kaldırılır.</li>
       <li>Eser adları, tanıtımlar ve görseller hak sahiplerine aittir. Telifi süren şiir ve şarkılardan alıntı yapılmaz; görseller yalnızca serbest lisanslı kaynaklardan, kaynak belirtilerek kullanılır.</li>
+      <li>Yıldızların parasal bir değeri yoktur; satılamaz, devredilemez ve paraya çevrilemez. Hileyle kazanıldığı tespit edilen yıldızlar silinebilir.</li>
       <li>Site olduğu gibi sunulur; düellolar, kupalar ve sonuçlar önceden haber verilmeden değiştirilebilir.</li>
     </ul>
     <p><a class="btn ghost sm" href="#duello">Siteye dön</a></p>

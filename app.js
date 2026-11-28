@@ -7,6 +7,12 @@ const SEED = window.IKILEM_SEED;
 const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı' };
 const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
+const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
+const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
+const lvl = p => { p = +p || 0; let i = 0; while (i + 1 < LEVELS.length && p >= LEVELS[i + 1][1]) i++; const nx = LEVELS[i + 1]; return { i, name: LEVELS[i][0], min: LEVELS[i][1], next: nx ? nx[1] : null, nextName: nx ? nx[0] : null, pct: nx ? Math.round((p - LEVELS[i][1]) * 100 / (nx[1] - LEVELS[i][1])) : 100 }; };
+const chLim = me => (me && (+me.points || 0) >= 1500) ? 2 : 1;
+const todayKey = () => { const d = new Date(Date.now() + 3 * HR0); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
+const HR0 = 36e5;
 const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim', 'gizlilik'], ADMIN_MAIL = 'tursucuerolcan@gmail.com';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,6 +47,9 @@ const IP = {
   bell: '<path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1.2 1.5H2.8z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/>',
   ok: '<path d="M3.5 8.5l3 3 6-6.5"/>',
   no: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
+  star: '<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
+  target: '<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".6"/>',
+  lock: '<rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
 const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic' };
@@ -73,16 +82,38 @@ function demoApi() {
     const cur = S.duels.filter(d => d.tournament_id === tid && d.t_round === t.round).sort((x, y) => x.t_slot - y.t_slot);
     if (!cur.length || cur.some(d => d.status === 'active')) return;
     const w = cur.map(d => d.winner || (wk(d.work_b).elo > wk(d.work_a).elo ? d.work_b : d.work_a));
-    if (w.length === 1) { t.status = 'done'; t.champion = w[0]; return; }
+    if (w.length === 1) { t.status = 'done'; t.champion = w[0]; settleCup(t); return; }
     for (let i = 0; i < w.length / 2; i++) mk(w[2 * i], w[2 * i + 1], t.hours_per_round, false, 0, 0, [tid, t.round + 1, i]);
     t.round++;
   };
+  S.cupPreds = {}; S.log = [];
+  const uById = id => Object.values(S.users).find(u => u.id === id);
+  const addPts = (uid, amount, reason, ref, label) => {
+    if (S.log.some(l => l.uid === uid && l.reason === reason && l.ref === ref)) return false;
+    S.log.unshift({ uid, amount, reason, ref, label: label || null, created_at: new Date().toISOString() });
+    const u = uById(uid); if (u) { u.points = (+u.points || 0) + amount; try { localStorage.setItem('ikilem-demo-users', JSON.stringify(S.users)); } catch (e) { } } return true;
+  };
+  const daily = uid => {
+    const r = todayKey(); if (!addPts(uid, 3, 'daily', r)) return;
+    let n = 0; const has = k => S.log.some(l => l.uid === uid && l.reason === 'daily' && l.ref === k);
+    for (let i = 0; ; i++) { const k = new Date(Date.now() + 3 * HR0 - i * 864e5).toISOString().slice(0, 10).replace(/-/g, ''); if (!has(k)) break; n++; }
+    if (n > 0 && n % 7 === 0) addPts(uid, 15, 'streak', r);
+  };
+  const settle = d => {
+    const ks = Object.keys(S.votes).filter(k => k.endsWith('|' + d.id)), tot = d.votes_a + d.votes_b; if (!ks.length || !tot) return;
+    const lab = wk(d.work_a).title + ' – ' + wk(d.work_b).title;
+    if (!d.winner) { ks.forEach(k => addPts(k.split('|')[0], 2, 'draw', d.id, lab)); return; }
+    const side = d.winner === d.work_a ? 'a' : 'b', share = d['votes_' + side] / tot, pts = share < .55 ? 6 : 4;
+    ks.filter(k => S.votes[k] === side).forEach(k => addPts(k.split('|')[0], pts, 'win', d.id, lab));
+  };
+  const settleCup = t => { Object.entries(S.cupPreds).filter(([k]) => k.endsWith('|' + t.id)).forEach(([k, v]) => { const ok2 = v.work_id === t.champion; v.points = ok2 ? 40 : 0; if (ok2) addPts(k.split('|')[0], 40, 'cup', t.id, t.title); }); };
   const close = d => {
     if (d.status !== 'active') return; const A = wk(d.work_a), B = wk(d.work_b);
     const sa = d.votes_a > d.votes_b ? 1 : d.votes_a < d.votes_b ? 0 : .5, ea = 1 / (1 + 10 ** ((B.elo - A.elo) / 400)), ch = Math.round(32 * (sa - ea));
     A.elo += ch; B.elo -= ch;
     if (sa === 1) { A.wins++; B.losses++; d.winner = A.id; } else if (sa === 0) { B.wins++; A.losses++; d.winner = B.id; } else { A.draws++; B.draws++; }
     d.status = 'closed'; d.featured = false; d.elo_change = Math.abs(ch); d.ends_at = Math.min(d.ends_at, Date.now());
+    settle(d);
     if (d.tournament_id) advance(d.tournament_id);
   };
   // Önizleme de gerçek site gibi sıfırdan başlar: oy yok, biten düello yok
@@ -132,11 +163,11 @@ function demoApi() {
       const d = S.duels.find(x => x.id === id), k = S.me.id + '|' + id;
       if (!d || d.status !== 'active' || d.ends_at <= Date.now()) throw new Error('Bu düello oylamaya kapandı.');
       if (S.votes[k]) throw new Error('Bu düelloya zaten oy verdin.');
-      S.votes[k] = c; S.voteAt[k] = Date.now(); d['votes_' + c]++; return wait();
+      S.votes[k] = c; S.voteAt[k] = Date.now(); d['votes_' + c]++; daily(S.me.id); return wait();
     },
     board: async cat => wait(S.works.filter(w => w.category === cat).sort((a, b) => b.elo - a.elo || b.wins - a.wins)),
     works: async cat => S.works.filter(w => w.category === cat).sort((a, b) => a.title.localeCompare(b.title, 'tr')),
-    suggest: async s => { S.sugg.unshift({ ...s, id: S.n++, status: 'pending', user_id: S.me.id, username: S.me.username }); return wait(); },
+    suggest: async s => { if (!S.me.is_admin && (+S.me.points || 0) < 50) throw new Error('Düello önermek için 50 yıldız gerekli'); S.sugg.unshift({ ...s, id: S.n++, status: 'pending', user_id: S.me.id, username: S.me.username }); return wait(); },
     mySugg: async () => S.sugg.filter(s => s.user_id === S.me.id),
     pending: async () => S.sugg.filter(s => s.status === 'pending'),
     approve: async (id, h) => { const s = S.sugg.find(x => x.id === id); if (!s) return; const a = getW(s.category, s.a_title, s.a_subtitle), b = getW(s.category, s.b_title, s.b_subtitle); if (a === b) { s.status = 'rejected'; return; } mk(a, b, h, false); s.status = 'approved'; },
@@ -146,6 +177,10 @@ function demoApi() {
     closeDuel: async id => { const d = S.duels.find(x => x.id === id); if (d) close(d); },
     expire: async () => { S.duels.forEach(d => { if (d.status === 'active' && d.ends_at <= Date.now()) close(d); }); },
     topics: async () => SN,
+    myCupPredictions: async () => S.me ? Object.entries(S.cupPreds).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, v]) => ({ tournament_id: +k.split('|')[1], work_id: v.work_id, points: v.points })) : [],
+    predictCup: async (tid, wid) => { const t = S.tours.find(x => x.id === tid); if (!t || t.status !== 'active' || t.round !== 1) throw new Error('Şampiyon tahmini yalnızca ilk turda yapılabilir'); S.cupPreds[S.me.id + '|' + tid] = { work_id: wid, points: null }; return wait(); },
+    myPoints: async () => { if (!S.me) return null; const L = S.log.filter(l => l.uid === S.me.id), mv = Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, c]) => ({ c, d: S.duels.find(x => x.id === +k.split('|')[1]) })).filter(x => x.d && x.d.status === 'closed'); const all = Object.values(S.users).map(u => +u.points || 0); return { points: +S.me.points || 0, rank: all.filter(x => x > (+S.me.points || 0)).length + 1, correct: mv.filter(x => x.d.winner === (x.c === 'a' ? x.d.work_a : x.d.work_b)).length, settled: mv.length, log: L.slice(0, 30) }; },
+    pointsBoard: async days => { const lim = Date.now() - days * 864e5; return wait(Object.values(S.users).map(u => ({ username: u.username, total: +u.points || 0, pts: days ? S.log.filter(l => l.uid === u.id && +new Date(l.created_at) > lim).reduce((a, l) => a + l.amount, 0) : +u.points || 0 })).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts || y.total - x.total).slice(0, 50)); },
     track: async () => { S.visits = 1; },
     adminStats: async () => {
       const today = new Date().toISOString().slice(0, 10), nv = Object.values(myNat).reduce((a, o) => a + Object.keys(o).length, 0), dv = Object.keys(S.votes).length, uc = Object.keys(S.users).length;
@@ -164,10 +199,11 @@ function demoApi() {
       if (!S.me) throw new Error('Giriş gerekli'); if (!S.me.city) throw new Error('Önce şehrini seç');
       const mine = myNat[S.me.id] = myNat[S.me.id] || {}, v = mine[tid];
       if (v && v.candidate_id === cid) return v;
-      if (v && v.changes >= 1) throw new Error('Bu konudaki oy değiştirme hakkını kullandın');
+      if (v && v.changes >= chLim(S.me)) throw new Error('Bu konudaki oy değiştirme hakkını kullandın');
       if (v) NAT[tid][v.city][v.candidate_id]--;
       NAT[tid][S.me.city][cid]++;
-      mine[tid] = { candidate_id: cid, changes: v ? 1 : 0, city: S.me.city, status: 'ok', created_at: v ? v.created_at : Date.now() }; return wait(mine[tid]);
+      if (!v) daily(S.me.id);
+      mine[tid] = { candidate_id: cid, changes: v ? v.changes + 1 : 0, city: S.me.city, status: 'ok', created_at: v ? v.created_at : Date.now() }; return wait(mine[tid]);
     },
     setCity: async c => { if (S.me.city && S.me.city !== c && S.me.city_set_at > Date.now() - 365 * 864e5) throw new Error('Şehrini yılda bir kez değiştirebilirsin'); if (S.me.city !== c) { S.me.city = c; S.me.city_set_at = Date.now(); saveUsers(); } },
     myDuelVotes: async () => S.me ? Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).reverse().map(([k, c]) => ({ choice: c, created_at: S.voteAt[k] || Date.now(), duel: view(S.duels.find(d => d.id === Number(k.split('|')[1]))) })) : [],
@@ -197,7 +233,7 @@ async function sbApi() {
   const loadMe = async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { me = null; return null; }
-    const { data } = await sb.from('profiles').select('id,username,is_admin,city,city_set_at,created_at').eq('id', session.user.id).maybeSingle();
+    const { data } = await sb.from('profiles').select('id,username,is_admin,city,city_set_at,created_at,points').eq('id', session.user.id).maybeSingle();
     me = data || { id: session.user.id, username: session.user.email.split('@')[0], is_admin: false };
     return me;
   };
@@ -229,6 +265,10 @@ async function sbApi() {
     addWork: async w => { ok(await sb.from('works').insert(w)); },
     addDuel: async (a, b, h, f) => { if (f) ok(await sb.from('duels').update({ featured: false }).eq('featured', true)); ok(await sb.from('duels').insert({ work_a: a, work_b: b, ends_at: new Date(Date.now() + h * HR).toISOString(), featured: f, created_by: me.id })); },
     closeDuel: async id => { ok(await sb.rpc('admin_close_duel', { did: id })); },
+    myCupPredictions: async () => me ? ok(await sb.rpc('my_cup_predictions')) || [] : [],
+    predictCup: async (tid, wid) => { ok(await sb.rpc('predict_cup', { p_tour: tid, p_work: wid })); },
+    myPoints: async () => { if (!me) return null; const r = ok(await sb.rpc('my_points')); if (r && me) me.points = r.points; return r; },
+    pointsBoard: async days => ok(await sb.rpc('points_leaderboard', { p_days: days })) || [],
     track: async vid => { try { await sb.rpc('track_visit', { p_vid: vid }); } catch (e) { } },
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
     topics: async () => ok(await sb.from('topics').select('*,candidates(*)').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: t.candidates.sort((a, b) => a.sort - b.sort) })),
@@ -302,6 +342,15 @@ function card(d, big) {
 /* ---------- Kupa (turnuva) ---------- */
 const RNAME = (size, round) => { const left = size / 2 ** (round - 1); return left === 2 ? 'Final' : left === 4 ? 'Yarı final' : left === 8 ? 'Çeyrek final' : `Son ${left}`; };
 const tourOf = d => d.tournament_id ? (ui.tours || []).find(x => x.id === d.tournament_id) : null;
+function cupPredHtml(t) {
+  const me = api.me(); if (!me) return '';
+  const cp = (ui.cupPred || {})[t.id], works = [];
+  t.duels.filter(d => d.t_round === 1).forEach(d => { works.push(d.a, d.b); });
+  const nm = id => (works.find(w => w.id === id) || {}).title || '';
+  if (t.status === 'done') return cp ? `<p class="cpred">${ico('target')}Şampiyon tahminin: <b>${esc(nm(cp.work_id))}</b> ${cp.points > 0 ? `<b class="pplus">${ico('star')}+40 yıldız</b>` : '<span class="mut">· tutmadı</span>'}</p>` : '';
+  if (t.round !== 1) return cp ? `<p class="cpred">${ico('target')}Şampiyon tahminin: <b>${esc(nm(cp.work_id))}</b> <span class="mut">· doğruysa 40 yıldız</span></p>` : '';
+  return `<form class="cpred cform2" data-cupform="${esc(t.id)}"><label for="cps${esc(t.id)}">${ico('target')}Şampiyonu tahmin et <span class="mut">· doğruysa 40 yıldız, ilk tur bitene kadar değiştirebilirsin</span></label><div class="inrow"><select id="cps${esc(t.id)}"><option value="">Seç…</option>${works.map(w => `<option value="${esc(w.id)}" ${cp && cp.work_id === w.id ? 'selected' : ''}>${esc(w.title)}</option>`).join('')}</select><button class="btn sm" type="submit">${cp ? 'Güncelle' : 'Kaydet'}</button></div></form>`;
+}
 function cupsHtml() {
   const ts = ui.tours || []; if (!ts.length) return '';
   return `<h2 class="ph0">Kupalar</h2><div class="cups">${ts.slice(0, 3).map(cupCard).join('')}</div>`;
@@ -315,7 +364,7 @@ function cupCard(t) {
   }
   const champ = t.champion_work ? `<div class="champ">${ico('cup')}<div><span>Şampiyon</span><b>${esc(t.champion_work.title)}</b></div></div>` : '';
   const cur = t.duels.filter(d => d.t_round === t.round && d.status === 'active'), end = cur.length ? Math.max(...cur.map(d => d.ends_at)) : 0;
-  return `<div class="cup panel"><div class="cuph"><div><b>${esc(t.title)}</b><span class="mut">${CATS[t.category] || ''} · ${t.size} eser · ${t.status === 'done' ? 'Tamamlandı' : RNAME(t.size, t.round) + ' oylanıyor'}</span></div>${end ? `<span class="cd" data-end="${end}"></span>` : ''}</div>${champ}<div class="bracket">${cols}</div></div>`;
+  return `<div class="cup panel" data-tid="${esc(t.id)}"><div class="cuph"><div><b>${esc(t.title)}</b><span class="mut">${CATS[t.category] || ''} · ${t.size} eser · ${t.status === 'done' ? 'Tamamlandı' : RNAME(t.size, t.round) + ' oylanıyor'}</span></div>${end ? `<span class="cd" data-end="${end}"></span>` : ''}</div>${champ}<div class="bracket">${cols}</div>${cupPredHtml(t)}</div>`;
 }
 function matchHtml(d) {
   const done = d.status === 'closed', mine = (ui.active.find(x => x.id === d.id) || d).mine;
@@ -411,7 +460,8 @@ function pRow(p, admin) {
   ${admin ? `<div class="acts"><button class="btn sm" data-ok="${esc(p.id)}">Onayla</button><button class="btn ghost sm" data-no="${esc(p.id)}">Reddet</button></div>` : `<span class="st st-${esc(p.status)}">${ST[p.status] || esc(p.status)}</span>`}</div>`;
 }
 
-async function rKesfet() { const [a, c, tours, dv] = await Promise.all([api.duels('active'), api.duels('closed'), api.tournaments(), api.me() ? api.myDuelVotes() : Promise.resolve([])]); ui.active = a; ui.closed = c; ui.tours = tours; ui.dv = dv; paintKesfet(); }
+async function rKesfet() { const [a, c, tours, dv, pr] = await Promise.all([api.duels('active'), api.duels('closed'), api.tournaments(), api.me() ? api.myDuelVotes() : Promise.resolve([]), api.me() ? api.myCupPredictions().catch(() => []) : Promise.resolve([])]); ui.active = a; ui.closed = c; ui.tours = tours; ui.dv = dv; ui.cupPred = {}; (pr || []).forEach(x => { ui.cupPred[x.tournament_id] = x; }); paintKesfet(); }
+function refreshPts() { const k = todayKey(); if (ui.ptsDay === k) return; ui.ptsDay = k; setTimeout(async () => { try { await api.myPoints(); } catch (e) { } renderUser(); }, 400); }
 function paintKesfet() {
   const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
   const act = ui.active.filter(inF), f = act.find(d => d.featured) || act[0];
@@ -425,12 +475,35 @@ function paintKesfet() {
   cdUpd();
 }
 async function rLider() {
+  const mode = ui.lbMode || 'eser';
+  $('#lbmode').innerHTML = `<div class="seg2 lbm" role="tablist"><button type="button" role="tab" data-lbm="eser" aria-selected="${mode === 'eser'}" class="${mode === 'eser' ? 'on' : ''}">Eserler</button><button type="button" role="tab" data-lbm="kisi" aria-selected="${mode === 'kisi'}" class="${mode === 'kisi' ? 'on' : ''}">Kullanıcılar</button></div>`;
+  $('#lblead').textContent = mode === 'eser' ? 'Sıralama yalnızca Düello sekmesindeki sonuçlara göre yapılır. Her eser 1500 puanla başlar; düelloyu kazanan puan alır, kaybeden puan kaybeder. Güçlü bir rakibi yenmek daha çok puan getirir.' : 'Kullanıcılar yıldızlarına göre sıralanır. Yıldız; seçtiğin eser kazandığında, her gün oy verdiğinde ve kupa şampiyonunu bildiğinde gelir.';
+  if (mode === 'kisi') {
+    const dd = ui.lbDays ?? 7;
+    $('#tabs').innerHTML = `<div class="subs"><button type="button" class="fsub ${dd === 7 ? 'on' : ''}" data-lbd="7">Bu hafta</button><button type="button" class="fsub ${dd === 30 ? 'on' : ''}" data-lbd="30">Bu ay</button><button type="button" class="fsub ${dd === 0 ? 'on' : ''}" data-lbd="0">Tüm zamanlar</button></div>`;
+    const us = await api.pointsBoard(dd), me = api.me();
+    $('#lb').innerHTML = us.length ? us.map((u, i) => { const L = lvl(u.total); return `<li class="lr ur ${L.i >= 5 ? 'gold' : ''} ${i === 0 ? 'first' : ''} ${me && me.username === u.username ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="lvb l${L.i}">${ico('star')}</span><div><b>@${esc(u.username)}</b><span class="mut">${esc(L.name)}</span></div><div class="elo"><b>${Number(u.pts).toLocaleString('tr')}</b><span class="mut pu">yıldız</span></div></li>`; }).join('')
+      : '<li class="empty">Bu dönemde henüz yıldız kazanan yok. Oy ver, ilk sen ol.</li>';
+    return;
+  }
   const lg = gOfCat(ui.lb) || GROUPS[0];
   $('#tabs').innerHTML = filterHtml(GROUPS.filter(g => g.cats.length), lg.k, lg.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })), ui.lb);
   const ws = await api.board(ui.lb);
   if (!ws.length) { $('#lb').innerHTML = '<li class="empty">Bu kategoride henüz eser yok.</li>'; return; }
   const mx = ws[0].elo, mn = ws[ws.length - 1].elo;
   $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b>${esc(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
+}
+/* ---------- Yıldızlar ---------- */
+const RSN = { win: 'Seçtiğin kazandı', draw: 'Berabere biten düello', daily: 'Günün ilk oyu', streak: '7 günlük seri', cup: 'Kupa şampiyonu tahmini' };
+function ptsPanel(me, mp) {
+  const P = +(mp?.points ?? me.points) || 0, L = lvl(P), acc = mp && mp.settled ? Math.round(mp.correct * 100 / mp.settled) : null;
+  const perks = PERKS.map(([n, t]) => `<li class="${P >= n ? 'got' : ''}">${ico(P >= n ? 'ok' : 'lock')}<span>${esc(t)}</span><em>${n.toLocaleString('tr')}</em></li>`).join('');
+  const log = (mp?.log || []).slice(0, 8).map(l => `<li><span>${esc(RSN[l.reason] || l.reason)}${l.label ? `<span class="mut"> · ${esc(l.label)}</span>` : ''}</span><b>+${l.amount}</b></li>`).join('');
+  return `<div class="panel pts"><div class="ptop"><div class="plv"><span class="lvb l${L.i}">${ico('star')}</span><div><span class="mut">Seviye</span><b>${esc(L.name)}</b></div></div><div class="pnum"><b>${P.toLocaleString('tr')}</b><span class="mut">yıldız${mp?.rank ? ` · ${mp.rank}. sırada` : ''}</span></div></div>
+  <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${L.pct}" aria-label="Sonraki seviyeye ilerleme"><i style="width:${L.pct}%"></i></div>
+  <p class="mut sm0">${L.next ? `${esc(L.nextName)} seviyesine <b>${(L.next - P).toLocaleString('tr')}</b> yıldız kaldı.` : 'En yüksek seviyedesin.'}${acc !== null ? ` · Seçtiklerinin %${acc}'i kazandı (${mp.correct}/${mp.settled})` : ''}</p>
+  <details class="phow"><summary>Yıldız nasıl kazanılır?</summary><ul><li>Günün ilk oyu: <b>3</b></li><li>7 gün üst üste oy: <b>+15</b></li><li>Seçtiğin eser düelloyu kazanırsa: <b>4</b> (çekişmeli bittiyse <b>6</b>)</li><li>Berabere biten düello: <b>2</b></li><li>Kupa şampiyonunu ilk turda bilmek: <b>40</b></li></ul><p class="mut sm0">Yıldızlar düello bitince verilir. Oy verene kadar sonuçlar gizli kalır.</p></details>
+  <h3>Ayrıcalıklar</h3><ul class="perks">${perks}</ul>${log ? `<h3>Son kazançlar</h3><ul class="plog">${log}</ul>` : ''}</div>`;
 }
 /* ---------- Profil: seri, uyum, rozetler ---------- */
 async function profStats(me, ts, mine, dv) {
@@ -480,16 +553,20 @@ async function rProfil() {
   if (!me) {
     $('#plead').textContent = 'Oylarını takip etmek ve düello önermek için giriş yap.';
     ['#pnat', '#pduel', '#mine'].forEach(s => { $(s).innerHTML = '<p class="empty">Giriş yaptığında burada görünecek.</p>'; });
-    $('#pstats').innerHTML = '';
+    $('#pstats').innerHTML = ''; $('#ppoints').innerHTML = '';
     return;
   }
-  const [ts, mine, dv, sg] = await Promise.all([getTopics(), api.myNational(), api.myDuelVotes(), api.mySugg()]);
+  const [ts, mine, dv, sg, mp] = await Promise.all([getTopics(), api.myNational(), api.myDuelVotes(), api.mySugg(), api.myPoints().catch(() => null)]);
+  $('#ppoints').innerHTML = ptsPanel(me, mp); renderUser();
+  const canSug = me.is_admin || (+me.points || 0) >= 50;
+  $('#oform').hidden = !canSug; $('#olock').hidden = canSug;
+  if (!canSug) $('#olock').innerHTML = `${ico('lock')}<span>Düello önermek için <b>50 yıldız</b> (Meraklı seviyesi) gerekiyor. Şu an <b>${+me.points || 0}</b> yıldızın var. Her gün oy vererek ve doğru tahminlerle yıldız toplayabilirsin.</span>`;
   const nCount = Object.keys(mine).length;
   $('#plead').textContent = `${me.city ? cityName(me.city) : 'Şehir seçilmedi'} · ${dv.length} düello oyu · ${nCount}/${ts.length} Türkiye oyu`;
   const voted = ts.filter(t => mine[t.id]), todo = ts.filter(t => !mine[t.id]);
   $('#pnat').innerHTML = (voted.map(t => {
     const v = mine[t.id], k = t.candidates.find(c => c.id === v.candidate_id);
-    const st = v.status === 'quarantine' ? 'İncelemede' : v.changes ? 'Kesin' : 'Değiştirilebilir';
+    const st = v.status === 'quarantine' ? 'İncelemede' : v.changes >= chLim(me) ? 'Kesin' : 'Değiştirilebilir';
     return `<a class="nrow" href="#turkiye" data-goto="${esc(t.slug)}"><span class="tag">${esc(SHORT[t.slug] || t.title)}</span><b class="pick2"><i style="background:${esc(k?.color || '#888')}"></i>${esc(k?.title || '')}</b><span class="st ${v.changes ? 'st-approved' : 'st-pending'}">${st}</span></a>`;
   }).join('') || '<p class="empty">Henüz hiçbir konuda oy vermedin.</p>')
     + (todo.length ? `<div class="todo-wrap"><p class="mut sm0 mt">Oy vermediğin konular</p><div class="todo">${todo.map(t => `<a href="#turkiye" data-goto="${esc(t.slug)}">${ico(t.kind)}${esc(SHORT[t.slug] || t.title)}</a>`).join('')}</div></div>` : '');
@@ -550,7 +627,7 @@ async function rTools() {
 }
 function renderUser() {
   const me = api.me(), r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  $('#ubox').innerHTML = (api.demo ? '<span class="demo">Önizleme</span>' : '') + `<button class="tbtn" id="themeBtn" type="button" aria-label="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}" title="${dark ? 'Açık tema' : 'Koyu tema'}">${ico(dark ? 'sun' : 'moon')}</button>` + (me ? `<button class="tbtn nbtn" id="notifBtn" type="button" aria-label="Bildirimler" aria-expanded="false" aria-controls="npanel">${ico('bell')}<i class="ndot" id="ndot" hidden></i></button><a class="who" href="#profil">@${esc(me.username)}</a>` : '<button class="btn ghost sm" id="loginBtn" type="button">Giriş yap</button><button class="btn sm" id="signupBtn" type="button">Üye ol</button>');
+  $('#ubox').innerHTML = (api.demo ? '<span class="demo">Önizleme</span>' : '') + `<button class="tbtn" id="themeBtn" type="button" aria-label="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}" title="${dark ? 'Açık tema' : 'Koyu tema'}">${ico(dark ? 'sun' : 'moon')}</button>` + (me ? `<button class="tbtn nbtn" id="notifBtn" type="button" aria-label="Bildirimler" aria-expanded="false" aria-controls="npanel">${ico('bell')}<i class="ndot" id="ndot" hidden></i></button><a class="who" href="#profil">@${esc(me.username)}<span class="wpts" title="${esc(lvl(me.points).name)}">${ico('star')}${(+me.points || 0).toLocaleString('tr')}</span></a>` : '<button class="btn ghost sm" id="loginBtn" type="button">Giriş yap</button><button class="btn sm" id="signupBtn" type="button">Üye ol</button>');
 }
 async function render() {
   renderUser(); closeNotifs(); loadNotifs().then(paintNdot);
@@ -571,7 +648,7 @@ async function vote(id, c) {
   const d = ui.active.find(x => x.id === id); if (!d || d.mine) return;
   if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
   d.mine = c; d['votes_' + c]++; swap(d, true);
-  try { await api.vote(id, c); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() }); const f = $('#forme'); if (f) f.innerHTML = formeHtml(); } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
+  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() }); const f = $('#forme'); if (f) f.innerHTML = formeHtml(); } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
 }
 function route() {
   const h = location.hash.slice(1); ui.confirm = null;
@@ -633,13 +710,13 @@ async function rankPanel(t) {
   const [r, sm] = await Promise.all([api.results(t.id, c || null), c ? api.citySummary(c) : Promise.resolve(null)]);
   const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < 24 * HR;
   const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
-    : (my ? (my.changes ? 'Tercihini bir kez değiştirdin, artık kesinleşti.' : 'Tercihini bir kez değiştirebilirsin.') : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 24 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
+    : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 24 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
   const all = [...t.candidates].sort((a, b) => (r[b.id] || 0) - (r[a.id] || 0) || a.sort - b.sort);
   ui.showAll = ui.showAll || {};
   const open = ui.showAll[t.id] || all.length <= 10, myC = my && all.find(k => k.id === my.candidate_id);
   const list = open ? all : all.slice(0, 10).concat(myC && all.indexOf(myC) >= 10 ? [myC] : []);
   const rows = list.map(k => {
-    const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= 1, conf = ui.confirm === `${t.id}:${k.id}`;
+    const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= chLim(api.me()), conf = ui.confirm === `${t.id}:${k.id}`;
     const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
     return `<li class="cand ${mineC ? 'me' : ''}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
     <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
@@ -723,8 +800,8 @@ const nKey = () => 'ikilem-nseen-' + (api.me()?.id || ''), nSeen = () => { try {
 async function loadNotifs(force) {
   const me = api.me(); if (!me) { ui.notifs = []; return; }
   if (!force && ui.nAt && Date.now() - ui.nAt < 60000) return; ui.nAt = Date.now();
-  let dv = [], tours = [];
-  try { [dv, tours] = await Promise.all([api.myDuelVotes(), api.tournaments()]); } catch (e) { return; }
+  let dv = [], tours = [], mp = null;
+  try { [dv, tours, mp] = await Promise.all([api.myDuelVotes(), api.tournaments(), api.myPoints().catch(() => null)]); } catch (e) { return; }
   const out = [], lim = Date.now() - 30 * 864e5, cupsMine = new Set();
   for (const v of dv) {
     const d = v.duel; if (!d) continue; if (d.tournament_id) cupsMine.add(d.tournament_id);
@@ -740,12 +817,18 @@ async function loadNotifs(force) {
     const end = Math.max(0, ...(T.duels || []).map(d => +new Date(d.ends_at))); if (end < lim) continue;
     out.push({ at: end + 1, res: 'cup', title: `${T.title}: şampiyon ${ch}`, sub: 'Oy verdiğin kupa sona erdi.', cup: true });
   }
+  const won = {}; for (const l of mp?.log || []) if (l.reason === 'win' || l.reason === 'draw') won[l.ref] = l.amount;
+  out.forEach(x => { if (x.id && won[x.id]) x.sub += ` +${won[x.id]} yıldız`; });
+  for (const l of mp?.log || []) {
+    if (!['streak', 'cup'].includes(l.reason)) continue; const at = +new Date(l.created_at); if (at < lim) continue;
+    out.push({ at: at + 2, res: 'star', title: l.reason === 'streak' ? `7 günlük seri! +${l.amount} yıldız` : `Şampiyonu bildin! +${l.amount} yıldız`, sub: l.label || RSN[l.reason] || '' });
+  }
   ui.notifs = out.sort((x, y) => y.at - x.at).slice(0, 20); paintNdot();
 }
 function paintNdot() { const n = (ui.notifs || []).filter(x => x.at > nSeen()).length, d = $('#ndot'); if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n || ''; } const b = $('#notifBtn'); if (b) b.setAttribute('aria-label', n ? `Bildirimler, ${n} yeni` : 'Bildirimler'); }
 function openNotifs() {
   const p = $('#npanel'), seen = nSeen(), L = ui.notifs || [];
-  p.innerHTML = `<div class="nh"><b>Bildirimler</b><button class="lnk" type="button" id="nclose">Kapat</button></div>` + (L.length ? `<ul class="nl">${L.map(x => `<li class="${x.at > seen ? 'new' : ''}"><span class="ni ${x.res}">${ico(x.res === 'won' ? 'ok' : x.res === 'lost' ? 'no' : x.res === 'cup' ? 'cup' : 'other')}</span><div><b>${esc(x.title)}</b><span class="mut">${x.cup && x.res !== 'cup' ? 'Kupa · ' : ''}${esc(x.sub)} · ${ago(x.at)}</span></div>${x.id ? `<button class="lnk" type="button" data-nduel="${x.id}">Gör</button>` : ''}</li>`).join('')}</ul>`
+  p.innerHTML = `<div class="nh"><b>Bildirimler</b><button class="lnk" type="button" id="nclose">Kapat</button></div>` + (L.length ? `<ul class="nl">${L.map(x => `<li class="${x.at > seen ? 'new' : ''}"><span class="ni ${x.res}">${ico(x.res === 'won' ? 'ok' : x.res === 'lost' ? 'no' : x.res === 'cup' ? 'cup' : x.res === 'star' ? 'star' : 'other')}</span><div><b>${esc(x.title)}</b><span class="mut">${x.cup && x.res !== 'cup' ? 'Kupa · ' : ''}${esc(x.sub)} · ${ago(x.at)}</span></div>${x.id ? `<button class="lnk" type="button" data-nduel="${x.id}">Gör</button>` : ''}</li>`).join('')}</ul>`
     : '<p class="empty">Henüz bildirim yok. Oy verdiğin düellolar bitince sonuçları burada görürsün.</p>');
   p.hidden = false; $('#notifBtn').setAttribute('aria-expanded', 'true');
   try { localStorage.setItem(nKey(), String(Date.now())); } catch (e) { } paintNdot();
@@ -793,6 +876,8 @@ document.addEventListener('click', async e => {
     else if (t.id === 'ccancel') closeCity();
     else if (t.id === 'loginBtn2' || t.dataset.act === 'login') openAuth('in');
     else if (t.id === 'stRef') rStats();
+    else if (t.dataset.lbm) { ui.lbMode = t.dataset.lbm; await rLider(); }
+    else if (t.dataset.lbd !== undefined) { ui.lbDays = +t.dataset.lbd; await rLider(); }
     else if (t.id === 'notifBtn') { if ($('#npanel').hidden) { await loadNotifs(true); openNotifs(); } else closeNotifs(); }
     else if (t.id === 'nclose') closeNotifs();
     else if (t.dataset.nduel) { closeNotifs(); const id = +t.dataset.nduel; if (ui.v !== 'duello') { location.hash = '#duello'; setTimeout(() => gotoDuel(id), 900); } else gotoDuel(id); }
@@ -853,6 +938,11 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
 
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-cupform]'); if (!f) return; e.preventDefault();
+  const tid = Number(f.dataset.cupform) || f.dataset.cupform, v = f.querySelector('select').value; if (!v) return toast('Önce bir eser seç.');
+  try { await api.predictCup(tid, Number(v) || v); ui.cupPred = ui.cupPred || {}; ui.cupPred[tid] = { tournament_id: tid, work_id: Number(v) || v, points: null }; toast('Şampiyon tahminin kaydedildi.'); paintKesfet(); } catch (er) { toast(tr(er.message)); }
+});
 $('#delform').addEventListener('submit', async e => {
   e.preventDefault(); const me = api.me(), m = $('#delmsg'); if (!me) return;
   if ($('#delconf').value.trim().toLowerCase() !== String(me.username).toLowerCase()) return msg(m, 'Kullanıcı adın eşleşmedi.', 'err');
