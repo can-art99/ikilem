@@ -757,3 +757,7 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .whyov .whyf input{flex:1;min-width:0}
 .wmh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lnk.danger{color:light-dark(#c0392b,#ff8473);min-height:36px}
+.pwbox{position:relative;display:block;margin-top:6px}
+.pwbox input{padding-right:50px;margin:0}
+.pweye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:40px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.pweye:hover,.pweye[aria-pressed=true]{color:var(--ink)}

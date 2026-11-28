@@ -1097,7 +1097,7 @@ function openZoom(b) {
 }
 function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttribute('src'); if (ui.zBack) ui.zBack.focus(); ui.zBack = null; }
 function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
-function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
+function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; if (ui.hidePw) ui.hidePw(); }
 
 // Üst başlığın gerçek yüksekliği: yapışkan çubuklar tam altına otursun, arada boşluk kalmasın
 (() => { const h = document.querySelector('header'); if (!h) return; const set = () => document.documentElement.style.setProperty('--hh', h.getBoundingClientRect().height + 'px');
@@ -1221,7 +1221,22 @@ document.addEventListener('click', async e => {
     else if (t.id === 'acancel') closeAuth();
   } catch (err) { t.disabled = false; toast(tr(err.message)); }
 });
-$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeAuth(); });
+// Arka plana dokununca kapanma: yalnızca dokunuş arka planda başlayıp bittiyse ve formda yazılı bir şey yoksa
+// (metin seçerken fare dışarı kayınca ya da telefonda klavyeyi kapatmak için boşluğa dokununca pencere kapanmasın)
+let ovDown = false;
+$('#ov').addEventListener('pointerdown', e => { ovDown = e.target.id === 'ov'; });
+$('#ov').addEventListener('click', e => { const fromBg = ovDown; ovDown = false; if (e.target.id !== 'ov' || !fromBg) return;
+  if ([...$('#aform').querySelectorAll('input:not([type=checkbox])')].some(i => i.value.trim())) return; closeAuth(); });
+// Şifreyi göster / gizle
+{ const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    EYEOFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.3-.5 4.6-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  document.querySelectorAll('#aform input[type=password]').forEach(i => {
+    const w = document.createElement('span'); w.className = 'pwbox'; i.replaceWith(w); w.append(i);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pweye'; b.setAttribute('aria-label', 'Şifreyi göster'); b.innerHTML = EYE; w.append(b);
+    b.addEventListener('click', () => { const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = show ? EYEOFF : EYE; b.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); b.setAttribute('aria-pressed', String(show)); i.focus(); });
+  });
+  ui.hidePw = () => document.querySelectorAll('#aform .pwbox').forEach(w => { const i = w.querySelector('input'), b = w.querySelector('button'); i.type = 'password'; b.innerHTML = EYE; b.setAttribute('aria-label', 'Şifreyi göster'); b.setAttribute('aria-pressed', 'false'); });
+}
 $('#cupov').addEventListener('click', e => { if (e.target.id === 'cupov') closeCup(); });
 $('#zov').addEventListener('click', e => { if (e.target.id === 'zov' || e.target.closest('#zclose')) closeZoom(); });
 document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z) { e.preventDefault(); e.stopPropagation(); openZoom(z); } }, true);
@@ -1278,7 +1293,7 @@ $('#aform').addEventListener('submit', async e => {
       const r = await api.signUp(email, pw, user);
       if (r.needsConfirm) { setMode('in'); captcha(); msg(m, 'Doğrulama bağlantısı e-postana gönderildi. Onayladıktan sonra buradan giriş yap.', 'ok'); return; }
     } else await api.signIn(email, pw);
-    const f = ui.after; $('#ov').classList.remove('on'); ui.after = null; $('#apw').value = ''; capTok = null;
+    const f = ui.after; $('#ov').classList.remove('on'); ui.after = null; $('#apw').value = ''; capTok = null; if (ui.hidePw) ui.hidePw();
     await render(); if (f) f();
   } catch (err) { msg(m, tr(err.message), 'err'); captcha(); } finally { $('#asub').disabled = false; }
 });
