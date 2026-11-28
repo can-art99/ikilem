@@ -16,6 +16,7 @@ const HR0 = 36e5;
 const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim', 'gizlilik'];
 document.addEventListener('DOMContentLoaded', () => { const a = document.getElementById('contactLink'); if (a && CFG.contact) a.href = 'mailto:' + CFG.contact; });
 { const a = document.getElementById('contactLink'); if (a && CFG.contact) a.href = 'mailto:' + CFG.contact; }
+const countAt = created => { const t = new Date(Date.parse(created) + 24 * 36e5), now = new Date(), hm = t.toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' }); const same = (a, b) => a.toDateString() === b.toDateString(); const tm = new Date(now.getTime() + 864e5); return same(t, now) ? `bugün ${hm}` : same(t, tm) ? `yarın ${hm}` : `${t.toLocaleDateString('tr', { day: 'numeric', month: 'long' })} ${hm}`; };
 const isDemoAdmin = (email, username) => (CFG.contact && lc(email) === lc(CFG.contact)) || lc(username || '') === 'admin';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -756,7 +757,7 @@ async function rankPanel(t) {
     const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
     return `<li class="cand ${mineC ? 'me' : ''}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
     <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
-    <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div></li>`;
+    <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 24 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
   }).join('');
   const others = sm ? (await getTopics()).filter(x => x.id !== t.id).map(x => {
     const s = sm.find(y => y.topic_id === x.id), k = s && x.candidates.find(y => y.id === s.candidate_id);
