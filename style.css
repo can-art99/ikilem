@@ -735,3 +735,10 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 /* Liderler: puan 0'dan başlar gibi; artı yeşil, eksi kırmızı */
 .elo b.pos{color:light-dark(#18794e,#4cc38a)}
 .elo b.neg{color:light-dark(#c0392b,#ff8473)}
+/* Denetim: yasaklı kelimeler */
+.bwp{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.bwlist{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+.bw{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border:1px solid var(--ln);border-radius:999px;font-size:13px}
+.bw em{font-style:normal;color:var(--mut);font-size:11.5px}
+.bwx{width:28px;height:28px;border:0;border-radius:99px;background:transparent;color:var(--mut);font-size:17px;cursor:pointer}
+.bwx:hover{background:var(--bg);color:var(--ink)}

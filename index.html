@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="İkilem">
 <meta name="theme-color" content="#f6f5f2">
-<link rel="stylesheet" href="style.css?v=8425db41cb">
+<link rel="stylesheet" href="style.css?v=e336ab6c81">
 </head>
 <body>
 <section class="intro" id="intro" hidden aria-labelledby="introt">
@@ -250,7 +250,19 @@
         </div></div><div><div class="panel"><h2 class="ph0">Açık düellolar</h2><div class="list" id="act"></div></div></div></div></div>
     <div class="atab" data-at="denetim" hidden><div class="cols"><div class="panel"><h2 class="ph0">Karantinadaki oylar</h2>
         <p class="mut sm0">Aynı ağdan kısa sürede yığılan oylar otomatik olarak buraya düşer ve sayılmaz. İnceleyip onayla ya da iptal et.</p>
-        <div class="list" id="quar"></div></div><div class="panel"><h2 class="ph0">Onay bekleyen öneriler</h2><div class="list" id="pend"></div></div></div></div>
+        <div class="list" id="quar"></div></div><div class="panel"><h2 class="ph0">Onay bekleyen öneriler</h2><div class="list" id="pend"></div></div></div>
+      <div class="panel bwp" id="bwp">
+        <h2 class="ph0">Yasaklı kelimeler</h2>
+        <p class="mut sm0">Notlarda ve kullanıcı adlarında bu kelimeler geçerse kayıt reddedilir. "0r0spu", "s.i.k" gibi harf/rakam oyunları ve uzatılmış harfler de yakalanır. Üç kişinin şikâyet ettiği not ayrıca otomatik gizlenir.</p>
+        <form class="prow2" id="bwform" novalidate>
+          <label for="bwword">Kelime<input id="bwword" maxlength="40" autocomplete="off" placeholder="örn. bir argo kelime"></label>
+          <label for="bwmode">Eşleşme<select id="bwmode"><option value="prefix">Ekli halleri de (önerilen)</option><option value="exact">Sadece kelimenin kendisi</option><option value="compact">Harf harf yazılsa da</option></select></label>
+          <button class="btn sm" type="submit">Ekle</button>
+        </form>
+        <p class="msg" id="bwmsg" role="status"></p>
+        <details class="ptbl"><summary id="bwsum">Listeyi göster</summary><div class="bwlist" id="bwlist"></div></details>
+      </div>
+    </div>
     <div class="atab" data-at="icerik" hidden>
     <nav class="jump" aria-label="İçerik bölümleri"><button type="button" data-jump="pgal">Görsel galerisi</button><button type="button" data-jump="pweser">Yeni eser</button><button type="button" data-jump="pgkey">Görsel kaynakları</button></nav>
     <div class="panel gal" id="pgal">
@@ -359,6 +371,6 @@
 <script src="config.js?v=81b3c7a3f8"></script>
 <script src="seed-data.js?v=ab393ab194"></script>
 <script src="tr-map.js?v=26de640abe"></script>
-<script src="app.js?v=76acd537a5"></script>
+<script src="app.js?v=69e67d0ec6"></script>
 </body>
 </html>

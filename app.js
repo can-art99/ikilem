@@ -23,7 +23,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lc = s => String(s).toLocaleLowerCase('tr');
 const ini = t => String(t).replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(x => x && !['ve', 'ile', 'de', 'da', 'ki'].includes(lc(x))).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr');
-const ERR = [[/captcha/i, 'Güvenlik doğrulaması başarısız oldu. Kutucuğu yeniden onaylayıp tekrar dene.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'], [/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least 6/i, 'Şifre en az 6 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
+const ERR = [[/Database error saving new user/i, 'Bu kullanıcı adı kabul edilmedi: uygunsuz bir ifade içeriyor olabilir. Başka bir ad dene.'], [/captcha/i, 'Güvenlik doğrulaması başarısız oldu. Kutucuğu yeniden onaylayıp tekrar dene.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'], [/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least 6/i, 'Şifre en az 6 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
 const tr = m => { for (const [r, t] of ERR) if (r.test(m)) return t; return m || 'Bir şeyler ters gitti.'; };
 const fmt = ms => { if (ms <= 0) return 'Sonuçlanıyor…'; const s = Math.floor(ms / 1e3), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d} gün ${h} saat kaldı` : h ? `${h} saat ${m} dk kaldı` : `${m}:${String(x).padStart(2, '0')} kaldı`; };
 let capTok = null, capId = null;
@@ -192,6 +192,7 @@ function demoApi() {
     track: async () => { S.visits = 1; },
     pushSub: async () => { throw new Error('Bildirimler önizlemede çalışmaz; gerçek sitede dene.'); },
     pushUnsub: async () => { }, pushPrefs: async () => ({ results: true, daily: true, cups: true }), setPushPrefs: async () => { }, pushTest: async () => { throw new Error('Önizlemede bildirim gönderilemez.'); },
+    banned: async () => wait(S.bw = S.bw || []), setBanned: async (w, m, add) => { S.bw = (S.bw || []).filter(x => x.word !== w); if (add) S.bw.push({ word: w, mode: m }); },
     keyStatus: async () => wait({ ...(S.keys = S.keys || {}) }),
     setKey: async (n, v) => { S.keys = S.keys || {}; S.keys[n] = !!v; },
     pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
@@ -298,6 +299,8 @@ async function sbApi() {
     pushPrefs: async () => (ok(await sb.from('push_prefs').select('results,daily,cups').maybeSingle())) || { results: true, daily: true, cups: true },
     setPushPrefs: async p => { ok(await sb.from('push_prefs').upsert({ user_id: me.id, ...p })); },
     pushTest: async () => { ok(await sb.rpc('push_test')); },
+    banned: async () => ok(await sb.rpc('admin_banned_list')),
+    setBanned: async (w, m, add) => { ok(await sb.rpc('admin_banned_set', { p_word: w, p_mode: m, p_add: add })); },
     keyStatus: async () => ok(await sb.rpc('admin_key_status')),
     setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
@@ -799,7 +802,19 @@ $('#skform').addEventListener('submit', async e => { e.preventDefault(); const m
     msg(m, n ? `${n} anahtar sunucuya kaydedildi. Eksik görseller birkaç dakika içinde arka planda aranmaya başlar.` : 'Kaydedilecek yeni anahtar yazmadın.', n ? 'ok' : 'err'); await paintKeys(); } catch (er) { msg(m, tr(er.message), 'err'); } });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-skdel]'); if (!b) return;
   try { await api.setKey(b.dataset.skdel, ''); msg($('#skmsg'), 'Anahtar silindi.', 'ok'); await paintKeys(); } catch (er) { msg($('#skmsg'), tr(er.message), 'err'); } });
+const BWM = { exact: 'tam', prefix: 'ekli', compact: 'harf harf' };
+async function rBanned() {
+  let l = []; try { l = await api.banned(); } catch (e) { $('#bwlist').innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; }
+  $('#bwsum').textContent = `Listeyi göster (${l.length} kelime)`;
+  $('#bwlist').innerHTML = l.map(x => `<span class="bw"><b>${esc(x.word)}</b><em>${BWM[x.mode] || x.mode}</em><button type="button" class="bwx" data-bwdel="${esc(x.word)}" aria-label="${esc(x.word)} kelimesini kaldır">×</button></span>`).join('') || '<p class="empty">Liste boş.</p>';
+}
+$('#bwform').addEventListener('submit', async e => { e.preventDefault(); const w = $('#bwword').value.trim().toLocaleLowerCase('tr'), m = $('#bwmsg');
+  if (w.length < 2) return msg(m, 'En az 2 harf yaz.', 'err');
+  try { await api.setBanned(w, $('#bwmode').value, true); $('#bwword').value = ''; msg(m, `"${w}" listeye eklendi.`, 'ok'); await rBanned(); } catch (er) { msg(m, tr(er.message), 'err'); } });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-bwdel]'); if (!b) return;
+  try { await api.setBanned(b.dataset.bwdel, null, false); msg($('#bwmsg'), `"${b.dataset.bwdel}" listeden çıkarıldı.`, 'ok'); await rBanned(); } catch (er) { msg($('#bwmsg'), tr(er.message), 'err'); } });
 async function rTools() {
+  if (ui.at === 'denetim') rBanned();
   if (ui.at === 'icerik') rGallery();
   if (ui.at === 'duello') rPool();
   await fillDuelSel();
