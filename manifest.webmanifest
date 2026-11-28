@@ -1,0 +1,16 @@
+{
+  "name": "İkilem",
+  "short_name": "İkilem",
+  "description": "İki eser, sınırlı süre. Düellolarda oyunu ver, Türkiye'nin en sevilenlerini birlikte seç.",
+  "lang": "tr",
+  "start_url": "./#duello",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f2",
+  "theme_color": "#f6f5f2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

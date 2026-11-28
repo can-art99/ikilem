@@ -6,7 +6,7 @@ const SEED = window.IKILEM_SEED;
 const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı' };
 const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
-const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim'], ADMIN_MAIL = 'tursucuerolcan@gmail.com';
+const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim', 'gizlilik'], ADMIN_MAIL = 'tursucuerolcan@gmail.com';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lc = s => String(s).toLocaleLowerCase('tr');
@@ -120,6 +120,7 @@ function demoApi() {
       S.me = u; keep(email); cb();
     },
     signOut: async () => { S.me = null; keep(null); cb(); },
+    deleteAccount: async () => { const e = Object.keys(S.users).find(k => S.users[k] === S.me); if (e) delete S.users[e]; try { localStorage.setItem('ikilem-demo-users', JSON.stringify(S.users)); } catch (er) { } S.me = null; keep(null); cb(); },
     duels: async st => { const ds = S.duels.filter(d => d.status === st).sort((x, y) => st === 'active' ? x.ends_at - y.ends_at : y.ends_at - x.ends_at); return wait((st === 'closed' ? ds.slice(0, 12) : ds).map(view)); },
     vote: async (id, c) => {
       const d = S.duels.find(x => x.id === id), k = S.me.id + '|' + id;
@@ -201,6 +202,7 @@ async function sbApi() {
     signUp: async (email, pw, username) => { const r = await sb.auth.signUp({ email, password: pw, options: { data: { username }, emailRedirectTo: location.origin + location.pathname, captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); if (r.data.session) await loadMe(); return { needsConfirm: !r.data.session }; },
     signIn: async (email, pw) => { const r = await sb.auth.signInWithPassword({ email, password: pw, options: { captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); await loadMe(); },
     signOut: async () => { await sb.auth.signOut(); me = null; },
+    deleteAccount: async () => { ok(await sb.rpc('delete_my_account')); try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } me = null; },
     duels: async st => {
       let q = sb.from('duels').select(SEL).eq('status', st);
       q = st === 'active' ? q.order('ends_at') : q.order('ends_at', { ascending: false }).limit(12);
@@ -466,6 +468,7 @@ async function rProfil() {
   $('#pacts').innerHTML = me ? `<button class="btn ghost sm" type="button" data-act="city">${me.city ? 'Şehrini değiştir' : 'Şehrini seç'}</button><button class="btn ghost sm" type="button" id="logout">Çıkış yap</button>`
     : '<button class="btn ghost sm" type="button" id="loginBtn2">Giriş yap</button><button class="btn sm" type="button" data-act="signup">Üye ol</button>';
   $('#ptitle').textContent = me ? '@' + me.username : 'Profil';
+  $('#delacc').hidden = !me; if (!me) $('#delacc').open = false;
   if (!me) {
     $('#plead').textContent = 'Oylarını takip etmek ve düello önermek için giriş yap.';
     ['#pnat', '#pduel', '#mine'].forEach(s => { $(s).innerHTML = '<p class="empty">Giriş yaptığında burada görünecek.</p>'; });
@@ -543,7 +546,7 @@ function renderUser() {
 }
 async function render() {
   renderUser();
-  try { await ({ duello: rKesfet, turkiye: rSehirler, liderler: rLider, profil: rProfil, yonetim: rAdmin })[ui.v](); } catch (e) { toast(tr(e.message)); }
+  try { await ({ duello: rKesfet, turkiye: rSehirler, liderler: rLider, profil: rProfil, yonetim: rAdmin, gizlilik: async () => { } })[ui.v](); } catch (e) { toast(tr(e.message)); }
   cdUpd();
 }
 function cdUpd() {
@@ -712,7 +715,7 @@ function setMode(m) {
   ui.mode = m; const up = m === 'up';
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $('#atitle').textContent = up ? 'Üye ol' : 'Giriş yap'; $('#asub').textContent = up ? 'Üye ol' : 'Giriş yap';
-  $('#auserw').hidden = !up; $('#apw').autocomplete = up ? 'new-password' : 'current-password'; msg($('#amsg'), '');
+  $('#auserw').hidden = !up; $('#aokw').hidden = !up; $('#apw').autocomplete = up ? 'new-password' : 'current-password'; msg($('#amsg'), '');
 }
 function openZoom(b) {
   $('#zimg').src = b.dataset.zoom; $('#zimg').alt = b.dataset.zt; $('#zt').textContent = b.dataset.zt;
@@ -801,10 +804,18 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
 
+$('#delform').addEventListener('submit', async e => {
+  e.preventDefault(); const me = api.me(), m = $('#delmsg'); if (!me) return;
+  if ($('#delconf').value.trim().toLowerCase() !== String(me.username).toLowerCase()) return msg(m, 'Kullanıcı adın eşleşmedi.', 'err');
+  const b = e.target.querySelector('button'); b.disabled = true;
+  try { await api.deleteAccount(); $('#delconf').value = ''; $('#delacc').open = false; location.hash = '#duello'; toast('Hesabın ve tüm verilerin silindi.'); await render(); }
+  catch (er) { msg(m, tr(er.message), 'err'); } finally { b.disabled = false; }
+});
 $('#aform').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#amsg'), email = $('#aemail').value.trim(), pw = $('#apw').value, user = $('#auser').value.trim();
   if (ui.mode === 'up' && !/^[a-zA-Z0-9_.]{3,24}$/.test(user)) return msg(m, 'Kullanıcı adı 3–24 karakter olmalı; harf, rakam, _ ve . kullanabilirsin.', 'err');
   if (!email || !pw) return msg(m, 'E-posta ve şifreyi doldur.', 'err');
+  if (ui.mode === 'up' && !$('#aok').checked) return msg(m, 'Üye olmak için gizlilik ve kullanım koşullarını kabul etmelisin.', 'err');
   $('#asub').disabled = true;
   try {
     if (ui.mode === 'up') {

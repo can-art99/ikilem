@@ -444,3 +444,18 @@ body.adm main{padding-bottom:32px}
 .logo svg{flex:none;display:block}
 .lgbg{fill:#eef1fe}
 body.adm .lgbg{fill:#ffcf4a}
+/* Gizlilik, hesap silme, onay kutusu */
+.legal{max-width:720px;margin:0 auto 40px;line-height:1.6;font-size:15px}
+.legal h1{margin-bottom:4px}
+.legal h2{font-size:19px;margin:26px 0 6px}
+.legal ul{padding-left:20px;margin:6px 0;display:grid;gap:6px}
+.legal a{color:var(--b)}
+.delacc{margin:28px 0 8px;max-width:640px}
+.delacc>summary{cursor:pointer;font-weight:700;color:var(--a);min-height:28px;display:flex;align-items:center}
+.delacc[open]>summary{margin-bottom:8px}
+.btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
+.btn.danger:hover{background:#8f1d17}
+.okw{align-items:flex-start;font-size:13.5px;line-height:1.45;font-weight:500}
+.okw input{margin-top:2px;flex:none}
+.okw a{color:var(--b)}
+#foot a{color:inherit}

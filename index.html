@@ -11,6 +11,10 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg" id="favsvg">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" id="favpng">
 <link rel="apple-touch-icon" href="icon-180.png" id="touchicon">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="İkilem">
 <meta name="theme-color" content="#f6f5f2">
 <link rel="stylesheet" href="style.css">
@@ -78,6 +82,58 @@
       <h2>Önerilerim</h2><div class="list" id="mine"></div>
     </div>
   </div>
+  <details class="panel delacc" id="delacc" hidden>
+    <summary>Hesabımı sil</summary>
+    <p class="mut">Hesabın, e-posta adresin, tüm oyların, Türkiye seçimlerin, notların ve önerilerin kalıcı olarak silinir. Bu işlem geri alınamaz. Düellolardaki toplam oy sayıları kimliksiz istatistik olarak kalır.</p>
+    <form id="delform" class="form" novalidate>
+      <label for="delconf">Onaylamak için kullanıcı adını yaz<input id="delconf" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button class="btn danger" type="submit">Hesabımı kalıcı olarak sil</button></div>
+      <p class="msg" id="delmsg" role="status"></p>
+    </form>
+  </details>
+</section>
+
+<section class="view" id="v-gizlilik">
+  <article class="legal">
+    <h1>Gizlilik ve kullanım koşulları</h1>
+    <p class="mut">Son güncelleme: 28 Kasım 2026</p>
+    <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında İkilem'i kullanırken hangi verilerinin nasıl işlendiğini anlatır.</p>
+    <h2>1. Veri sorumlusu</h2>
+    <p>Erol Can Turşucu. İletişim: <a href="mailto:tursucuerolcan@gmail.com">tursucuerolcan@gmail.com</a></p>
+    <h2>2. Hangi verileri işliyoruz?</h2>
+    <ul>
+      <li><b>Hesap bilgileri:</b> e-posta adresin, kullanıcı adın ve şifren. Şifren geri döndürülemez biçimde şifrelenerek saklanır; biz dahil kimse göremez.</li>
+      <li><b>Site içindeki seçimlerin:</b> düello oyların, Türkiye oyların, seçtiğin il, yazdığın notlar ve gönderdiğin öneriler.</li>
+      <li><b>Güvenlik bilgisi:</b> Türkiye oylarında, aynı ağdan toplu sahte oyları yakalamak için IP adresinin son kısmı atılarak oluşturulan bir özet saklanır. Tam IP adresin saklanmaz.</li>
+      <li><b>Ziyaret sayımı:</b> tarayıcına rastgele bir kimlik verilir ve günde bir ziyaret sayılır. Bu kimlik adını, e-postanı ya da cihaz bilgini içermez.</li>
+      <li><b>Tarayıcında tutulanlar:</b> oturumun ve tema tercihin. Reklam ya da izleme çerezi kullanılmaz.</li>
+    </ul>
+    <h2>3. Neden işliyoruz?</h2>
+    <ul>
+      <li>Üyeliği açmak ve siteyi sunmak için (KVKK m.5/2-c, sözleşmenin kurulması ve ifası).</li>
+      <li>Sahte hesap ve hileli oyları önlemek, siteyi güvende tutmak için (KVKK m.5/2-f, meşru menfaat).</li>
+      <li>Yasal bir zorunluluk doğarsa yetkili makamlara bilgi vermek için (KVKK m.5/2-ç).</li>
+    </ul>
+    <p>Verilerin satılmaz, reklam için kullanılmaz ve sana pazarlama e-postası gönderilmez.</p>
+    <h2>4. Kimler görebilir?</h2>
+    <ul>
+      <li><b>Herkese açık olanlar:</b> kullanıcı adın, yazdığın notlar ve kimliksiz toplu sonuçlar (oy oranları, il bazında dağılım). Kimin neye oy verdiği gösterilmez.</li>
+      <li><b>Hizmet sağlayıcılar:</b> veritabanı ve üyelik için Supabase (sunucular Almanya, Frankfurt), sitenin barındırılması için GitHub Pages (ABD) ve yazı tipleri için Google Fonts. Bu hizmetler yurt dışında olduğundan verilerin yurt dışına aktarılır. Aktarım KVKK m.9 kapsamında, bu sağlayıcıların veri koruma taahhütlerine dayanılarak yapılır.</li>
+      <li>E-posta adresin hiçbir kullanıcıya gösterilmez ve üçüncü kişilerle paylaşılmaz.</li>
+    </ul>
+    <h2>5. Ne kadar süre saklıyoruz?</h2>
+    <p>Hesabın açık olduğu sürece. Profil sayfasındaki <b>Hesabımı sil</b> düğmesiyle hesabını istediğin an silebilirsin. Silince hesap bilgilerin, oyların, notların ve önerilerin kalıcı olarak silinir. Düellolardaki toplam oy sayıları kimliksiz istatistik olarak kalır. Ziyaret sayım kayıtları en fazla bir yıl tutulur.</p>
+    <h2>6. Hakların</h2>
+    <p>KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, aktarıldığı kişileri öğrenme, itiraz etme ve zarara uğradıysan tazminat isteme hakların var. Taleplerini yukarıdaki e-posta adresine gönderebilirsin; en geç 30 gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
+    <h2>7. Kullanım koşulları</h2>
+    <ul>
+      <li>Her kişi tek hesap açar. Bot, otomatik oy ya da birden fazla hesapla oy şişirmek yasaktır; tespit edilen oylar iptal edilir, hesap kapatılabilir.</li>
+      <li>Notlarda hakaret, nefret söylemi, kişisel bilgi ve reklam yasaktır. Bu tür notlar kaldırılır.</li>
+      <li>Eser adları, tanıtımlar ve görseller hak sahiplerine aittir. Telifi süren şiir ve şarkılardan alıntı yapılmaz; görseller yalnızca serbest lisanslı kaynaklardan, kaynak belirtilerek kullanılır.</li>
+      <li>Site olduğu gibi sunulur; düellolar, kupalar ve sonuçlar önceden haber verilmeden değiştirilebilir.</li>
+    </ul>
+    <p><a class="btn ghost sm" href="#duello">Siteye dön</a></p>
+  </article>
 </section>
 
 <section class="view" id="v-yonetim">
@@ -155,7 +211,7 @@
 <div class="ov zov" id="zov" role="dialog" aria-modal="true" aria-labelledby="zt"><figure class="zm"><button class="zx" id="zclose" type="button" aria-label="Kapat">×</button><img id="zimg" alt=""><figcaption><b id="zt"></b><span id="zc" class="mut"></span></figcaption></figure></div>
 <nav class="tabbar" aria-label="Alt menü"><a href="#duello"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Düello</span></a><a href="#turkiye"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Türkiye</span></a><a href="#liderler"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20V13M10 20V6M16 20v-9M20 20H3"/></svg><span>Liderler</span></a><a href="#profil"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/></svg><span>Profil</span></a></nav>
 
-<footer id="foot">İkilem · Görseller ve alıntılar eser sahiplerine aittir.</footer>
+<footer id="foot">İkilem · Görseller ve alıntılar eser sahiplerine aittir. · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a></footer>
 
 <div class="ov" id="ov">
   <form class="mod" id="aform" novalidate>
@@ -165,6 +221,7 @@
     <label for="auser" id="auserw">Kullanıcı adı<input id="auser" maxlength="24" autocomplete="username" placeholder="harf, rakam, _ ve ."></label>
     <label for="aemail">E-posta<input id="aemail" type="email" autocomplete="email" inputmode="email"></label>
     <label for="apw">Şifre<input id="apw" type="password" autocomplete="current-password" placeholder="En az 6 karakter"></label>
+    <label class="ck okw" for="aok" id="aokw"><input type="checkbox" id="aok"><span><a href="#gizlilik" target="_blank" rel="noopener">Gizlilik ve kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>
     <div id="captcha"></div>
     <p class="msg" id="amsg" role="status"></p>
     <div class="row"><button class="btn" type="submit" id="asub">Üye ol</button><button class="btn ghost" type="button" id="acancel">Vazgeç</button></div>
