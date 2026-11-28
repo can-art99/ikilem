@@ -4,8 +4,8 @@
 const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 const SEED = window.IKILEM_SEED;
-const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı' };
-const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'by', siir: 'by' };
+const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı', yemek: 'Yemek', tatli: 'Tatlı' };
+const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'song', siir: 'by', yemek: 'food', tatli: 'food' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
 const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
 const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
@@ -16,7 +16,7 @@ const HR0 = 36e5;
 const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim', 'gizlilik'];
 document.addEventListener('DOMContentLoaded', () => { const a = document.getElementById('contactLink'); if (a && CFG.contact) a.href = 'mailto:' + CFG.contact; });
 { const a = document.getElementById('contactLink'); if (a && CFG.contact) a.href = 'mailto:' + CFG.contact; }
-const AGE_H = 6;
+const AGE_H = 2;
 const countAt = created => { const t = new Date(Date.parse(created) + AGE_H * 36e5), now = new Date(), hm = t.toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' }); const same = (a, b) => a.toDateString() === b.toDateString(); const tm = new Date(now.getTime() + 864e5); return same(t, now) ? `bugün ${hm}` : same(t, tm) ? `yarın ${hm}` : `${t.toLocaleDateString('tr', { day: 'numeric', month: 'long' })} ${hm}`; };
 const isDemoAdmin = (email, username) => (CFG.contact && lc(email) === lc(CFG.contact)) || lc(username || '') === 'admin';
 const $ = s => document.querySelector(s);
@@ -58,14 +58,14 @@ const IP = {
   mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
-const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic' };
+const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic', yemek: 'food', tatli: 'food' };
 const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
   { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'sair'] },
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun'], tp: ['oyun'] },
-  { k: 'lezzet', l: 'Lezzet', cats: [], tp: ['yemek', 'tatli'] }
+  { k: 'lezzet', l: 'Lezzet', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] }
 ];
 const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
 const gOfTopic = s => GROUPS.find(g => g.tp.includes(s)) || GROUPS[0];
@@ -790,17 +790,17 @@ async function rankPanel(t) {
   const [r, sm] = await Promise.all([api.results(t.id, c || null), c ? api.citySummary(c) : Promise.resolve(null)]);
   const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < AGE_H * HR;
   const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
-    : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 6 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
+    : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 2 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
   const all = [...t.candidates].sort((a, b) => (r[b.id] || 0) - (r[a.id] || 0) || a.sort - b.sort);
   ui.showAll = ui.showAll || {};
   const open = ui.showAll[t.id] || all.length <= 10, myC = my && all.find(k => k.id === my.candidate_id);
-  const list = open ? all : all.slice(0, 10).concat(myC && all.indexOf(myC) >= 10 ? [myC] : []);
-  const rows = list.map(k => {
+  const top = new Set(all.slice(0, 10).concat(myC ? [myC] : []).map(k => k.id));
+  const rows = all.map(k => {
     const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= chLim(api.me()), conf = ui.confirm === `${t.id}:${k.id}`;
     const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
-    return `<li class="cand ${mineC ? 'me' : ''}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
+    return `<li class="cand ${mineC ? 'me' : ''} ${open || top.has(k.id) ? '' : 'xtra'}" data-q="${esc(trq(k.title + ' ' + (k.subtitle || '')))}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
     <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
-    <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 6 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
+    <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 2 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
   }).join('');
   const others = sm ? (await getTopics()).filter(x => x.id !== t.id).map(x => {
     const s = sm.find(y => y.topic_id === x.id), k = s && x.candidates.find(y => y.id === s.candidate_id);
@@ -808,9 +808,17 @@ async function rankPanel(t) {
   }).join('') : '';
   $('#rankp').innerHTML = `<label class="cpick" for="cpick">Kapsam<select id="cpick">${cityOpts(c)}</select></label>
   <h2 class="rt">${c ? esc(cityName(c)) : 'Türkiye geneli'}</h2><p class="mut sm0">${esc(t.title)} · ${tot.toLocaleString('tr')} oy</p>
-  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}<ol class="cands">${rows}</ol>${open ? '' : `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>`}
+  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands">${rows}</ol>${open ? '' : `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>`}
   ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
 }
+const trq = x => String(x).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+document.addEventListener('input', e => {
+  if (e.target.id !== 'csq') return;
+  const q = trq(e.target.value.trim()), box = $('#rankp'); let n = 0;
+  box.classList.toggle('srch', !!q);
+  box.querySelectorAll('li.cand').forEach(li => { const hit = !q || li.dataset.q.includes(q); li.hidden = !hit; if (hit) n++; });
+  $('#csnone').hidden = !q || n > 0;
+});
 const conf2 = t => ui.confirm && ui.confirm.startsWith(t.id + ':') ? ' Değiştirmek için aynı butona bir kez daha bas; bu son hakkın.' : '';
 async function natVote(tid, cid) {
   const me = api.me();
@@ -872,10 +880,10 @@ async function findImage(kind, title, sub) {
     const x = (r.results || []).find(g => g.background_image); return x ? { url: x.background_image, src: 'Görsel: RAWG' } : null;
   }
   if (kind === 'person' || kind === 'food') return wikiFree(j, q);
-  if (kind === 'by') { const who = String(sub || '').split('·')[0].replace(/\(.*?\)/g, '').trim(); if (!who || /^anonim|^halk|^geleneksel/i.test(who)) return null; const r = await wikiFree(j, encodeURIComponent(who)); return r ? { ...r, src: (r.src || '') + ' · ' + who } : null; }
+  if (kind === 'by' || kind === 'song') { const who = String(sub || '').split('·')[0].replace(/\(.*?\)/g, '').trim(); if (!who || /^anonim|^halk|^geleneksel/i.test(who)) return null; const r = await wikiFree(j, encodeURIComponent(who)); return r ? { ...r, src: (r.src || '') + ' · ' + who } : null; }
   return null;
 }
-const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: IGDB (sunucuda otomatik) · Şair, yazar, sanatçı ve yemek (şarkılarda sanatçının, şiirlerde şairin fotoğrafı): Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
+const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library ya da telifi bitmiş ilk baskı · Oyun: IGDB · Şarkı: Deezer albüm kapağı (sunucuda otomatik) · Şair, yazar, sanatçı, yemek ve tatlı (şiirlerde şairin fotoğrafı): Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
 /* Bildirimler: oy verdiğin düellolar bitince ve kupalar sonuçlanınca */
 const nKey = () => 'ikilem-nseen-' + (api.me()?.id || ''), nSeen = () => { try { return +localStorage.getItem(nKey()) || 0; } catch (e) { return 0; } };
 async function loadNotifs(force) {

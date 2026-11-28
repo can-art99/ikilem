@@ -1,11 +1,11 @@
 // Görseli eksik eserlere anahtarsız kaynaklardan görsel bulur:
-// kitap → Open Library kapağı; şair, yazar, sanatçı, yemek → Wikimedia Commons (yalnızca serbest lisanslı);
-// şarkı ve şiir → sanatçının ya da şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı (Twitch hesabı, IGDB_CLIENT_SECRET gizli değeri).
+// kitap → Google Books kapağı (GOOGLE_BOOKS_KEY gizli değeri varsa), yoksa Open Library (önce Türkçe baskı); şair, yazar, sanatçı, yemek → Wikimedia Commons (yalnızca serbest lisanslı);
+// şarkı → Deezer albüm kapağı (yoksa sanatçı fotoğrafı); şiir → şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı (Twitch hesabı, IGDB_CLIENT_SECRET gizli değeri).
 // Çağrı: POST /functions/v1/fill-images?limit=40  başlık: x-run-key (public.app_secrets tablosundaki değer)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
-const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "by", siir: "by", oyun: "game" };
+const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game" };
 const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
 let igdbTok = "";
 async function igdb(title: string, sub: string | null) {
@@ -31,8 +31,8 @@ async function j(u: string) {
   return await r.json();
 }
 
-async function wikiFree(q: string) {
-  for (const lang of ["tr", "en"]) {
+async function wikiFree(q: string, langs: string[] = ["tr", "en"]) {
+  for (const lang of langs) {
     const r = await j(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=480&pilicense=free`);
     const p: any = Object.values(r.query?.pages || {})[0];
     if (!p?.thumbnail?.source || !p.pageimage) continue;
@@ -43,7 +43,7 @@ async function wikiFree(q: string) {
     const lic = String(md.LicenseShortName?.value || "").trim();
     if (!/public domain|kamu malı|^cc|pd/i.test(lic)) continue;
     const by = String(md.Artist?.value || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
-    return { url: p.thumbnail.source as string, src: `Fotoğraf: ${by || "bilinmiyor"} · ${lic} · Wikimedia Commons`.slice(0, 200) };
+    return { file: p.pageimage as string, url: p.thumbnail.source as string, src: `Fotoğraf: ${by || "bilinmiyor"} · ${lic} · Wikimedia Commons`.slice(0, 200) };
   }
   return null;
 }
@@ -54,10 +54,36 @@ async function find(kind: string, title: string, sub: string | null) {
     const au = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
     const hasAu = au && !/^\d/.test(au);
     const norm = (t: string) => String(t || "").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    // Önce Google Books (anahtar varsa), olmazsa Open Library
+    const gq = `intitle:${title}` + (hasAu ? `+inauthor:${au}` : "");
+    const gk = Deno.env.get("GOOGLE_BOOKS_KEY");
+    for (const lr of gk ? ["&langRestrict=tr", ""] : []) {
+      try {
+        const g = await j(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gq)}${lr}&maxResults=10&printType=books&key=${gk}`);
+        const v = (g.items || []).map((i: any) => i.volumeInfo).find((vi: any) => vi?.imageLinks?.thumbnail && norm(vi.title).startsWith(norm(title)) && (!hasAu || (vi.authors || []).some((a: string) => norm(a).includes(norm(au).split(" ").pop()!))));
+        if (v) return { url: String(v.imageLinks.thumbnail).replace(/^http:/, "https:").replace("&edge=curl", ""), src: "Kapak: Google Books" };
+      } catch (_) { /* sıradakine geç */ }
+    }
     let x: any = null;
-    if (hasAu) { const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&author=${encodeURIComponent(au)}&limit=5&fields=cover_i,title`); x = (r.docs || []).find((d: any) => d.cover_i); }
+    // Open Library: önce Türkçe baskının kapağı, sonra herhangi bir baskı
+    if (hasAu) { const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&author=${encodeURIComponent(au)}&language=tur&limit=5&fields=cover_i,title,editions,editions.cover_i,editions.language`);
+      for (const d of r.docs || []) { const e = (d.editions?.docs || []).find((e: any) => e.cover_i && (e.language || []).includes("tur")); if (e) { x = { cover_i: e.cover_i }; break; } } }
+    if (!x && hasAu) { const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&author=${encodeURIComponent(au)}&limit=5&fields=cover_i,title`); x = (r.docs || []).find((d: any) => d.cover_i); }
     if (!x) { const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&limit=10&fields=cover_i,title`); x = (r.docs || []).find((d: any) => d.cover_i && norm(d.title) === norm(title)); }
     return x ? { url: `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`, src: "Kapak: Open Library" } : null;
+  }
+  if (kind === "song") {
+    // Şarkının albüm kapağı (Deezer, anahtarsız); bulunamazsa sanatçı fotoğrafına düşer
+    const who = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
+    const n = (t: string) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
+    if (who && !/^(anonim|halk|geleneksel)/i.test(who)) {
+      const d = await j(`https://api.deezer.com/search?q=${encodeURIComponent(`artist:"${who}" track:"${title}"`)}&limit=10`);
+      const hit = (d.data || []).find((x: any) => n(x.title).startsWith(n(title)) && n(x.artist?.name).includes(n(who).split(" ")[0])) || null;
+      if (hit?.album?.cover_xl) return { url: hit.album.cover_xl as string, src: `Albüm kapağı: ${hit.album.title} · Deezer`.slice(0, 200) };
+      const r = await wikiFree(who);
+      return r ? { ...r, src: (r.src + " · " + who).slice(0, 200) } : null;
+    }
+    return null;
   }
   if (kind === "game") return await igdb(title, sub);
   if (kind === "person" || kind === "food") return await wikiFree(title);
@@ -82,8 +108,8 @@ Deno.serve(async (req) => {
     for (const it of body.items.slice(0, 40)) {
       if (!["works", "candidates"].includes(it.t)) continue;
       try {
-        const r = await wikiFree(String(it.q));
-        if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); res.push("+ " + it.q); }
+        const r: any = it.kind ? await find(String(it.kind), String(it.q), it.sub ?? null) : await wikiFree(String(it.q), it.lang ? [String(it.lang)] : undefined);
+        if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); res.push("+ " + it.q + " → " + (r.file || r.url)); }
         else res.push("- " + it.q);
       } catch (e) { res.push("! " + it.q + " " + (e as Error).message); }
     }
@@ -101,7 +127,7 @@ Deno.serve(async (req) => {
   for (const it of items) {
     try {
       const r = await find(it.kind, it.title, it.sub);
-      if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); found++; out.push("+ " + it.title); }
+      if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); found++; out.push("+ " + it.title + " → " + ((r as any).file || r.url)); }
       else { await sb.from(it.t).update({ image_source: "yok" }).eq("id", it.id); out.push("- " + it.title); }
     } catch (e) { out.push("! " + it.title + " " + (e as Error).message); }
     await new Promise((r) => setTimeout(r, 120));

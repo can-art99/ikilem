@@ -591,3 +591,10 @@ body:not([data-v=profil]) #ubox .who{display:none}
 .ga{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gform{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gform input{flex:1;min-width:150px}
+/* Türkiye: aday arama */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.csearch{display:block;margin:14px 0 4px}
+.csearch input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:16px Inter,sans-serif}
+li.cand.xtra{display:none}
+#rankp.srch li.cand.xtra:not([hidden]){display:grid}
+#rankp.srch .more{display:none}
