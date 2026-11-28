@@ -202,12 +202,18 @@
         <form class="prow2" id="pform" novalidate>
           <label for="ptarget">Aynı anda açık düello<input type="number" id="ptarget" min="0" max="500" step="10" inputmode="numeric"></label>
           <label class="chk" for="pauto"><input type="checkbox" id="pauto">Otomatik düello açık</label>
+          <label class="chk" for="prel"><input type="checkbox" id="prel">Yayındakiler tükenince havuzdan otomatik çek</label>
           <button class="btn ghost sm" type="submit">Kaydet</button>
         </form>
         <div class="prow2">
           <label for="pcount">Paket boyutu<select id="pcount"><option value="50">50 eser</option><option value="100">100 eser</option><option value="150" selected>150 eser</option><option value="300">300 eser</option></select></label>
           <button class="btn sm" type="button" id="prelease">Paketi yayına al</button>
         </div>
+        <div class="prow2">
+          <label for="pdn">Havuzdan rastgele düello<select id="pdn"><option value="5">5 düello</option><option value="10" selected>10 düello</option><option value="20">20 düello</option></select></label>
+          <button class="btn ghost sm" type="button" id="pduels">Hemen oluştur</button>
+        </div>
+        <p class="help">Her düello aynı kategoriden iki havuz eseriyle açılır (şair ile şair, şarkı ile şarkı); kullanılan eserler yayına geçer.</p>
         <p class="msg" id="pmsg" role="status"></p>
         <details class="ptbl"><summary>Kategorilere göre</summary><div id="ptable"></div></details>
       </div>
