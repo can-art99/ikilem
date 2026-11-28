@@ -459,3 +459,20 @@ body.adm .lgbg{fill:#ffcf4a}
 .okw input{margin-top:2px;flex:none}
 .okw a{color:var(--b)}
 #foot a{color:inherit}
+/* Bildirimler, şifre sıfırlama */
+.nbtn{position:relative}
+.ndot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--a);color:#fff;font:700 10.5px/18px Inter,sans-serif;font-style:normal;text-align:center;box-sizing:border-box}
+.npanel{position:absolute;right:max(12px,calc((100vw - 1200px)/2));top:calc(100% + 6px);width:min(380px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;background:var(--card);border:1px solid var(--ln);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.18);padding:6px 6px 8px;z-index:25}
+.nh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 8px}
+.nl{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.nl li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:14px}
+.nl li.new{background:color-mix(in srgb,var(--b) 8%,transparent)}
+.nl li>div{flex:1;min-width:0;display:grid;gap:2px}
+.nl li .mut{font-size:12.5px}
+.ni{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.ni svg{width:15px;height:15px}
+.ni.won{background:color-mix(in srgb,#1f9d55 16%,transparent);color:#1a7f46}
+.ni.lost{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a)}
+.ni.cup{background:color-mix(in srgb,#ffcf4a 40%,transparent);color:#7a5600}
+.npanel .empty{padding:8px 12px 12px;margin:0}
+.forgot{justify-self:start;font-size:13.5px;margin-top:-4px}

@@ -2,6 +2,7 @@
 // değilse Supabase'e bağlanır (üyelik, oylar, düellolar, öneriler).
 {
 const CFG = window.IKILEM_CFG || { demo: true };
+const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 const SEED = window.IKILEM_SEED;
 const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı' };
 const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person' };
@@ -37,6 +38,9 @@ const IP = {
   eye: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
   pin: '<path d="M8 14.5s-4.5-4-4.5-7.5a4.5 4.5 0 0 1 9 0c0 3.5-4.5 7.5-4.5 7.5z"/><circle cx="8" cy="7" r="1.6"/>',
   zoom: '<path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/>',
+  bell: '<path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1.2 1.5H2.8z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/>',
+  ok: '<path d="M3.5 8.5l3 3 6-6.5"/>',
+  no: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
 const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic' };
@@ -120,6 +124,8 @@ function demoApi() {
       S.me = u; keep(email); cb();
     },
     signOut: async () => { S.me = null; keep(null); cb(); },
+    resetPassword: async () => { await wait(); throw new Error('Önizlemede e-posta gönderilmez. Gerçek sitede bu adrese sıfırlama bağlantısı gelir.'); },
+    newPassword: async () => { },
     deleteAccount: async () => { const e = Object.keys(S.users).find(k => S.users[k] === S.me); if (e) delete S.users[e]; try { localStorage.setItem('ikilem-demo-users', JSON.stringify(S.users)); } catch (er) { } S.me = null; keep(null); cb(); },
     duels: async st => { const ds = S.duels.filter(d => d.status === st).sort((x, y) => st === 'active' ? x.ends_at - y.ends_at : y.ends_at - x.ends_at); return wait((st === 'closed' ? ds.slice(0, 12) : ds).map(view)); },
     vote: async (id, c) => {
@@ -198,7 +204,9 @@ async function sbApi() {
   const usernames = async ids => { if (!ids.length) return {}; const rows = ok(await sb.from('profiles').select('id,username').in('id', [...new Set(ids)])); return Object.fromEntries(rows.map(r => [r.id, r.username])); };
   return {
     demo: false, me: () => me, init: loadMe,
-    onAuth: f => sb.auth.onAuthStateChange(ev => { if (ev === 'INITIAL_SESSION') return; setTimeout(async () => { await loadMe(); f(); }, 0); }),
+    onAuth: f => sb.auth.onAuthStateChange(ev => { if (ev === 'INITIAL_SESSION') return; setTimeout(async () => { await loadMe(); f(ev); }, 0); }),
+    resetPassword: async email => { const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken: capTok || undefined }); if (r.error) throw new Error(r.error.message); },
+    newPassword: async pw => { const r = await sb.auth.updateUser({ password: pw }); if (r.error) throw new Error(r.error.message); },
     signUp: async (email, pw, username) => { const r = await sb.auth.signUp({ email, password: pw, options: { data: { username }, emailRedirectTo: location.origin + location.pathname, captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); if (r.data.session) await loadMe(); return { needsConfirm: !r.data.session }; },
     signIn: async (email, pw) => { const r = await sb.auth.signInWithPassword({ email, password: pw, options: { captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); await loadMe(); },
     signOut: async () => { await sb.auth.signOut(); me = null; },
@@ -542,10 +550,10 @@ async function rTools() {
 }
 function renderUser() {
   const me = api.me(), r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  $('#ubox').innerHTML = (api.demo ? '<span class="demo">Önizleme</span>' : '') + `<button class="tbtn" id="themeBtn" type="button" aria-label="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}" title="${dark ? 'Açık tema' : 'Koyu tema'}">${ico(dark ? 'sun' : 'moon')}</button>` + (me ? `<a class="who" href="#profil">@${esc(me.username)}</a>` : '<button class="btn ghost sm" id="loginBtn" type="button">Giriş yap</button><button class="btn sm" id="signupBtn" type="button">Üye ol</button>');
+  $('#ubox').innerHTML = (api.demo ? '<span class="demo">Önizleme</span>' : '') + `<button class="tbtn" id="themeBtn" type="button" aria-label="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}" title="${dark ? 'Açık tema' : 'Koyu tema'}">${ico(dark ? 'sun' : 'moon')}</button>` + (me ? `<button class="tbtn nbtn" id="notifBtn" type="button" aria-label="Bildirimler" aria-expanded="false" aria-controls="npanel">${ico('bell')}<i class="ndot" id="ndot" hidden></i></button><a class="who" href="#profil">@${esc(me.username)}</a>` : '<button class="btn ghost sm" id="loginBtn" type="button">Giriş yap</button><button class="btn sm" id="signupBtn" type="button">Üye ol</button>');
 }
 async function render() {
-  renderUser();
+  renderUser(); closeNotifs(); loadNotifs().then(paintNdot);
   try { await ({ duello: rKesfet, turkiye: rSehirler, liderler: rLider, profil: rProfil, yonetim: rAdmin, gizlilik: async () => { } })[ui.v](); } catch (e) { toast(tr(e.message)); }
   cdUpd();
 }
@@ -710,21 +718,59 @@ async function findImage(kind, title, sub) {
   return null;
 }
 const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: ${akey('rawg') ? 'RAWG bağlı' : 'RAWG anahtarı eklenmedi'} · Şair, müzisyen, yemek: Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
+/* Bildirimler: oy verdiğin düellolar bitince ve kupalar sonuçlanınca */
+const nKey = () => 'ikilem-nseen-' + (api.me()?.id || ''), nSeen = () => { try { return +localStorage.getItem(nKey()) || 0; } catch (e) { return 0; } };
+async function loadNotifs(force) {
+  const me = api.me(); if (!me) { ui.notifs = []; return; }
+  if (!force && ui.nAt && Date.now() - ui.nAt < 60000) return; ui.nAt = Date.now();
+  let dv = [], tours = [];
+  try { [dv, tours] = await Promise.all([api.myDuelVotes(), api.tournaments()]); } catch (e) { return; }
+  const out = [], lim = Date.now() - 30 * 864e5, cupsMine = new Set();
+  for (const v of dv) {
+    const d = v.duel; if (!d) continue; if (d.tournament_id) cupsMine.add(d.tournament_id);
+    const end = +new Date(d.ends_at); if (d.status !== 'closed' || end < lim) continue;
+    const t = d.votes_a + d.votes_b, mine = v.choice === 'a' ? d.a : d.b, other = v.choice === 'a' ? d.b : d.a;
+    const w = d.winner === d.a?.id ? d.a : d.winner === d.b?.id ? d.b : null, wp = w && t ? Math.round((w === d.a ? d.votes_a : d.votes_b) * 100 / t) : 50;
+    const res = !w ? 'draw' : w.id === mine.id ? 'won' : 'lost';
+    out.push({ at: end, id: d.id, res, title: w ? `${w.title} kazandı · %${wp}` : `${d.a.title} – ${d.b.title} berabere bitti`,
+      sub: res === 'won' ? 'Senin seçimin kazandı.' : res === 'lost' ? `Senin seçimin ${mine.title} kaybetti.` : 'İki taraf eşit oy aldı.', cup: !!d.tournament_id });
+  }
+  for (const T of tours || []) {
+    const ch = T.champion_work?.title; if (!ch || !cupsMine.has(T.id)) continue;
+    const end = Math.max(0, ...(T.duels || []).map(d => +new Date(d.ends_at))); if (end < lim) continue;
+    out.push({ at: end + 1, res: 'cup', title: `${T.title}: şampiyon ${ch}`, sub: 'Oy verdiğin kupa sona erdi.', cup: true });
+  }
+  ui.notifs = out.sort((x, y) => y.at - x.at).slice(0, 20); paintNdot();
+}
+function paintNdot() { const n = (ui.notifs || []).filter(x => x.at > nSeen()).length, d = $('#ndot'); if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : n || ''; } const b = $('#notifBtn'); if (b) b.setAttribute('aria-label', n ? `Bildirimler, ${n} yeni` : 'Bildirimler'); }
+function openNotifs() {
+  const p = $('#npanel'), seen = nSeen(), L = ui.notifs || [];
+  p.innerHTML = `<div class="nh"><b>Bildirimler</b><button class="lnk" type="button" id="nclose">Kapat</button></div>` + (L.length ? `<ul class="nl">${L.map(x => `<li class="${x.at > seen ? 'new' : ''}"><span class="ni ${x.res}">${ico(x.res === 'won' ? 'ok' : x.res === 'lost' ? 'no' : x.res === 'cup' ? 'cup' : 'other')}</span><div><b>${esc(x.title)}</b><span class="mut">${x.cup && x.res !== 'cup' ? 'Kupa · ' : ''}${esc(x.sub)} · ${ago(x.at)}</span></div>${x.id ? `<button class="lnk" type="button" data-nduel="${x.id}">Gör</button>` : ''}</li>`).join('')}</ul>`
+    : '<p class="empty">Henüz bildirim yok. Oy verdiğin düellolar bitince sonuçları burada görürsün.</p>');
+  p.hidden = false; $('#notifBtn').setAttribute('aria-expanded', 'true');
+  try { localStorage.setItem(nKey(), String(Date.now())); } catch (e) { } paintNdot();
+}
+function closeNotifs() { const p = $('#npanel'); if (p) p.hidden = true; const b = $('#notifBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function ago(t) { const m = Math.round((Date.now() - t) / 6e4); return m < 60 ? `${Math.max(m, 1)} dk önce` : m < 1440 ? `${Math.round(m / 60)} sa önce` : `${Math.round(m / 1440)} gün önce`; }
 /* Giriş / üyelik penceresi */
 function setMode(m) {
-  ui.mode = m; const up = m === 'up';
+  ui.mode = m; const up = m === 'up', rs = m === 'reset', np = m === 'newpw';
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  $('#atitle').textContent = up ? 'Üye ol' : 'Giriş yap'; $('#asub').textContent = up ? 'Üye ol' : 'Giriş yap';
-  $('#auserw').hidden = !up; $('#aokw').hidden = !up; $('#apw').autocomplete = up ? 'new-password' : 'current-password'; msg($('#amsg'), '');
+  $('#atitle').textContent = ({ up: 'Üye ol', in: 'Giriş yap', reset: 'Şifremi unuttum', newpw: 'Yeni şifre belirle' })[m];
+  $('#asub').textContent = ({ up: 'Üye ol', in: 'Giriş yap', reset: 'Sıfırlama bağlantısı gönder', newpw: 'Şifreyi kaydet' })[m];
+  $('#aform .seg').hidden = np; $('#auserw').hidden = !up; $('#aokw').hidden = !up;
+  $('#aemail').closest('label').hidden = np; $('#apw').closest('label').hidden = rs; $('#apw2w').hidden = !np; $('#forgot').hidden = m !== 'in';
+  $('#rsnote').hidden = !rs; $('#apw').autocomplete = up || np ? 'new-password' : 'current-password'; msg($('#amsg'), '');
 }
 function openZoom(b) {
   $('#zimg').src = b.dataset.zoom; $('#zimg').alt = b.dataset.zt; $('#zt').textContent = b.dataset.zt;
   $('#zc').textContent = b.dataset.zc || ''; $('#zc').hidden = !b.dataset.zc; $('#zov').classList.add('on'); ui.zBack = b; $('#zclose').focus();
 }
 function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttribute('src'); if (ui.zBack) ui.zBack.focus(); ui.zBack = null; }
-function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : '#aemail').focus(), 30); }
+function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
 function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
 
+document.addEventListener('pointerdown', e => { const p = $('#npanel'); if (p && !p.hidden && !e.target.closest('#npanel,#notifBtn')) closeNotifs(); });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -747,6 +793,9 @@ document.addEventListener('click', async e => {
     else if (t.id === 'ccancel') closeCity();
     else if (t.id === 'loginBtn2' || t.dataset.act === 'login') openAuth('in');
     else if (t.id === 'stRef') rStats();
+    else if (t.id === 'notifBtn') { if ($('#npanel').hidden) { await loadNotifs(true); openNotifs(); } else closeNotifs(); }
+    else if (t.id === 'nclose') closeNotifs();
+    else if (t.dataset.nduel) { closeNotifs(); const id = +t.dataset.nduel; if (ui.v !== 'duello') { location.hash = '#duello'; setTimeout(() => gotoDuel(id), 900); } else gotoDuel(id); }
     else if (t.closest && t.closest('.atabs [data-at]')) { ui.at = t.closest('[data-at]').dataset.at; showAt(); window.scrollTo(0, 0); if (ui.at === 'durum') rStats(); else rTools(); }
     else if (t.id === 'admOut') api.signOut();
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
@@ -813,6 +862,19 @@ $('#delform').addEventListener('submit', async e => {
 });
 $('#aform').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#amsg'), email = $('#aemail').value.trim(), pw = $('#apw').value, user = $('#auser').value.trim();
+  if (ui.mode === 'reset') {
+    if (!/^\S+@\S+\.\S+$/.test(email)) return msg(m, 'Geçerli bir e-posta adresi yaz.', 'err');
+    $('#asub').disabled = true;
+    try { await api.resetPassword(email); msg(m, 'Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi. E-postanı (gerekirse gereksiz klasörünü) kontrol et.', 'ok'); }
+    catch (er) { msg(m, tr(er.message), 'err'); } finally { $("#asub").disabled = false; captcha(); } return;
+  }
+  if (ui.mode === 'newpw') {
+    if (pw.length < 6) return msg(m, 'Şifre en az 6 karakter olmalı.', 'err');
+    if (pw !== $('#apw2').value) return msg(m, 'İki şifre aynı değil.', 'err');
+    $('#asub').disabled = true;
+    try { await api.newPassword(pw); $('#apw').value = $('#apw2').value = ''; closeAuth(); toast('Yeni şifren kaydedildi.'); render(); }
+    catch (er) { msg(m, tr(er.message), 'err'); } finally { $('#asub').disabled = false; } return;
+  }
   if (ui.mode === 'up' && !/^[a-zA-Z0-9_.]{3,24}$/.test(user)) return msg(m, 'Kullanıcı adı 3–24 karakter olmalı; harf, rakam, _ ve . kullanabilirsin.', 'err');
   if (!email || !pw) return msg(m, 'E-posta ve şifreyi doldur.', 'err');
   if (ui.mode === 'up' && !$('#aok').checked) return msg(m, 'Üye olmak için gizlilik ve kullanım koşullarını kabul etmelisin.', 'err');
@@ -919,11 +981,15 @@ async function poll() {
   ['#ocat', '#wcat', '#dcat', '#tcat'].forEach(s => { $(s).innerHTML = catOpts(); });
   try { api = CFG.demo ? demoApi() : await sbApi(); }
   catch (e) { toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.'); api = demoApi(); }
-  if (!api.demo) $('#foot').textContent = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir.' + ' Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır.' + ' Kitap kapakları Open Library, oyun görselleri RAWG kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.';
-  if (api.demo) $('#foot').textContent = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.';
+  const PL = ' · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a>';
+  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun görselleri RAWG kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
+  if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }
-  api.onAuth(() => render());
+  api.onAuth(ev => { if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); render(); });
+  if (RECOVERY && api.me()) setTimeout(() => openAuth('newpw'), 300);
+  if (LINKERR) toast(LINKERR[1] === 'otp_expired' ? 'Bağlantının süresi dolmuş. Yeni bir bağlantı iste.' : 'Bağlantı geçersiz. Yeni bir bağlantı iste.');
+  if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#duello');
   addEventListener('hashchange', route);
   route();
   setInterval(poll, api.demo ? 3500 : 15000);

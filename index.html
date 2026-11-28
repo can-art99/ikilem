@@ -24,7 +24,7 @@
   <a class="logo" href="#duello"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" class="lgbg"/><rect x="42" y="44" width="16" height="40" rx="4" fill="#18181b"/><path d="M50 14A12 12 0 0 0 50 38Z" fill="#cc4431"/><path d="M50 14A12 12 0 0 1 50 38Z" fill="#4059de"/></svg>İkilem</a>
   <nav><a href="#duello">Düello</a><a href="#turkiye">Türkiye</a><a href="#liderler">Liderler</a><a href="#profil">Profil</a></nav>
   <div class="ubox" id="ubox"></div>
-</div></header>
+</div><div class="npanel" id="npanel" role="region" aria-label="Bildirimler" hidden></div></header>
 
 <main>
 <section class="view on" id="v-duello">
@@ -220,7 +220,10 @@
     <p class="note" id="ademo" hidden>Bu bir önizleme: hesaplar yalnızca bu tarayıcıda tutulur, gerçek siteyle bağlantısı yoktur. Gerçek şifreni kullanma.</p>
     <label for="auser" id="auserw">Kullanıcı adı<input id="auser" maxlength="24" autocomplete="username" placeholder="harf, rakam, _ ve ."></label>
     <label for="aemail">E-posta<input id="aemail" type="email" autocomplete="email" inputmode="email"></label>
+    <p class="note" id="rsnote" hidden>Üye olurken kullandığın e-postayı yaz. Şifreni yenilemen için bir bağlantı göndereceğiz.</p>
     <label for="apw">Şifre<input id="apw" type="password" autocomplete="current-password" placeholder="En az 6 karakter"></label>
+    <label for="apw2" id="apw2w" hidden>Yeni şifre (tekrar)<input id="apw2" type="password" autocomplete="new-password"></label>
+    <button class="lnk forgot" type="button" id="forgot" data-mode="reset">Şifremi unuttum</button>
     <label class="ck okw" for="aok" id="aokw"><input type="checkbox" id="aok"><span><a href="#gizlilik" target="_blank" rel="noopener">Gizlilik ve kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>
     <div id="captcha"></div>
     <p class="msg" id="amsg" role="status"></p>
