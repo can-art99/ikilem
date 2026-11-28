@@ -752,3 +752,5 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .whyrule{margin-top:-6px}
 .whyov .whyf{display:flex;gap:8px}
 .whyov .whyf input{flex:1;min-width:0}
+.wmh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lnk.danger{color:light-dark(#c0392b,#ff8473);min-height:36px}

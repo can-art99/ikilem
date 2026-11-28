@@ -228,6 +228,7 @@ function demoApi() {
     createTournament: async (title, cat, ids, h) => { const n = ids.length; if (![4, 8, 16].includes(n)) throw new Error('Turnuva 4, 8 ya da 16 eserle kurulur'); const id = S.n++; S.tours.push({ id, title, category: cat, size: n, round: 1, hours_per_round: h, status: 'active', champion: null }); for (let i = 0; i < n / 2; i++) mk(ids[i], ids[n - 1 - i], h, false, 0, 0, [id, 1, i]); return id; },
     reasons: async id => S.reasons.filter(r => r.duel_id === id && !r.hidden).slice().reverse().map(r => ({ ...r, mine: S.me && r.user_id === S.me.id })),
     addReason: async (id, body) => { const c = S.me && S.votes[S.me.id + '|' + id]; if (!c) throw new Error('Not yazmak için önce oy ver'); const b = String(body).replace(/\s+/g, ' ').trim(); if (b.length < 2 || b.length > 140) throw new Error('Not 2 ile 140 karakter arasında olmalı'); if (/(https?:\/\/|www\.)/i.test(b)) throw new Error('Notlarda bağlantı paylaşılamaz'); if (S.reasons.some(r => r.duel_id === id && r.user_id === S.me.id)) throw new Error('Bu düelloya zaten not yazdın. Her düelloya bir not yazılabilir.'); S.reasons.push({ id: S.n++, duel_id: id, user_id: S.me.id, username: S.me.username, choice: c, body: b, created_at: Date.now(), hidden: false }); },
+    delReason: async id => { S.reasons = S.reasons.filter(r => !(r.duel_id === id && S.me && r.user_id === S.me.id)); },
     reportReason: async id => { const r = S.reasons.find(x => x.id === id); if (r) { r.reports = (r.reports || 0) + 1; if (r.reports >= 3) r.hidden = true; } },
     hideReason: async id => { const r = S.reasons.find(x => x.id === id); if (r) r.hidden = true; },
     memberNo: async () => S.me ? 1 : null,
@@ -323,6 +324,7 @@ async function sbApi() {
     },
     createTournament: async (title, cat, ids, h) => ok(await sb.rpc('create_tournament', { p_title: title, p_category: cat, p_works: ids, p_hours: h })),
     reasons: async id => ok(await sb.rpc('duel_reasons_list', { p_duel: id })),
+    delReason: async id => { ok(await sb.rpc('delete_my_reason', { p_duel: id })); },
     addReason: async (id, body) => { ok(await sb.rpc('add_reason', { p_duel: id, p_body: body })); },
     reportReason: async id => { ok(await sb.rpc('report_reason', { p_id: id })); },
     hideReason: async id => { ok(await sb.rpc('admin_hide_reason', { p_id: id })); },
@@ -454,17 +456,20 @@ function formeHtml() {
 function whyHtml(d) {
   const rs = (ui.reasons || {})[d.id], mineR = rs && rs.find(r => r.mine), adm = api.me()?.is_admin;
   const myC = d.mine ? (d.mine === 'a' ? d.a : d.b).title : '';
-  return (!rs ? '' : mineR ? `<div class="whymine"><span class="mut sm0">Senin notun · ${esc(myC)} dedin</span><p>${esc(mineR.body)}</p></div>`
-      : `<form class="whyf" data-whyf="${esc(d.id)}"><input maxlength="140" placeholder="Neden ${esc(myC)}? (isteğe bağlı, bir kez yazılır)" aria-label="Seçimin için kısa not"><button class="btn sm" type="submit">Gönder</button></form><p class="mut sm0 whyrule">Her düelloya bir not yazabilirsin; gönderdikten sonra değiştirilemez.</p>`)
+  return (!rs ? '' : mineR ? `<div class="whymine"><div class="wmh"><span class="mut sm0">Senin notun · ${esc(myC)} dedin</span><button class="lnk danger" type="button" data-whydel="${esc(d.id)}">${ui.whyDelAsk === d.id ? 'Emin misin? Sil' : 'Sil'}</button></div><p>${esc(mineR.body)}</p></div>`
+      : `<form class="whyf" data-whyf="${esc(d.id)}"><input maxlength="140" placeholder="Neden ${esc(myC)}? (isteğe bağlı, bir kez yazılır)" aria-label="Seçimin için kısa not"><button class="btn sm" type="submit">Gönder</button></form><p class="mut sm0 whyrule">Her düelloya bir not yazabilirsin. Değiştirmek istersen notunu silip yeniden yazabilirsin.</p>`)
     + (!rs ? '<p class="mut sm0">Yükleniyor…</p>' : rs.filter(r => !r.mine).length ? `<ul class="whyl">${rs.filter(r => !r.mine).map(r => `<li><i class="wd w${esc(r.choice)}"></i><div><b>@${esc(r.username)}</b> <span class="mut">${esc((r.choice === 'a' ? d.a : d.b).title)} dedi</span><p>${esc(r.body)}</p></div><span class="wact">${r.mine ? '' : `<button class="lnk" type="button" data-report="${esc(r.id)}" data-d="${esc(d.id)}">Bildir</button>`}${adm && !r.mine ? `<button class="lnk" type="button" data-hide="${esc(r.id)}" data-d="${esc(d.id)}">Gizle</button>` : ''}</span></li>`).join('')}</ul>` : `<p class="mut sm0">${mineR ? 'Başka not yazılmadı.' : 'Henüz not yazılmadı. İlk notu sen yaz.'}</p>`);
 }
 async function loadWhy(id) { ui.reasons = ui.reasons || {}; try { ui.reasons[id] = await api.reasons(id); } catch (e) { ui.reasons[id] = []; toast(tr(e.message)); } paintWhy(); }
 const whyDuel = id => (ui.active || []).find(x => x.id === id) || (ui.closed || []).find(x => x.id === id);
 function paintWhy() { const d = whyDuel(ui.whyId); if (!d || !$('#whyov').classList.contains('on')) return;
   $('#whysub').textContent = `${d.a.title} – ${d.b.title}`; $('#whybody').innerHTML = whyHtml(d); }
-function openWhy(id) { ui.whyId = id; ui.whyBack = document.activeElement; $('#whyov').classList.add('on'); document.body.classList.add('noscroll'); $('#whybody').innerHTML = '<p class="mut sm0">Yükleniyor…</p>'; paintWhy(); loadWhy(id); setTimeout(() => $('#whyx').focus(), 30); }
+function openWhy(id) { ui.whyId = id; ui.whyDelAsk = null; ui.whyBack = document.activeElement; $('#whyov').classList.add('on'); document.body.classList.add('noscroll'); $('#whybody').innerHTML = '<p class="mut sm0">Yükleniyor…</p>'; paintWhy(); loadWhy(id); setTimeout(() => $('#whyx').focus(), 30); }
 function closeWhy() { $('#whyov').classList.remove('on'); document.body.classList.remove('noscroll'); ui.whyId = null; if (ui.whyBack) ui.whyBack.focus(); }
 $('#whyx').addEventListener('click', closeWhy);
+$('#whybody').addEventListener('click', async e => { const b = e.target.closest('[data-whydel]'); if (!b) return; const id = Number(b.dataset.whydel) || b.dataset.whydel;
+  if (ui.whyDelAsk !== id) { ui.whyDelAsk = id; paintWhy(); return; }
+  ui.whyDelAsk = null; try { await api.delReason(id); toast('Notun silindi.'); await loadWhy(id); } catch (er) { toast(tr(er.message)); } });
 $('#whyov').addEventListener('click', e => { if (e.target.id === 'whyov') closeWhy(); });
 /* ---------- Paylaşım görseli (1080×1920, hikâye boyutu) ---------- */
 function wrapText(g, text, x, y, maxW, lh, maxLines) {
