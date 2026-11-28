@@ -564,7 +564,7 @@ function paintKesfet() {
 async function rLider() {
   const mode = ui.lbMode || 'eser';
   $('#lbmode').innerHTML = `<div class="seg2 lbm" role="tablist"><button type="button" role="tab" data-lbm="eser" aria-selected="${mode === 'eser'}" class="${mode === 'eser' ? 'on' : ''}">Eserler</button><button type="button" role="tab" data-lbm="kisi" aria-selected="${mode === 'kisi'}" class="${mode === 'kisi' ? 'on' : ''}">Kullanıcılar</button></div>`;
-  $('#lblead').textContent = mode === 'eser' ? 'Sıralama yalnızca Düello sekmesindeki sonuçlara göre yapılır. Her eser 1500 puanla başlar; düelloyu kazanan puan alır, kaybeden puan kaybeder. Güçlü bir rakibi yenmek daha çok puan getirir.' : 'Kullanıcılar yıldızlarına göre sıralanır. Yıldız; seçtiğin eser kazandığında, her gün oy verdiğinde ve kupa şampiyonunu bildiğinde gelir.';
+  $('#lblead').textContent = mode === 'eser' ? 'Sıralama yalnızca Düello sekmesindeki sonuçlara göre yapılır. Her eser 0 puanla başlar; düelloyu kazanan puan alır, kaybeden puan kaybeder, yani sevilmeyen eserler eksiye düşebilir. Güçlü bir rakibi yenmek daha çok puan getirir, zayıf bir rakibe kaybetmek daha çok puan götürür.' : 'Kullanıcılar yıldızlarına göre sıralanır. Yıldız; seçtiğin eser kazandığında, her gün oy verdiğinde ve kupa şampiyonunu bildiğinde gelir.';
   if (mode === 'kisi') {
     const dd = ui.lbDays ?? 7;
     $('#tabs').innerHTML = `<div class="subs"><button type="button" class="fsub ${dd === 7 ? 'on' : ''}" data-lbd="7">Bu hafta</button><button type="button" class="fsub ${dd === 30 ? 'on' : ''}" data-lbd="30">Bu ay</button><button type="button" class="fsub ${dd === 0 ? 'on' : ''}" data-lbd="0">Tüm zamanlar</button></div>`;
@@ -578,7 +578,7 @@ async function rLider() {
   const ws = await cached('lb' + ui.lb, 30000, () => api.board(ui.lb));
   if (!ws.length) { $('#lb').innerHTML = '<li class="empty">Bu kategoride henüz eser yok.</li>'; return; }
   const mx = ws[0].elo, mn = ws[ws.length - 1].elo;
-  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${hasImg(w) ? `<button type="button" class="media th zb" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"></button>` : media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b>${esc(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
+  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${hasImg(w) ? `<button type="button" class="media th zb" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"></button>` : media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b class="${w.elo > 1500 ? 'pos' : w.elo < 1500 ? 'neg' : ''}">${eloTxt(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
 }
 /* ---------- Yıldızlar ---------- */
 const RSN = { win: 'Seçtiğin kazandı', draw: 'Berabere biten düello', daily: 'Günün ilk oyu', streak: '7 günlük seri', cup: 'Kupa şampiyonu tahmini' };
@@ -718,7 +718,7 @@ async function fillDuelSel() {
 }
 async function fillTList() {
   const ws = await api.board($('#tcat').value), n = +$('#tsize').value;
-  $('#tlist').innerHTML = ws.map((w, i) => `<label class="ck2"><input type="checkbox" value="${esc(w.id)}" ${i < n ? 'checked' : ''}><span>${esc(w.title)}</span><em>${esc(w.elo)}</em></label>`).join('') || '<p class="empty">Bu kategoride eser yok.</p>';
+  $('#tlist').innerHTML = ws.map((w, i) => `<label class="ck2"><input type="checkbox" value="${esc(w.id)}" ${i < n ? 'checked' : ''}><span>${esc(w.title)}</span><em>${eloTxt(w.elo)}</em></label>`).join('') || '<p class="empty">Bu kategoride eser yok.</p>';
   updTCount();
 }
 function updTCount() { const n = document.querySelectorAll('#tlist input:checked').length, need = +$('#tsize').value; $('#tcount').textContent = `${n} / ${need} seçildi`; }
@@ -855,6 +855,7 @@ function route() {
 /* ---------- Türkiye ve Şehirler ---------- */
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
+const eloTxt = e => { const v = Math.round(+e || 1500) - 1500; return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
 const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Oyun', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
