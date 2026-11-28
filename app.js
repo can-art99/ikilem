@@ -227,7 +227,7 @@ function demoApi() {
     tournaments: async () => S.tours.slice().reverse().map(t => ({ ...t, champion_work: t.champion ? wk(t.champion) : null, duels: S.duels.filter(d => d.tournament_id === t.id).sort((x, y) => x.t_round - y.t_round || x.t_slot - y.t_slot).map(view) })),
     createTournament: async (title, cat, ids, h) => { const n = ids.length; if (![4, 8, 16].includes(n)) throw new Error('Turnuva 4, 8 ya da 16 eserle kurulur'); const id = S.n++; S.tours.push({ id, title, category: cat, size: n, round: 1, hours_per_round: h, status: 'active', champion: null }); for (let i = 0; i < n / 2; i++) mk(ids[i], ids[n - 1 - i], h, false, 0, 0, [id, 1, i]); return id; },
     reasons: async id => S.reasons.filter(r => r.duel_id === id && !r.hidden).slice().reverse().map(r => ({ ...r, mine: S.me && r.user_id === S.me.id })),
-    addReason: async (id, body) => { const c = S.me && S.votes[S.me.id + '|' + id]; if (!c) throw new Error('Not yazmak için önce oy ver'); const b = String(body).replace(/\s+/g, ' ').trim(); if (b.length < 2 || b.length > 140) throw new Error('Not 2 ile 140 karakter arasında olmalı'); if (/(https?:\/\/|www\.)/i.test(b)) throw new Error('Notlarda bağlantı paylaşılamaz'); S.reasons = S.reasons.filter(r => !(r.duel_id === id && r.user_id === S.me.id)); S.reasons.push({ id: S.n++, duel_id: id, user_id: S.me.id, username: S.me.username, choice: c, body: b, created_at: Date.now(), hidden: false }); },
+    addReason: async (id, body) => { const c = S.me && S.votes[S.me.id + '|' + id]; if (!c) throw new Error('Not yazmak için önce oy ver'); const b = String(body).replace(/\s+/g, ' ').trim(); if (b.length < 2 || b.length > 140) throw new Error('Not 2 ile 140 karakter arasında olmalı'); if (/(https?:\/\/|www\.)/i.test(b)) throw new Error('Notlarda bağlantı paylaşılamaz'); if (S.reasons.some(r => r.duel_id === id && r.user_id === S.me.id)) throw new Error('Bu düelloya zaten not yazdın. Her düelloya bir not yazılabilir.'); S.reasons.push({ id: S.n++, duel_id: id, user_id: S.me.id, username: S.me.username, choice: c, body: b, created_at: Date.now(), hidden: false }); },
     reportReason: async id => { const r = S.reasons.find(x => x.id === id); if (r) { r.reports = (r.reports || 0) + 1; if (r.reports >= 3) r.hidden = true; } },
     hideReason: async id => { const r = S.reasons.find(x => x.id === id); if (r) r.hidden = true; },
     memberNo: async () => S.me ? 1 : null,
@@ -377,11 +377,11 @@ function side(w, k, d, big, im) {
   <button class="pick ${me === k ? 'mine' : ''}" data-v="${k}" ${me || !open ? 'disabled' : ''}>${me === k ? 'Seçimin ✓' : 'Bunu seç'}</button></div>`;
 }
 function card(d, big) {
-  const t = d.votes_a + d.votes_b, pa = t ? Math.round(d.votes_a * 100 / t) : 50, im = hasImg(d.a) || hasImg(d.b), tr0 = tourOf(d), open = (ui.whyOpen || {})[d.id];
+  const t = d.votes_a + d.votes_b, pa = t ? Math.round(d.votes_a * 100 / t) : 50, im = hasImg(d.a) || hasImg(d.b), tr0 = tourOf(d);
   return `<article class="duel ${big ? 'big' : ''}" data-id="${esc(d.id)}"><div class="dh">${tr0 ? `<span class="tag cup">${ico('cup')}${esc(RNAME(tr0.size, d.t_round))}</span>` : ''}<span class="tag">${CATS[d.a.category]}</span><span class="cd" data-end="${+d.ends_at}"></span><span class="cnt">${t.toLocaleString('tr')} oy</span></div>
   <div class="pair">${side(d.a, 'a', d, big, im)}<span class="vs">VS</span>${side(d.b, 'b', d, big, im)}</div>
   ${d.mine ? `<div class="res"><div class="bar"><i style="width:${pa}%"></i></div><div class="pc"><span class="x">%${pa} <small>· ${d.votes_a.toLocaleString('tr')} kişi</small></span><span class="y"><small>${d.votes_b.toLocaleString('tr')} kişi ·</small> %${100 - pa}</span></div></div>
-  <div class="acts2"><button class="mini" type="button" data-share="${esc(d.id)}">${ico('share')}Paylaş</button><button class="mini ${open ? 'on' : ''}" type="button" data-why="${esc(d.id)}" aria-expanded="${!!open}">${ico('chat')}Neden seçtiler?</button></div>${open ? `<div class="why">${whyHtml(d)}</div>` : ''}` : '<p class="hint">Oy verince sonuçları görürsün</p>'}</article>`;
+  <div class="acts2"><button class="mini" type="button" data-share="${esc(d.id)}">${ico('share')}Paylaş</button><button class="mini" type="button" data-why="${esc(d.id)}" aria-haspopup="dialog">${ico('chat')}Neden seçtiler?</button></div>` : '<p class="hint">Oy verince sonuçları görürsün</p>'}</article>`;
 }
 /* ---------- Kupa (turnuva) ---------- */
 const RNAME = (size, round) => { const left = size / 2 ** (round - 1); return left === 2 ? 'Final' : left === 4 ? 'Yarı final' : left === 8 ? 'Çeyrek final' : `Son ${left}`; };
@@ -453,10 +453,19 @@ function formeHtml() {
 /* ---------- "Neden bunu seçtin?" ---------- */
 function whyHtml(d) {
   const rs = (ui.reasons || {})[d.id], mineR = rs && rs.find(r => r.mine), adm = api.me()?.is_admin;
-  return `<form class="whyf" data-whyf="${esc(d.id)}"><input maxlength="140" placeholder="Neden bunu seçtin? (isteğe bağlı)" value="${esc(mineR?.body || '')}" aria-label="Seçimin için kısa not"><button class="btn sm" type="submit">${mineR ? 'Güncelle' : 'Gönder'}</button></form>`
-    + (!rs ? '<p class="mut sm0">Yükleniyor…</p>' : rs.length ? `<ul class="whyl">${rs.map(r => `<li><i class="wd w${esc(r.choice)}"></i><div><b>@${esc(r.username)}</b> <span class="mut">${esc((r.choice === 'a' ? d.a : d.b).title)} dedi</span><p>${esc(r.body)}</p></div><span class="wact">${r.mine ? '' : `<button class="lnk" type="button" data-report="${esc(r.id)}" data-d="${esc(d.id)}">Bildir</button>`}${adm && !r.mine ? `<button class="lnk" type="button" data-hide="${esc(r.id)}" data-d="${esc(d.id)}">Gizle</button>` : ''}</span></li>`).join('')}</ul>` : '<p class="mut sm0">Henüz not yazılmadı. İlk notu sen yaz.</p>');
+  const myC = d.mine ? (d.mine === 'a' ? d.a : d.b).title : '';
+  return (!rs ? '' : mineR ? `<div class="whymine"><span class="mut sm0">Senin notun · ${esc(myC)} dedin</span><p>${esc(mineR.body)}</p></div>`
+      : `<form class="whyf" data-whyf="${esc(d.id)}"><input maxlength="140" placeholder="Neden ${esc(myC)}? (isteğe bağlı, bir kez yazılır)" aria-label="Seçimin için kısa not"><button class="btn sm" type="submit">Gönder</button></form><p class="mut sm0 whyrule">Her düelloya bir not yazabilirsin; gönderdikten sonra değiştirilemez.</p>`)
+    + (!rs ? '<p class="mut sm0">Yükleniyor…</p>' : rs.filter(r => !r.mine).length ? `<ul class="whyl">${rs.filter(r => !r.mine).map(r => `<li><i class="wd w${esc(r.choice)}"></i><div><b>@${esc(r.username)}</b> <span class="mut">${esc((r.choice === 'a' ? d.a : d.b).title)} dedi</span><p>${esc(r.body)}</p></div><span class="wact">${r.mine ? '' : `<button class="lnk" type="button" data-report="${esc(r.id)}" data-d="${esc(d.id)}">Bildir</button>`}${adm && !r.mine ? `<button class="lnk" type="button" data-hide="${esc(r.id)}" data-d="${esc(d.id)}">Gizle</button>` : ''}</span></li>`).join('')}</ul>` : `<p class="mut sm0">${mineR ? 'Başka not yazılmadı.' : 'Henüz not yazılmadı. İlk notu sen yaz.'}</p>`);
 }
-async function loadWhy(id) { ui.reasons = ui.reasons || {}; try { ui.reasons[id] = await api.reasons(id); } catch (e) { ui.reasons[id] = []; toast(tr(e.message)); } const d = ui.active.find(x => x.id === id); if (d) swap(d, false); }
+async function loadWhy(id) { ui.reasons = ui.reasons || {}; try { ui.reasons[id] = await api.reasons(id); } catch (e) { ui.reasons[id] = []; toast(tr(e.message)); } paintWhy(); }
+const whyDuel = id => (ui.active || []).find(x => x.id === id) || (ui.closed || []).find(x => x.id === id);
+function paintWhy() { const d = whyDuel(ui.whyId); if (!d || !$('#whyov').classList.contains('on')) return;
+  $('#whysub').textContent = `${d.a.title} – ${d.b.title}`; $('#whybody').innerHTML = whyHtml(d); }
+function openWhy(id) { ui.whyId = id; ui.whyBack = document.activeElement; $('#whyov').classList.add('on'); document.body.classList.add('noscroll'); $('#whybody').innerHTML = '<p class="mut sm0">Yükleniyor…</p>'; paintWhy(); loadWhy(id); setTimeout(() => $('#whyx').focus(), 30); }
+function closeWhy() { $('#whyov').classList.remove('on'); document.body.classList.remove('noscroll'); ui.whyId = null; if (ui.whyBack) ui.whyBack.focus(); }
+$('#whyx').addEventListener('click', closeWhy);
+$('#whyov').addEventListener('click', e => { if (e.target.id === 'whyov') closeWhy(); });
 /* ---------- Paylaşım görseli (1080×1920, hikâye boyutu) ---------- */
 function wrapText(g, text, x, y, maxW, lh, maxLines) {
   const words = String(text).split(/\s+/); let line = '', lines = [];
@@ -1141,7 +1150,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'admOut') api.signOut();
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
     else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
-    else if (t.dataset.why) { const id = Number(t.dataset.why) || t.dataset.why; ui.whyOpen = ui.whyOpen || {}; ui.whyOpen[id] = !ui.whyOpen[id]; const d = ui.active.find(x => x.id === id); if (d) swap(d, false); if (ui.whyOpen[id]) await loadWhy(id); }
+    else if (t.dataset.why) openWhy(Number(t.dataset.why) || t.dataset.why);
     else if (t.dataset.report) { if (!api.me()) { openAuth('in'); return; } await api.reportReason(Number(t.dataset.report)); toast('Bildirimin alındı. Teşekkürler.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
     else if (t.dataset.hide) { await api.hideReason(Number(t.dataset.hide)); toast('Not gizlendi.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
     else if (t.dataset.gotoDuel) gotoDuel(Number(t.dataset.gotoDuel) || t.dataset.gotoDuel);
@@ -1216,7 +1225,7 @@ document.addEventListener('submit', async e => {
   const id = Number(f.dataset.whyf) || f.dataset.whyf, v = f.querySelector('input').value;
   try { await api.addReason(id, v); toast('Notun eklendi.'); await loadWhy(id); } catch (err) { toast(tr(err.message)); }
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); if ($('#cupov').classList.contains('on')) closeCup(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); else if ($('#whyov').classList.contains('on')) closeWhy(); if ($('#cupov').classList.contains('on')) closeCup(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
 
 document.addEventListener('submit', async e => {
   const f = e.target.closest('[data-cupform]'); if (!f) return; e.preventDefault();

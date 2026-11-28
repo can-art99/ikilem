@@ -742,3 +742,13 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .bw em{font-style:normal;color:var(--mut);font-size:11.5px}
 .bwx{width:28px;height:28px;border:0;border-radius:99px;background:transparent;color:var(--mut);font-size:17px;cursor:pointer}
 .bwx:hover{background:var(--bg);color:var(--ink)}
+/* "Neden seçtiler?" penceresi */
+.whyov .whym{width:min(560px,100%);max-width:none;max-height:min(80vh,720px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:20px;background:var(--card);border:1px solid var(--ln);border-radius:20px;margin:auto}
+.whyh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.whyh h2{font-size:20px}
+.zx2{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.whymine{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--ln)}
+.whymine p{margin:4px 0 0}
+.whyrule{margin-top:-6px}
+.whyov .whyf{display:flex;gap:8px}
+.whyov .whyf input{flex:1;min-width:0}
