@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
-const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", masa: "board", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
+const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", masa: "board", telefon: "brand", bilgisayar: "brand", televizyon: "brand", beyazesya: "brand", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
 const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
 let igdbTok = "";
 let sb: any = null;
@@ -60,6 +60,28 @@ async function wikiFree(q: string, langs: string[] = ["tr", "en"]) {
   return null;
 }
 
+// Şirketin resmî logosu: Vikipedi sayfası → Wikidata "logo" (P154) → Commons dosyası (yalnızca serbest lisans)
+async function wdLogo(q: string) {
+  const enc = encodeURIComponent;
+  let r = await j(`https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageprops&ppprop=wikibase_item&titles=${enc(q)}`);
+  let qid: string | undefined = (Object.values(r.query?.pages || {})[0] as any)?.pageprops?.wikibase_item;
+  if (!qid) {
+    r = await j(`https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${enc(q + " company brand")}&gsrlimit=1&prop=pageprops&ppprop=wikibase_item`);
+    qid = (Object.values(r.query?.pages || {})[0] as any)?.pageprops?.wikibase_item;
+  }
+  if (!qid) return null;
+  const e = await j(`https://www.wikidata.org/wiki/Special:EntityData/${qid}.json`);
+  const cl: any[] = e.entities?.[qid]?.claims?.P154 || [];
+  const c = cl.find((x) => x.rank === "preferred") || cl.find((x) => !x.qualifiers?.P582) || cl[0];
+  const file = c?.mainsnak?.datavalue?.value; if (!file) return null;
+  const m = await j(`https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=${enc("File:" + file)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=320`);
+  const ii: any = (Object.values(m.query?.pages || {})[0] as any)?.imageinfo?.[0]; const md = ii?.extmetadata;
+  if (!ii?.thumburl || !md) return null;
+  const lic = String(md.LicenseShortName?.value || "").trim();
+  if (!/public domain|kamu malı|^cc|pd/i.test(lic)) return null;
+  return { file: String(file), url: String(ii.thumburl), src: `Logo: Wikimedia Commons · ${lic}`.slice(0, 200) };
+}
+
 async function find(kind: string, title: string, sub: string | null) {
   if (kind === "book") {
     // Yazar adı alt bilgide ("Orhan Pamuk · 2002"); varsa yazarla birlikte ara, yanlış kitabın kapağı gelmesin
@@ -112,6 +134,7 @@ async function find(kind: string, title: string, sub: string | null) {
   // Masa oyunu: önce serbest lisanslı fotoğraf, yoksa oyunun dijital sürümünün kapağı (yalnızca tam ad eşleşirse)
   if (kind === "board") return (await wikiFree(title + " oyun", ["tr"])) || (await wikiFree(title + " game", ["en"])) || (await igdb(title, sub, true).catch(() => null));
   if (kind === "igdb") return await igdb(title, sub, true);
+  if (kind === "brand") return await wdLogo(title);
   if (kind === "person") return await wikiFree(title);
   if (kind === "food") {
     const r = await wikiFree(title);
@@ -160,7 +183,7 @@ Deno.serve(async (req) => {
   const { data: w } = await sb.from("works").select("id,title,subtitle,category").is("image_url", null).is("image_source", null).in("category", cats).limit(limit);
   const items: any[] = (w || []).map((x: any) => ({ t: "works", id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] }));
   if (items.length < limit) {
-    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", hasT ? ["book", "food", "person", "game", "board", "movie", "tv", "song"] : ["book", "food", "person", "game", "board", "song"]).limit(limit - items.length);
+    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", hasT ? ["book", "food", "person", "game", "board", "brand", "movie", "tv", "song"] : ["book", "food", "person", "game", "board", "brand", "song"]).limit(limit - items.length);
     for (const x of c || []) items.push({ t: "candidates", id: x.id, title: x.title, sub: x.subtitle, kind: (x as any).topics.kind });
   }
   let found = 0; const out: string[] = [];
