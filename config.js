@@ -9,5 +9,5 @@ window.IKILEM_CFG = {
   // Bildirimler: VAPID açık anahtarı (gizli olanı sunucuda)
   vapid: 'BKJ7kYPWXwoEQWC4mRZP0wznS6oXxOeIOnPzIMoiWc8pAhfFyyuFatxzUOcsN8OAMz5cvL2d-7BUemmNv0aAyZ8',
   // Gizlilik sayfasındaki iletişim adresi; aynı adresle üye olan hesap önizlemede yönetici sayılır
-  contact: 'tursucuerolcan@gmail.com'
+  contact: 'ikilembildirim@gmail.com'
 };
