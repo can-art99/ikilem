@@ -4,8 +4,8 @@
 const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 const SEED = window.IKILEM_SEED;
-const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı', yemek: 'Yemek', tatli: 'Tatlı' };
-const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'song', siir: 'by', yemek: 'food', tatli: 'food' };
+const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı', yemek: 'Yemek', tatli: 'Tatlı' };
+const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'song', siir: 'by', yemek: 'food', tatli: 'food' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
 const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
 const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
@@ -32,6 +32,7 @@ const IP = {
   movie: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M7 6l3 2-3 2z"/>',
   tv: '<rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><path d="M5.5 1.8L8 4.3l2.5-2.5"/>',
   book: '<path d="M2.5 3.5H6A2 2 0 0 1 8 5.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5H10A2 2 0 0 0 8 5.5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
+  dice: '<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5.5 5.5h.01M10.5 5.5h.01M8 8h.01M5.5 10.5h.01M10.5 10.5h.01"/>',
   game: '<rect x="1.5" y="5" width="13" height="7" rx="3.5"/><path d="M5 7.3v2.4M3.8 8.5h2.4M10.5 8h.01M12 9.3h.01"/>',
   verse: '<path d="M13.5 2.5c-5 .5-8.5 4-9.5 9.5M4 12l-1.5 1.5M5.5 9.5c2.5 0 5-1 6.5-3.5"/>',
   person: '<circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/>',
@@ -58,13 +59,13 @@ const IP = {
   mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
-const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic', yemek: 'food', tatli: 'food' };
+const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', masa: 'dice', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic', yemek: 'food', tatli: 'food' };
 const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
   { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'sair'] },
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci', 'sarki'] },
-  { k: 'oyun', l: 'Oyun', cats: ['oyun'], tp: ['oyun'] },
+  { k: 'oyun', l: 'Oyun', cats: ['oyun', 'masa'], tp: ['oyun', 'masa'] },
   { k: 'lezzet', l: 'Yiyecek', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] }
 ];
 const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
@@ -332,7 +333,7 @@ async function sbApi() {
     myReasonCount: async () => me ? ((await sb.from('duel_reasons').select('id', { count: 'exact', head: true }).eq('user_id', me.id)).count || 0) : 0,
     missingImages: async () => {
       const w = ok(await sb.from('works').select('id,title,subtitle,category').is('image_url', null).in('category', Object.keys(KIND)));
-      const c = ok(await sb.from('candidates').select('id,title,subtitle,topics!inner(kind)').is('image_url', null).in('topics.kind', ['movie', 'tv', 'book', 'game', 'food', 'person']));
+      const c = ok(await sb.from('candidates').select('id,title,subtitle,topics!inner(kind)').is('image_url', null).in('topics.kind', ['movie', 'tv', 'book', 'game', 'food', 'person', 'board']));
       return [...w.map(x => ({ t: 'works', id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] })), ...c.map(x => ({ t: 'candidates', id: x.id, title: x.title, sub: x.subtitle, kind: x.topics.kind }))];
     },
     setImage: async (t, id, url, src) => { ok(await sb.from(t).update({ image_url: url, image_source: src }).eq('id', id)); },
@@ -634,7 +635,7 @@ async function profStats(me, ts, mine, dv) {
     ['Tutkulu', '50 düelloda oy ver.', dv.length >= 50, P(dv.length, 50)], ["Türkiye'nin sesi", 'Bütün Türkiye konularında oy ver.', voted.length >= ts.length && ts.length > 0, P(voted.length, ts.length)],
     ['Kâhin', 'Seçtiğin taraf 5 düelloda kazansın.', wins >= 5, P(wins, 5)], ['Sinefil', 'Film ve dizi düellolarında 10 oy ver.', (cat.ekran || 0) >= 10, P(cat.ekran || 0, 10)],
     ['Kitap kurdu', 'Edebiyat düellolarında 5 oy ver.', (cat.edebiyat || 0) >= 5, P(cat.edebiyat || 0, 5)], ['Meloman', 'Müzik düellolarında 5 oy ver.', (cat.muzik || 0) >= 5, P(cat.muzik || 0, 5)],
-    ['Oyuncu', 'Oyun düellolarında 5 oy ver.', (cat.oyun || 0) >= 5, P(cat.oyun || 0, 5)], ['Kupa takipçisi', 'Bir kupa düellosunda oy ver.', cupV >= 1, P(cupV, 1)],
+    ['Oyuncu', 'Oyun düellolarında 5 oy ver.', ((cat.oyun || 0) + (cat.masa || 0)) >= 5, P((cat.oyun || 0) + (cat.masa || 0), 5)], ['Kupa takipçisi', 'Bir kupa düellosunda oy ver.', cupV >= 1, P(cupV, 1)],
     ['Yorumcu', 'Bir düelloya not yaz.', rc >= 1, P(rc, 1)], ['3 günlük seri', '3 gün üst üste oy ver.', best >= 3, P(best, 3)],
     ['Haftalık seri', '7 gün üst üste oy ver.', best >= 7, P(best, 7)], ['Aylık seri', '30 gün üst üste oy ver.', best >= 30, P(best, 30)],
     ['Öncü', 'İlk 100 üyeden biri ol.', !!no && no <= 100, no ? `${no}. üye` : '']
@@ -885,7 +886,7 @@ function route() {
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
 const eloTxt = e => { const v = Math.round(+e || 1500) - 1500; return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
-const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Oyun', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı' };
+const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
 async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }

@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
-const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
+const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", masa: "board", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
 const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
 let igdbTok = "";
 let sb: any = null;
@@ -18,7 +18,7 @@ async function key(name: string, env: string) {
   }
   return keyCache[name];
 }
-async function igdb(title: string, sub: string | null) {
+async function igdb(title: string, sub: string | null, strict = false) {
   const sec = await key("igdb_secret", "IGDB_CLIENT_SECRET"); if (!sec) throw new Error("IGDB anahtarı yok");
   if (!igdbTok) {
     const t = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${IGDB_ID}&client_secret=${encodeURIComponent(sec)}&grant_type=client_credentials`, { method: "POST" });
@@ -30,6 +30,8 @@ async function igdb(title: string, sub: string | null) {
   const list: any[] = await r.json(); if (!list.length) return null;
   const yr = Number((String(sub || "").match(/(19|20)\d\d/) || [])[0]);
   const norm = (t: string) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (strict) { const g = list.find((g) => norm(g.name) === norm(title));
+    return g?.cover?.image_id ? { url: `https://images.igdb.com/igdb/image/upload/t_cover_big/${g.cover.image_id}.jpg`, src: "Kapak: IGDB (dijital sürüm)" } : null; }
   const best = list.find((g) => norm(g.name) === norm(title) && (!yr || new Date((g.first_release_date || 0) * 1000).getUTCFullYear() === yr))
     || list.find((g) => norm(g.name) === norm(title)) || list[0];
   return best?.cover?.image_id ? { url: `https://images.igdb.com/igdb/image/upload/t_cover_big/${best.cover.image_id}.jpg`, src: "Kapak: IGDB" } : null;
@@ -107,6 +109,9 @@ async function find(kind: string, title: string, sub: string | null) {
     return x ? { url: "https://image.tmdb.org/t/p/w342" + x.poster_path, src: "Görsel: TMDB" } : null;
   }
   if (kind === "game") return await igdb(title, sub);
+  // Masa oyunu: önce serbest lisanslı fotoğraf, yoksa oyunun dijital sürümünün kapağı (yalnızca tam ad eşleşirse)
+  if (kind === "board") return (await wikiFree(title + " oyun", ["tr"])) || (await wikiFree(title + " game", ["en"])) || (await igdb(title, sub, true).catch(() => null));
+  if (kind === "igdb") return await igdb(title, sub, true);
   if (kind === "person") return await wikiFree(title);
   if (kind === "food") {
     const r = await wikiFree(title);
@@ -155,7 +160,7 @@ Deno.serve(async (req) => {
   const { data: w } = await sb.from("works").select("id,title,subtitle,category").is("image_url", null).is("image_source", null).in("category", cats).limit(limit);
   const items: any[] = (w || []).map((x: any) => ({ t: "works", id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] }));
   if (items.length < limit) {
-    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", hasT ? ["book", "food", "person", "game", "movie", "tv", "song"] : ["book", "food", "person", "game", "song"]).limit(limit - items.length);
+    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", hasT ? ["book", "food", "person", "game", "board", "movie", "tv", "song"] : ["book", "food", "person", "game", "board", "song"]).limit(limit - items.length);
     for (const x of c || []) items.push({ t: "candidates", id: x.id, title: x.title, sub: x.subtitle, kind: (x as any).topics.kind });
   }
   let found = 0; const out: string[] = [];
