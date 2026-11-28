@@ -1410,3 +1410,10 @@ async function poll() {
   setInterval(poll, api.demo ? 3500 : 15000);
 })();
 }
+
+// Telefonda harita sabitlenmez; harita ekrandan çıkınca "Haritaya dön" düğmesi görünür
+{ const fab = document.getElementById('mapfab'), mw = document.querySelector('.mapwrap');
+  if (fab && mw && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { fab.hidden = e.isIntersecting || e.boundingClientRect.top > 0 || matchMedia('(min-width:901px)').matches; }).observe(mw);
+    fab.addEventListener('click', () => mw.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+  } }

@@ -761,3 +761,6 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .pwbox input{padding-right:50px;margin:0}
 .pweye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:40px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}
 .pweye:hover,.pweye[aria-pressed=true]{color:var(--ink)}
+.mapwrap{scroll-margin-top:calc(var(--hh,64px) + 12px)}
+.mapfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ln);background:var(--ink);color:var(--bg);font:600 14px Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+@media(min-width:901px){.mapfab{display:none}}
