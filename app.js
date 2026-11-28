@@ -578,7 +578,7 @@ async function rLider() {
   const ws = await cached('lb' + ui.lb, 30000, () => api.board(ui.lb));
   if (!ws.length) { $('#lb').innerHTML = '<li class="empty">Bu kategoride henüz eser yok.</li>'; return; }
   const mx = ws[0].elo, mn = ws[ws.length - 1].elo;
-  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b>${esc(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
+  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${hasImg(w) ? `<button type="button" class="media th zb" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"></button>` : media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b>${esc(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
 }
 /* ---------- Yıldızlar ---------- */
 const RSN = { win: 'Seçtiğin kazandı', draw: 'Berabere biten düello', daily: 'Günün ilk oyu', streak: '7 günlük seri', cup: 'Kupa şampiyonu tahmini' };

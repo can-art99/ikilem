@@ -729,3 +729,6 @@ body.noscroll{overflow:hidden}
   .gchip{justify-content:center;gap:6px;min-height:40px;padding:0 6px;font-size:13px}
   .slinks{gap:0 18px}.slink{font-size:13.5px}
 }
+/* Liderler: küçük görsele dokununca büyür */
+button.media.zb{border:0;padding:0;cursor:zoom-in;font:inherit}
+button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
