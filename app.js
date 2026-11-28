@@ -786,7 +786,7 @@ document.addEventListener('click', async e => {
     }
     else if (t.id === 'loginBtn') openAuth('in');
     else if (t.id === 'signupBtn') openAuth('up');
-    else if (t.id === 'logout') { await api.signOut(); if (ui.v === 'admin') location.hash = '#duello'; await render(); }
+    else if (t.id === 'logout') { await api.signOut(); if (ui.v === 'yonetim') ui.at = 'durum'; await render(); }
     else if (t.id === 'acancel') closeAuth();
   } catch (err) { t.disabled = false; toast(tr(err.message)); }
 });
