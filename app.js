@@ -5,7 +5,7 @@ const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 const SEED = window.IKILEM_SEED;
 const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı' };
-const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person' };
+const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'by', siir: 'by' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
 const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
 const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
@@ -833,9 +833,10 @@ async function findImage(kind, title, sub) {
     const x = (r.results || []).find(g => g.background_image); return x ? { url: x.background_image, src: 'Görsel: RAWG' } : null;
   }
   if (kind === 'person' || kind === 'food') return wikiFree(j, q);
+  if (kind === 'by') { const who = String(sub || '').split('·')[0].replace(/\(.*?\)/g, '').trim(); if (!who || /^anonim|^halk|^geleneksel/i.test(who)) return null; const r = await wikiFree(j, encodeURIComponent(who)); return r ? { ...r, src: (r.src || '') + ' · ' + who } : null; }
   return null;
 }
-const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: ${akey('rawg') ? 'RAWG bağlı' : 'RAWG anahtarı eklenmedi'} · Şair, müzisyen, yemek: Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
+const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: ${akey('rawg') ? 'RAWG bağlı' : 'RAWG anahtarı eklenmedi'} · Şair, yazar, sanatçı ve yemek (şarkılarda sanatçının, şiirlerde şairin fotoğrafı): Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
 /* Bildirimler: oy verdiğin düellolar bitince ve kupalar sonuçlanınca */
 const nKey = () => 'ikilem-nseen-' + (api.me()?.id || ''), nSeen = () => { try { return +localStorage.getItem(nKey()) || 0; } catch (e) { return 0; } };
 async function loadNotifs(force) {
