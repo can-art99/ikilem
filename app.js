@@ -689,6 +689,7 @@ async function vote(id, c) {
 }
 function route() {
   const h = location.hash.slice(1); ui.confirm = null;
+  if (ui.curHash && ui.curHash !== h && h === 'gizlilik' && ui.curHash !== 'gizlilik') ui.legalFrom = ui.curHash; ui.curHash = h;
   if (h.startsWith('konu-')) { ui.v = 'turkiye'; ui.topicSlug = h.slice(5); }
   else if (h === 'sehirler') ui.v = 'turkiye';
   else if (h === 'kesfet') ui.v = 'duello';
@@ -891,6 +892,7 @@ function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttrib
 function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
 function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
 
+document.addEventListener('click', e => { const a = e.target.closest('[data-legal-from-auth]'); if (!a) return; e.preventDefault(); ui.legalAuth = ui.mode; $('#ov').classList.remove('on'); location.hash = '#gizlilik'; window.scrollTo(0, 0); });
 document.addEventListener('pointerdown', e => { const p = $('#npanel'); if (p && !p.hidden && !e.target.closest('#npanel,#notifBtn')) closeNotifs(); });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 document.addEventListener('click', async e => {
@@ -928,6 +930,7 @@ document.addEventListener('click', async e => {
     else if (t.dataset.hide) { await api.hideReason(Number(t.dataset.hide)); toast('Not gizlendi.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
     else if (t.dataset.gotoDuel) gotoDuel(Number(t.dataset.gotoDuel) || t.dataset.gotoDuel);
     else if (t.id === 'shclose') $('#shov').classList.remove('on');
+    else if (t.dataset.legalBack !== undefined) { const b = ui.legalAuth; ui.legalAuth = null; location.hash = '#' + (ui.legalFrom || 'duello'); window.scrollTo(0, 0); if (b) setTimeout(() => { openAuth(b); }, 120); }
     else if (t.id === 'shdl') saveShare();
     else if (t.dataset.cupplay) { const [tid, i] = t.dataset.cupplay.split(':'); openCup(Number(tid) || tid, i !== undefined ? +i : undefined); }
     else if (t.dataset.cupi !== undefined && ui.cupPlay) { ui.cupPlay.i = +t.dataset.cupi; paintCup(); }

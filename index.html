@@ -113,6 +113,7 @@
 
 <section class="view" id="v-gizlilik">
   <article class="legal">
+    <button class="lback" type="button" data-legal-back>← Geri</button>
     <h1>Gizlilik ve kullanım koşulları</h1>
     <p class="mut">Son güncelleme: 28 Kasım 2026</p>
     <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında İkilem'i kullanırken hangi verilerinin nasıl işlendiğini anlatır.</p>
@@ -151,7 +152,7 @@
       <li>Yıldızların parasal bir değeri yoktur; satılamaz, devredilemez ve paraya çevrilemez. Hileyle kazanıldığı tespit edilen yıldızlar silinebilir.</li>
       <li>Site olduğu gibi sunulur; düellolar, kupalar ve sonuçlar önceden haber verilmeden değiştirilebilir.</li>
     </ul>
-    <p><a class="btn ghost sm" href="#duello">Siteye dön</a></p>
+    <p><button class="btn ghost sm" type="button" data-legal-back>← Geri dön</button></p>
   </article>
 </section>
 
@@ -243,7 +244,7 @@
     <label for="apw">Şifre<input id="apw" type="password" autocomplete="current-password" placeholder="En az 6 karakter"></label>
     <label for="apw2" id="apw2w" hidden>Yeni şifre (tekrar)<input id="apw2" type="password" autocomplete="new-password"></label>
     <button class="lnk forgot" type="button" id="forgot" data-mode="reset">Şifremi unuttum</button>
-    <label class="ck okw" for="aok" id="aokw"><input type="checkbox" id="aok"><span><a href="#gizlilik" target="_blank" rel="noopener">Gizlilik ve kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>
+    <label class="ck okw" for="aok" id="aokw"><input type="checkbox" id="aok"><span><a href="#gizlilik" data-legal-from-auth>Gizlilik ve kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>
     <div id="captcha"></div>
     <p class="msg" id="amsg" role="status"></p>
     <div class="row"><button class="btn" type="submit" id="asub">Üye ol</button><button class="btn ghost" type="button" id="acancel">Vazgeç</button></div>
