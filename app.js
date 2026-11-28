@@ -188,6 +188,9 @@ function demoApi() {
     myPoints: async () => { if (!S.me) return null; const L = S.log.filter(l => l.uid === S.me.id), mv = Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, c]) => ({ c, d: S.duels.find(x => x.id === +k.split('|')[1]) })).filter(x => x.d && x.d.status === 'closed'); const all = Object.values(S.users).map(u => +u.points || 0); return { points: +S.me.points || 0, rank: all.filter(x => x > (+S.me.points || 0)).length + 1, correct: mv.filter(x => x.d.winner === (x.c === 'a' ? x.d.work_a : x.d.work_b)).length, settled: mv.length, log: L.slice(0, 30) }; },
     pointsBoard: async days => { const lim = Date.now() - days * 864e5; return wait(Object.values(S.users).map(u => ({ username: u.username, total: +u.points || 0, pts: days ? S.log.filter(l => l.uid === u.id && +new Date(l.created_at) > lim).reduce((a, l) => a + l.amount, 0) : +u.points || 0 })).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts || y.total - x.total).slice(0, 50)); },
     track: async () => { S.visits = 1; },
+    pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
+    releaseWorks: async n => { const p = S.works.filter(w => w.live === false).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
+    setTarget: async (t, en) => { S.autoCfg = { enabled: en, target_active: t }; },
     adminStats: async () => {
       const today = new Date().toISOString().slice(0, 10), nv = Object.values(myNat).reduce((a, o) => a + Object.keys(o).length, 0), dv = Object.keys(S.votes).length, uc = Object.keys(S.users).length;
       const daily = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); daily.push({ day: d, visitors: d === today ? S.visits : 0, duel_votes: d === today ? dv : 0, nat_votes: d === today ? nv : 0, signups: d === today ? uc : 0 }); }
@@ -265,7 +268,7 @@ async function sbApi() {
       return ds.map(d => ({ ...d, ends_at: Date.parse(d.ends_at), mine: mv[d.id] || null }));
     },
     vote: async (id, c) => { ok(await sb.from('votes').insert({ duel_id: id, user_id: me.id, choice: c })); },
-    board: async cat => ok(await sb.from('works').select('*').eq('category', cat).order('elo', { ascending: false }).order('wins', { ascending: false })),
+    board: async cat => ok(await sb.from('works').select('*').eq('category', cat).eq('live', true).order('elo', { ascending: false }).order('wins', { ascending: false })),
     works: async cat => ok(await sb.from('works').select('id,title').eq('category', cat).order('title')),
     suggest: async s => { ok(await sb.from('suggestions').insert({ ...s, user_id: me.id })); },
     mySugg: async () => ok(await sb.from('suggestions').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(30)),
@@ -280,6 +283,9 @@ async function sbApi() {
     myPoints: async () => { if (!me) return null; const r = ok(await sb.rpc('my_points')); if (r && me) me.points = r.points; return r; },
     pointsBoard: async days => ok(await sb.rpc('points_leaderboard', { p_days: days })) || [],
     track: async vid => { try { await sb.rpc('track_visit', { p_vid: vid }); } catch (e) { } },
+    pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
+    releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
+    setTarget: async (t, en) => { ok(await sb.rpc('admin_set_target', { p_target: t, p_enabled: en })); },
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
     topics: async () => ok(await sb.from('topics').select('*,candidates(*)').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: t.candidates.sort((a, b) => a.sort - b.sort) })),
     results: async (tid, city) => Object.fromEntries(ok(await sb.rpc('topic_results', { p_topic: tid, p_city: city || null })).map(r => [r.candidate_id, r.votes])),
@@ -693,8 +699,21 @@ async function galRun(limit, retry) {
     msg(m, 'İşlem uzun sürdü; birazdan sayfayı yenileyip sonuca bak.');
   } catch (e) { msg(m, tr(e.message), 'err'); } finally { b.disabled = false; }
 }
+async function rPool() {
+  let p; try { p = await api.pool(); } catch (e) { $('#pstat').innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; }
+  const n = x => Number(x || 0), rows = p.rows || [], live = rows.reduce((a, r) => a + n(r.live_n), 0), pend = rows.reduce((a, r) => a + n(r.pending_n), 0), act = rows.reduce((a, r) => a + n(r.active_duels), 0);
+  $('#pstat').innerHTML = `<div><b>${act}</b><span>açık düello</span></div><div><b>${live}</b><span>yayında eser</span></div><div><b>${pend}</b><span>havuzda bekleyen</span></div>`;
+  $('#ptarget').value = p.cfg?.target_active ?? 100; $('#pauto').checked = p.cfg?.enabled !== false;
+  $('#prelease').disabled = !pend;
+  $('#ptable').innerHTML = `<table class="tbl"><thead><tr><th>Kategori</th><th>Yayında</th><th>Havuzda</th><th>Açık düello</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(CATS[r.category] || r.category)}</td><td>${n(r.live_n)}</td><td>${n(r.pending_n)}</td><td>${n(r.active_duels)}</td></tr>`).join('')}</tbody></table>`;
+}
+$('#pform').addEventListener('submit', async e => { e.preventDefault(); const t = Math.max(0, Math.min(500, parseInt($('#ptarget').value, 10) || 0));
+  try { await api.setTarget(t, $('#pauto').checked); msg($('#pmsg'), `Kaydedildi. Sistem açık düello sayısını ${t} civarında tutacak; eksikler 20 dakikada bir tamamlanır.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
+$('#prelease').addEventListener('click', async () => { const b = $('#prelease'), c = +$('#pcount').value; b.disabled = true;
+  try { const k = await api.releaseWorks(c); msg($('#pmsg'), `${k} eser yayına alındı. Kategorilere dengeli dağıtıldı; yeni düellolarda görünmeye başlayacaklar.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
 async function rTools() {
   if (ui.at === 'icerik') rGallery();
+  if (ui.at === 'duello') rPool();
   await fillDuelSel();
   if (!$('#tlist').children.length) await fillTList();
   $('#imgstat').textContent = imgStatus(); $('#ktmdb').value = akey('tmdb'); $('#krawg').value = akey('rawg');
@@ -942,6 +961,10 @@ function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttrib
 function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : m === 'newpw' ? '#apw' : '#aemail').focus(), 30); }
 function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
 
+document.addEventListener('click', e => { const b = e.target.closest('[data-intro]'); if (!b) return;
+  try { localStorage.setItem('ikilem-intro', '1'); } catch (er) { }
+  $('#intro').hidden = true; document.body.classList.remove('noscroll'); window.scrollTo(0, 0);
+  if (b.dataset.intro === 'up' || b.dataset.intro === 'in') openAuth(b.dataset.intro); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-legal-from-auth]'); if (!a) return; e.preventDefault(); ui.legalAuth = ui.mode; $('#ov').classList.remove('on'); location.hash = '#gizlilik'; window.scrollTo(0, 0); });
 document.addEventListener('pointerdown', e => { const p = $('#npanel'); if (p && !p.hidden && !e.target.closest('#npanel,#notifBtn')) closeNotifs(); });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
@@ -1185,7 +1208,7 @@ async function poll() {
   try { api = CFG.demo ? demoApi() : await sbApi(); }
   catch (e) { toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.'); api = demoApi(); }
   const PL = ' · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a>';
-  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
+  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB, albüm kapakları Deezer kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }
@@ -1195,6 +1218,8 @@ async function poll() {
   if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#duello');
   addEventListener('hashchange', route);
   route();
+  let seen = true; try { seen = !!localStorage.getItem('ikilem-intro'); } catch (e) { }
+  if (!seen && !api.me() && !RECOVERY && !LINKERR && /^#?(duello)?$/.test(location.hash)) { $('#intro').hidden = false; document.body.classList.add('noscroll'); }
   setInterval(poll, api.demo ? 3500 : 15000);
 })();
 }

@@ -35,6 +35,27 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<section class="intro" id="intro" hidden aria-labelledby="introt">
+  <div class="iw">
+    <div class="ihd"><span class="logo"><img src="icon.svg" width="34" height="34" alt="">İkilem</span><button class="btn ghost sm" type="button" data-intro="in">Giriş yap</button></div>
+    <span class="ichip">Film, dizi, kitap, müzik, oyun, lezzet</span>
+    <h1 id="introt">Hangisi daha iyi? <span class="ca">Sen</span> <span class="cb">karar ver.</span></h1>
+    <p class="lead">İki eser, sınırlı süre. Seçimini yap, sonra Türkiye'nin ne düşündüğünü gör.</p>
+    <div class="idemo" aria-hidden="true">
+      <div class="idh"><span class="tag">Yerli film</span><span class="mut">Örnek düello</span></div>
+      <div class="ipair"><div class="ia"><span class="ip">BO</span><b>Babam ve Oğlum</b><small>Çağan Irmak · 2005</small></div><span class="ivs">VS</span><div class="ib"><span class="ip">E</span><b>Eşkıya</b><small>Yavuz Turgul · 1996</small></div></div>
+      <div class="ibar"><i></i></div><div class="ipc"><span>%58</span><span>%42</span></div>
+    </div>
+    <h2>Nasıl işliyor?</h2>
+    <ul class="ifeat">
+      <li><span class="fi a"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><div><b>Düellolarda seçimini yap</b><p>Her düello birkaç gün sürer. Seçim yapınca sonuçları ve başkalarının neden o tarafı seçtiğini görürsün.</p></div></li>
+      <li><span class="fi b"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><b>Türkiye'nin en sevilenleri</b><p>Her konuda tek oyla Türkiye geneli ve il il sıralamaya katkı ver. Haritada hangi ilin neyi sevdiğini gör.</p></div></li>
+      <li><span class="fi y"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></span><div><b>Yıldız topla, seviye atla</b><p>Kazanan tarafı seçtikçe yıldız kazanırsın. Seviye atladıkça düello önermek gibi yeni haklar açılır.</p></div></li>
+    </ul>
+    <div class="icta"><button class="btn big" type="button" data-intro="up">Ücretsiz hesap oluştur</button><button class="btn ghost big" type="button" data-intro="look">Önce bir göz at</button><p class="mut">Hesapsız da gezebilirsin. Seçim yapmak için hesap gerekir.</p></div>
+    <p class="ifoot"><a href="#gizlilik" data-intro="look">Gizlilik ve koşullar</a></p>
+  </div>
+</section>
 <header><div class="hd">
   <a class="logo" href="#duello"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" class="lgbg"/><rect x="42" y="44" width="16" height="40" rx="4" fill="#18181b"/><path d="M50 14A12 12 0 0 0 50 38Z" fill="#cc4431"/><path d="M50 14A12 12 0 0 1 50 38Z" fill="#4059de"/></svg>İkilem</a>
   <nav><a href="#duello">Düello</a><a href="#turkiye">Türkiye</a><a href="#liderler">Liderler</a><a href="#profil">Profil</a></nav>
@@ -162,7 +183,24 @@
     <nav class="atabs" aria-label="Yönetim bölümleri"><button type="button" data-at="durum" class="on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20V13M10 20V6M16 20v-9M20 20H3"/></svg><span>Durum</span></button><button type="button" data-at="duello"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Düello</span></button><button type="button" data-at="denetim"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Denetim</span><em class="abadge" id="abadge" hidden></em></button><button type="button" data-at="icerik"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>İçerik</span></button></nav>
     <div class="top"><div><h1>Yönetim</h1></div><button class="btn ghost sm" type="button" id="admOut">Çıkış yap</button></div>
     <div class="atab" data-at="durum"><div id="astats"></div></div>
-    <div class="atab" data-at="duello" hidden><div class="cols"><div><div class="panel">
+    <div class="atab" data-at="duello" hidden>
+      <div class="panel pool" id="poolp">
+        <h2 class="ph0">Arşiv ve otomatik düello</h2>
+        <p class="mut sm0">Yeni eserler havuzda bekler; yayına aldıkça otomatik düellolara girer. İçerik hızlı tükenmesin diye paket paket aç.</p>
+        <div class="pstat" id="pstat"></div>
+        <form class="prow2" id="pform" novalidate>
+          <label for="ptarget">Aynı anda açık düello<input type="number" id="ptarget" min="0" max="500" step="10" inputmode="numeric"></label>
+          <label class="chk" for="pauto"><input type="checkbox" id="pauto">Otomatik düello açık</label>
+          <button class="btn ghost sm" type="submit">Kaydet</button>
+        </form>
+        <div class="prow2">
+          <label for="pcount">Paket boyutu<select id="pcount"><option value="50">50 eser</option><option value="100">100 eser</option><option value="150" selected>150 eser</option><option value="300">300 eser</option></select></label>
+          <button class="btn sm" type="button" id="prelease">Paketi yayına al</button>
+        </div>
+        <p class="msg" id="pmsg" role="status"></p>
+        <details class="ptbl"><summary>Kategorilere göre</summary><div id="ptable"></div></details>
+      </div>
+      <div class="cols"><div><div class="panel">
           <h2 class="ph0">Yeni düello</h2>
           <form id="dform" class="form" novalidate>
             <label for="dcat">Kategori<select id="dcat"></select></label>
