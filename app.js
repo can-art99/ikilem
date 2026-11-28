@@ -188,6 +188,8 @@ function demoApi() {
     myPoints: async () => { if (!S.me) return null; const L = S.log.filter(l => l.uid === S.me.id), mv = Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, c]) => ({ c, d: S.duels.find(x => x.id === +k.split('|')[1]) })).filter(x => x.d && x.d.status === 'closed'); const all = Object.values(S.users).map(u => +u.points || 0); return { points: +S.me.points || 0, rank: all.filter(x => x > (+S.me.points || 0)).length + 1, correct: mv.filter(x => x.d.winner === (x.c === 'a' ? x.d.work_a : x.d.work_b)).length, settled: mv.length, log: L.slice(0, 30) }; },
     pointsBoard: async days => { const lim = Date.now() - days * 864e5; return wait(Object.values(S.users).map(u => ({ username: u.username, total: +u.points || 0, pts: days ? S.log.filter(l => l.uid === u.id && +new Date(l.created_at) > lim).reduce((a, l) => a + l.amount, 0) : +u.points || 0 })).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts || y.total - x.total).slice(0, 50)); },
     track: async () => { S.visits = 1; },
+    pushSub: async () => { throw new Error('Bildirimler önizlemede çalışmaz; gerçek sitede dene.'); },
+    pushUnsub: async () => { }, pushPrefs: async () => ({ results: true, daily: true, cups: true }), setPushPrefs: async () => { }, pushTest: async () => { throw new Error('Önizlemede bildirim gönderilemez.'); },
     keyStatus: async () => wait({ ...(S.keys = S.keys || {}) }),
     setKey: async (n, v) => { S.keys = S.keys || {}; S.keys[n] = !!v; },
     pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
@@ -260,7 +262,10 @@ async function sbApi() {
     newPassword: async pw => { const r = await sb.auth.updateUser({ password: pw }); if (r.error) throw new Error(r.error.message); },
     signUp: async (email, pw, username) => { const r = await sb.auth.signUp({ email, password: pw, options: { data: { username }, emailRedirectTo: location.origin + location.pathname, captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); if (r.data.session) await loadMe(); return { needsConfirm: !r.data.session }; },
     signIn: async (email, pw) => { const r = await sb.auth.signInWithPassword({ email, password: pw, options: { captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); await loadMe(); },
-    signOut: async () => { await sb.auth.signOut(); me = null; },
+    signOut: async () => {
+      // Çıkışta bu cihazın bildirim aboneliğini kaldır; başka hesap girince ona bildirim gitmesin
+      try { const r = PUSH_OK ? await navigator.serviceWorker.getRegistration() : null, sub = r && await r.pushManager.getSubscription(); if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch (e) { }
+      await sb.auth.signOut(); me = null; },
     deleteAccount: async () => { ok(await sb.rpc('delete_my_account')); try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } me = null; },
     duels: async st => {
       let q = sb.from('duels').select(SEL).eq('status', st);
@@ -285,6 +290,11 @@ async function sbApi() {
     myPoints: async () => { if (!me) return null; const r = ok(await sb.rpc('my_points')); if (r && me) me.points = r.points; return r; },
     pointsBoard: async days => ok(await sb.rpc('points_leaderboard', { p_days: days })) || [],
     track: async vid => { try { await sb.rpc('track_visit', { p_vid: vid }); } catch (e) { } },
+    pushSub: async j => { ok(await sb.rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth })); },
+    pushUnsub: async ep => { ok(await sb.from('push_subs').delete().eq('endpoint', ep)); },
+    pushPrefs: async () => (ok(await sb.from('push_prefs').select('results,daily,cups').maybeSingle())) || { results: true, daily: true, cups: true },
+    setPushPrefs: async p => { ok(await sb.from('push_prefs').upsert({ user_id: me.id, ...p })); },
+    pushTest: async () => { ok(await sb.rpc('push_test')); },
     keyStatus: async () => ok(await sb.rpc('admin_key_status')),
     setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
@@ -603,13 +613,56 @@ async function profStats(me, ts, mine, dv) {
   <h2>Rozetler <span class="mut cnt2">${earned} / ${B.length}</span></h2>
   <div class="badges">${B.map(b => `<div class="badge ${b[2] ? 'got' : ''}"><span class="bi">${ico('medal')}</span><div><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div><em>${b[2] ? 'Kazanıldı' : esc(b[3])}</em></div>`).join('')}</div>`;
 }
+// Bildirimler
+const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const swReg = () => PUSH_OK ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushSubNow() { const reg = await swReg(); return reg ? reg.pushManager.getSubscription() : null; }
+async function paintNotif() {
+  const el = $('#pnotif'), me = api.me(); el.hidden = !me; if (!me) return;
+  const head = `<h2 class="ph0" id="pnt">${ico('bell')}Bildirimler</h2>`;
+  if (!PUSH_OK || !CFG.vapid) {
+    el.innerHTML = head + (IOS && !STANDALONE
+      ? `<p class="mut">iPhone'da bildirim almak için siteyi ana ekrana eklemen gerekiyor: Safari'de <b>Paylaş</b> düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç, sonra İkilem'i ana ekrandaki simgeden açıp buraya dön.</p>`
+      : '<p class="mut">Bu tarayıcı bildirimleri desteklemiyor.</p>');
+    return;
+  }
+  const sub = await pushSubNow(), perm = Notification.permission, on = !!sub && perm === 'granted';
+  let pr = { results: true, daily: true, cups: true }; if (on) { try { pr = await api.pushPrefs(); } catch (e) { } }
+  const chk = (k, l, d) => `<label class="ntog"><input type="checkbox" data-npref="${k}" ${pr[k] ? 'checked' : ''}><span><b>${l}</b><small class="mut">${d}</small></span></label>`;
+  el.innerHTML = head + (perm === 'denied'
+    ? '<p class="mut">Bildirim izni bu tarayıcıda engellenmiş. Tarayıcı ayarlarından İkilem için bildirimlere izin verip sayfayı yenile.</p>'
+    : on ? `<p class="mut sm0">Bu cihazda bildirimler açık.</p><div class="ntogs">${chk('results', 'Düello sonuçları', 'Seçtiğin düello bitince kazanan ve kazandığın yıldızlar')}${chk('daily', 'Günün düellosu', 'Her gün öğlene doğru, henüz seçim yapmadıysan')}${chk('cups', 'Kupa turları', 'Kupada yeni tur başladığında')}</div>
+      <div class="row"><button class="btn ghost sm" type="button" id="ntest">Deneme bildirimi gönder</button><button class="btn ghost sm" type="button" id="noff">Bu cihazda kapat</button></div>`
+      : `<p class="mut sm0">Seçtiğin düello bitince sonucu, her gün de günün düellosunu bildirim olarak al.</p><div class="row"><button class="btn sm" type="button" id="non">Bildirimleri aç</button></div>`)
+    + '<p class="msg" id="nmsg" role="status"></p>';
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('#non,#noff,#ntest'); if (!t) return; const m = $('#nmsg'); t.disabled = true;
+  try {
+    if (t.id === 'non') {
+      const p = await Notification.requestPermission(); if (p !== 'granted') { await paintNotif(); return; }
+      const reg = await swReg(); await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapid) });
+      await api.pushSub(sub.toJSON()); await paintNotif(); msg($('#nmsg'), 'Bildirimler açıldı. İstersen deneme bildirimi gönder.', 'ok');
+    } else if (t.id === 'noff') {
+      const sub = await pushSubNow(); if (sub) { await api.pushUnsub(sub.endpoint).catch(() => { }); await sub.unsubscribe(); }
+      await paintNotif(); msg($('#nmsg'), 'Bu cihazda bildirimler kapatıldı.', 'ok');
+    } else { await api.pushTest(); msg(m, 'Deneme bildirimi gönderildi, birkaç saniye içinde gelir.', 'ok'); }
+  } catch (er) { msg($('#nmsg') || m, tr(er.message), 'err'); } finally { if (document.body.contains(t)) t.disabled = false; }
+});
+document.addEventListener('change', async e => { const c = e.target.closest('[data-npref]'); if (!c) return;
+  const p = {}; document.querySelectorAll('[data-npref]').forEach(x => { p[x.dataset.npref] = x.checked; });
+  try { await api.setPushPrefs(p); msg($('#nmsg'), 'Tercihin kaydedildi.', 'ok'); } catch (er) { msg($('#nmsg'), tr(er.message), 'err'); } });
 async function rProfil() {
   const me = api.me();
   $('#pacts').innerHTML = me ? `<button class="btn ghost sm" type="button" data-act="city">${me.city ? 'Şehrini değiştir' : 'Şehrini seç'}</button><button class="btn ghost sm" type="button" id="pwchange">Şifreni değiştir</button><button class="btn ghost sm" type="button" id="logout">Çıkış yap</button>`
     : '<button class="btn ghost sm" type="button" id="loginBtn2">Giriş yap</button><button class="btn sm" type="button" data-act="signup">Üye ol</button>';
   $('#ptitle').textContent = me ? '@' + me.username : 'Profil';
   $('#pmail').hidden = !me?.email; if (me?.email) $('#pmail').innerHTML = `${ico('mail')}<span>${esc(me.email)}</span><span class="mut">· yalnızca sen görürsün</span>`;
-  $('#delacc').hidden = !me; if (!me) $('#delacc').open = false;
+  $('#delacc').hidden = !me; if (!me) $('#delacc').open = false; paintNotif();
   if (!me) {
     $('#plead').textContent = 'Oylarını takip etmek ve düello önermek için giriş yap.';
     ['#pnat', '#pduel', '#mine'].forEach(s => { $(s).innerHTML = '<p class="empty">Giriş yaptığında burada görünecek.</p>'; });
@@ -1237,6 +1290,7 @@ async function poll() {
   if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#duello');
   addEventListener('hashchange', route);
   route();
+  if (!api.demo) swReg();
   let seen = true; try { seen = !!localStorage.getItem('ikilem-intro'); } catch (e) { }
   if (!seen && !api.me() && !RECOVERY && !LINKERR && /^#?(duello)?$/.test(location.hash)) { $('#intro').hidden = false; document.body.classList.add('noscroll'); }
   setInterval(poll, api.demo ? 3500 : 15000);

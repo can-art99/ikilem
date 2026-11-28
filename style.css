@@ -655,3 +655,11 @@ body.noscroll{overflow:hidden}
 .kst{font-style:normal;font-weight:500;font-size:12px;color:var(--mut)}
 .kst.on{color:light-dark(#18794e,#4cc38a)}
 #ov{z-index:70}
+/* Profil: bildirimler */
+.pnotif{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.pnotif h2{display:flex;align-items:center;gap:8px}.pnotif h2 svg{width:20px;height:20px}
+.ntogs{display:flex;flex-direction:column;gap:2px}
+.ntog{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.ntog:last-child{border-bottom:0}
+.ntog input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--b)}
+.ntog span{display:flex;flex-direction:column;gap:2px}.ntog small{font-size:13px}
