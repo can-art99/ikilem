@@ -986,7 +986,9 @@ async function findImage(kind, title, sub) {
   const j = async u => { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
   const yr = (String(sub || '').match(/(18|19|20)\d\d/) || [])[0], q = encodeURIComponent(title);
   if ((kind === 'movie' || kind === 'tv') && akey('tmdb')) {
-    const r = await j(`https://api.themoviedb.org/3/search/${kind}?api_key=${encodeURIComponent(akey('tmdb'))}&language=tr-TR&query=${q}${yr ? (kind === 'movie' ? '&year=' : '&first_air_date_year=') + yr : ''}`);
+    const base = `https://api.themoviedb.org/3/search/${kind}?api_key=${encodeURIComponent(akey('tmdb'))}&language=tr-TR&query=${q}`;
+    let r = await j(base + (yr ? (kind === 'movie' ? '&year=' : '&first_air_date_year=') + yr : ''));
+    if (yr && !(r.results || []).some(x => x.poster_path)) r = await j(base);
     const x = (r.results || []).find(x => x.poster_path); return x ? { url: 'https://image.tmdb.org/t/p/w342' + x.poster_path, src: 'Görsel: TMDB' } : null;
   }
   if (kind === 'book') {
@@ -1160,14 +1162,21 @@ document.addEventListener('click', async e => {
     else if (t.id === 'imgall') {
       const m = $('#imgmsg');
       if (api.demo) return msg(m, 'Görsel bulma gerçek sitede çalışır; önizleme dış sitelere bağlanamaz.', 'err');
-      t.disabled = true; const list = await api.missingImages(); let found = 0, done = 0;
-      for (const it of list) {
-        done++; msg(m, `${done}/${list.length} · ${it.title}`);
-        try { const r = await findImage(it.kind, it.title, it.sub); if (r) { await api.setImage(it.t, it.id, r.url, r.src); found++; } } catch (err) { }
-        await new Promise(r => setTimeout(r, 250));
-      }
+      t.disabled = true;
+      // Tarayıcıdan aranabilenler: film/dizi (TMDB) ve oyun (RAWG). Diğerleri sunucuda aranır.
+      const okKind = k => ((k === 'movie' || k === 'tv') && akey('tmdb')) || (k === 'game' && akey('rawg'));
+      const all = (await api.missingImages()).filter(it => okKind(it.kind));
+      // Aynı adı tek kez ara: bulunan afiş Düello eserine de Türkiye adayına da yazılır
+      const groups = new Map(); all.forEach(it => { const k = it.kind + '|' + trq(it.title); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); });
+      const jobs = [...groups.values()]; let found = 0, done = 0;
+      if (!jobs.length) { t.disabled = false; return msg(m, akey('tmdb') ? 'Film ve dizilerde eksik afiş yok.' : 'Önce TMDB anahtarını kaydet.', akey('tmdb') ? 'ok' : 'err'); }
+      const work = async g => { const it = g.find(x => x.t === 'works') || g[0];
+        try { const r = await findImage(it.kind, it.title, it.sub); if (r) { for (const x of g) await api.setImage(x.t, x.id, r.url, r.src); found++; } } catch (err) { }
+        done++; msg(m, `${done}/${jobs.length} aranıyor · ${found} afiş bulundu`); };
+      for (let i = 0; i < jobs.length; i += 4) { await Promise.all(jobs.slice(i, i + 4).map(work)); await new Promise(r => setTimeout(r, 120)); }
+      const list = jobs;
       t.disabled = false; ui.topics = null;
-      msg(m, list.length ? `${list.length} eserin ${found} tanesine görsel eklendi.${found < list.length ? ' Kalanlar için anahtar eksik olabilir ya da görsel bulunamadı.' : ''}` : 'Görseli eksik eser yok.', 'ok');
+      msg(m, `${list.length} film/dizi arandı, ${found} tanesine afiş eklendi (Düello ve Türkiye listelerine birlikte).${found < list.length ? ' Bulunamayanları galeriden elle ekleyebilirsin.' : ''} Kitap, kişi, yemek ve şarkılar için galerideki "Eksik görselleri sunucuda bul" butonunu kullan.`, 'ok'); C.clear();
     }
     else if (t.id === 'loginBtn') openAuth('in');
     else if (t.id === 'signupBtn') openAuth('up');
