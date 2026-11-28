@@ -783,14 +783,14 @@ $('#pform').addEventListener('submit', async e => { e.preventDefault(); const t 
   try { await api.setTarget(t, $('#pauto').checked); msg($('#pmsg'), `Kaydedildi. Sistem açık düello sayısını ${t} civarında tutacak; eksikler 20 dakikada bir tamamlanır.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
 $('#prelease').addEventListener('click', async () => { const b = $('#prelease'), c = +$('#pcount').value; b.disabled = true;
   try { const k = await api.releaseWorks(c); msg($('#pmsg'), `${k} eser yayına alındı. Kategorilere dengeli dağıtıldı; yeni düellolarda görünmeye başlayacaklar.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
-const SKEYS = ['google_books', 'igdb_secret', 'pexels'];
+const SKEYS = ['tmdb', 'google_books', 'igdb_secret', 'pexels'];
 async function paintKeys() {
   let st = {}; try { st = await api.keyStatus() || {}; } catch (e) { return; }
   document.querySelectorAll('[data-kst]').forEach(el => { const on = !!st[el.dataset.kst]; el.textContent = on ? 'kayıtlı ✓' : 'kayıtlı değil'; el.className = 'kst ' + (on ? 'on' : ''); });
 }
 $('#skform').addEventListener('submit', async e => { e.preventDefault(); const m = $('#skmsg'); let n = 0;
   try { for (const k of SKEYS) { const el = $('#sk_' + k), v = el.value.trim(); if (v) { await api.setKey(k, v); el.value = ''; n++; } }
-    msg(m, n ? `${n} anahtar sunucuya kaydedildi. Görsel aramada hemen kullanılır.` : 'Kaydedilecek yeni anahtar yazmadın.', n ? 'ok' : 'err'); await paintKeys(); } catch (er) { msg(m, tr(er.message), 'err'); } });
+    msg(m, n ? `${n} anahtar sunucuya kaydedildi. Eksik görseller birkaç dakika içinde arka planda aranmaya başlar.` : 'Kaydedilecek yeni anahtar yazmadın.', n ? 'ok' : 'err'); await paintKeys(); } catch (er) { msg(m, tr(er.message), 'err'); } });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-skdel]'); if (!b) return;
   try { await api.setKey(b.dataset.skdel, ''); msg($('#skmsg'), 'Anahtar silindi.', 'ok'); await paintKeys(); } catch (er) { msg($('#skmsg'), tr(er.message), 'err'); } });
 async function rTools() {

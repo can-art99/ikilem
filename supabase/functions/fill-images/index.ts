@@ -1,11 +1,11 @@
 // Görseli eksik eserlere görsel bulur:
 // kitap → Google Books kapağı (anahtar varsa), yoksa Open Library (önce Türkçe baskı); şair, yazar, sanatçı, yemek → Wikimedia Commons (yalnızca serbest lisanslı; yemekte yoksa Pexels);
-// şarkı → Deezer albüm kapağı (yoksa sanatçı fotoğrafı); şiir → şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı. Anahtarlar yönetim panelinden (app_secrets) ya da Supabase gizli değerlerinden okunur.
+// şarkı → Deezer albüm kapağı (yoksa sanatçı fotoğrafı); şiir → şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı; film/dizi → TMDB afişi. Anahtarlar yönetim panelinden (app_secrets) ya da Supabase gizli değerlerinden okunur.
 // Çağrı: POST /functions/v1/fill-images?limit=40  başlık: x-run-key (public.app_secrets tablosundaki değer)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
-const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", yemek: "food", tatli: "food" };
+const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
 const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
 let igdbTok = "";
 let sb: any = null;
@@ -95,6 +95,17 @@ async function find(kind: string, title: string, sub: string | null) {
     }
     return null;
   }
+  if (kind === "movie" || kind === "tv") {
+    // TMDB afişi: v3 anahtarı (32 karakter) ya da v4 erişim jetonu desteklenir; yıl tutmazsa yılsız tekrar dener
+    const tk = await key("tmdb", "TMDB_KEY"); if (!tk) throw new Error("TMDB anahtarı yok");
+    const v4 = tk.length > 40, yr = (String(sub || "").match(/(18|19|20)\d\d/) || [])[0];
+    const base = `https://api.themoviedb.org/3/search/${kind}?language=tr-TR&query=${encodeURIComponent(title)}${v4 ? "" : "&api_key=" + encodeURIComponent(tk)}`;
+    const get = async (u: string) => { const r = await fetch(u, { headers: v4 ? { Authorization: "Bearer " + tk } : {} }); if (!r.ok) throw new Error("TMDB " + r.status); return await r.json(); };
+    let r = await get(base + (yr ? (kind === "movie" ? "&year=" : "&first_air_date_year=") + yr : ""));
+    if (yr && !(r.results || []).some((x: any) => x.poster_path)) r = await get(base);
+    const x = (r.results || []).find((x: any) => x.poster_path);
+    return x ? { url: "https://image.tmdb.org/t/p/w342" + x.poster_path, src: "Görsel: TMDB" } : null;
+  }
   if (kind === "game") return await igdb(title, sub);
   if (kind === "person") return await wikiFree(title);
   if (kind === "food") {
@@ -139,10 +150,12 @@ Deno.serve(async (req) => {
   }
 
   // Daha önce denenip bulunamayanları tekrar denememek için image_source = 'yok' işareti kullanılır
-  const { data: w } = await sb.from("works").select("id,title,subtitle,category").is("image_url", null).is("image_source", null).in("category", Object.keys(KIND)).limit(limit);
+  // TMDB anahtarı yoksa film/diziler sıraya hiç alınmaz (yoksa her çağrıda kitap, kişi gibi diğerlerinin önünü tıkarlar)
+  const hasT = !!(await key("tmdb", "TMDB_KEY")), cats = Object.keys(KIND).filter((c) => hasT || !["movie", "tv"].includes(KIND[c]));
+  const { data: w } = await sb.from("works").select("id,title,subtitle,category").is("image_url", null).is("image_source", null).in("category", cats).limit(limit);
   const items: any[] = (w || []).map((x: any) => ({ t: "works", id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] }));
   if (items.length < limit) {
-    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", ["book", "food", "person", "game"]).limit(limit - items.length);
+    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", hasT ? ["book", "food", "person", "game", "movie", "tv", "song"] : ["book", "food", "person", "game", "song"]).limit(limit - items.length);
     for (const x of c || []) items.push({ t: "candidates", id: x.id, title: x.title, sub: x.subtitle, kind: (x as any).topics.kind });
   }
   let found = 0; const out: string[] = [];
