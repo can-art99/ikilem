@@ -348,8 +348,10 @@ async function makeShare(o) {
   g.fillStyle = '#141519'; g.fillRect(0, 0, W, H);
   const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(20,21,25,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
   glow(80, 380, 760, 'rgba(224,83,63,.55)'); glow(W, H - 360, 820, 'rgba(74,99,231,.55)');
-  g.fillStyle = '#e0533f'; g.fillRect(90, 110, 36, 72); g.fillStyle = '#4a63e7'; g.fillRect(126, 110, 36, 72);
-  g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(126, 146, 14, 0, 7); g.fill();
+  { const x = 90, y = 112, k = .72; g.fillStyle = '#eef1fe'; g.beginPath(); g.roundRect ? g.roundRect(x, y, 100 * k, 100 * k, 24 * k) : g.rect(x, y, 100 * k, 100 * k); g.fill();
+    g.fillStyle = '#18181b'; g.fillRect(x + 42 * k, y + 44 * k, 16 * k, 40 * k);
+    g.fillStyle = '#cc4431'; g.beginPath(); g.arc(x + 50 * k, y + 26 * k, 12 * k, Math.PI / 2, Math.PI * 1.5); g.fill();
+    g.fillStyle = '#4059de'; g.beginPath(); g.arc(x + 50 * k, y + 26 * k, 12 * k, -Math.PI / 2, Math.PI / 2); g.fill(); }
   g.fillStyle = '#fff'; g.font = `800 60px ${J}`; g.textBaseline = 'middle'; g.fillText('İkilem', 186, 148); g.textBaseline = 'alphabetic';
   g.fillStyle = '#ffcf4a'; g.font = `600 42px ${I}`; let y = wrapText(g, o.kicker, 90, 420, 900, 56, 2);
   g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `600 44px ${I}`; g.fillText('Benim seçimim', 90, y + 70);
@@ -569,6 +571,8 @@ function route() {
   else ui.v = VIEWS.includes(h) ? h : 'duello';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + ui.v));
   document.body.classList.toggle('adm', ui.v === 'yonetim'); document.title = ui.v === 'yonetim' ? 'İkilem · Yönetim' : 'İkilem';
+  const ad = ui.v === 'yonetim', ic = (id, f) => { const l = document.getElementById(id); if (l) l.href = f; };
+  ic('favsvg', ad ? 'icon-admin.svg' : 'icon.svg'); ic('favpng', ad ? 'icon-admin-32.png' : 'icon-32.png'); ic('touchicon', ad ? 'icon-admin-180.png' : 'icon-180.png');
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + ui.v));
   render().then(() => { if (ui.openOner) { ui.openOner = false; $('#onerp').scrollIntoView({ block: 'start' }); } }); window.scrollTo(0, 0);
 }

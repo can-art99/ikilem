@@ -441,3 +441,6 @@ body.adm main{padding-bottom:32px}
   .abadge{position:absolute;top:4px;left:calc(50% + 6px)}
   body.adm main{padding-bottom:96px}
 }
+.logo svg{flex:none;display:block}
+.lgbg{fill:#eef1fe}
+body.adm .lgbg{fill:#ffcf4a}
