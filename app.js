@@ -509,6 +509,7 @@ async function rStats() {
   const days = dl.map(d => { const v = +d.visitors, o = +d.duel_votes + +d.nat_votes, dt = new Date(d.day + 'T12:00:00'); return `<div class="dc" title="${dt.toLocaleDateString('tr', { day: 'numeric', month: 'long' })}: ${v} ziyaretçi, ${o} oy, ${d.signups} yeni üye"><div class="bars"><i class="bv" style="height:${v / mx * 100}%"></i><i class="bo" style="height:${o / mx * 100}%"></i></div><span>${dt.getDate()}</span></div>`; }).join('');
   const td = (s.top_duels || []).map(d => { const t = d.votes_a + d.votes_b, p = t ? Math.round(d.votes_a * 100 / t) : 50; return `<li><span class="tag">${CATS[d.category] || ''}</span><div><b>${esc(d.a)}</b> <span class="mut">–</span> <b>${esc(d.b)}</b><span class="mut sm1">${t ? `%${p} – %${100 - p} · ${n(t)} oy` : 'Henüz oy yok'} · <span data-end="${+d.ends_at}"></span></span></div></li>`; }).join('');
   const tp = (s.topics || []).map(t => `<li><div><b>${esc(t.title)}</b><span class="mut sm1">${t.leader ? `Önde: ${esc(t.leader)} (${n(t.leader_votes)} oy)` : 'Henüz oy yok'}</span></div><em>${n(t.total)} oy</em></li>`).join('');
+  const bd = $('#abadge'), nb = (+s.pending_sugg || 0) + (+s.quarantine || 0); if (bd) { bd.hidden = !nb; bd.textContent = nb; }
   el.innerHTML = `<div class="sth"><h2 class="ph0">Güncel durum</h2><button class="btn ghost sm" id="stRef" type="button">Yenile</button></div>
   <div class="stg">${tile('Bugün ziyaretçi', s.visitors_today, `7 gün: ${n(s.visitors_7d)} · 30 gün: ${n(s.visitors_30d)}`, 'eye')}${tile('Üyeler', s.users_total, `Bugün +${n(s.users_today)}`, 'person')}${tile('Düello oyları', s.duel_votes_total, `Bugün ${n(s.duel_votes_today)}`, 'cup')}${tile('Türkiye oyları', s.nat_votes_total, `Bugün ${n(s.nat_votes_today)}`, 'pin')}${tile('Açık düello', s.active_duels, `24 saatte biten: ${n(s.ending_24h)}`)}${tile('Süren kupa', s.open_cups)}${tile('Bekleyen öneri', s.pending_sugg)}${tile('İncelemedeki oy', s.quarantine)}${tile('Yazılan not', s.reasons)}</div>
   <div class="panel chart"><div class="sth"><h3>Son 14 gün</h3><span class="lg"><i class="bv"></i>Ziyaretçi <i class="bo"></i>Oy</span></div><div class="days">${days}</div></div>
@@ -518,9 +519,12 @@ async function rStats() {
 }
 async function rAdmin() {
   const adm = !!api.me()?.is_admin; $('#adm-lock').hidden = adm; $('#adm-body').hidden = !adm; if (!adm) return;
-  await rStats();
-  const tl = $('#v-yonetim details.tools'); if (!tl.open) { tl.ontoggle = () => { if (tl.open) rTools(); }; return; }
-  await rTools();
+  ui.at = ui.at || 'durum'; showAt();
+  if (ui.at === 'durum') await rStats(); else await rTools();
+}
+function showAt() {
+  document.querySelectorAll('.atabs [data-at]').forEach(b => { const on = b.dataset.at === ui.at; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+  document.querySelectorAll('.atab').forEach(t => { t.hidden = t.dataset.at !== ui.at; });
 }
 async function rTools() {
   await fillDuelSel();
@@ -736,6 +740,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'ccancel') closeCity();
     else if (t.id === 'loginBtn2' || t.dataset.act === 'login') openAuth('in');
     else if (t.id === 'stRef') rStats();
+    else if (t.closest && t.closest('.atabs [data-at]')) { ui.at = t.closest('[data-at]').dataset.at; showAt(); window.scrollTo(0, 0); if (ui.at === 'durum') rStats(); else rTools(); }
     else if (t.id === 'admOut') api.signOut();
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
     else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
