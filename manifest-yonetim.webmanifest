@@ -1,0 +1,16 @@
+{
+  "name": "İkilem Yönetim",
+  "short_name": "İkilem Yönetim",
+  "description": "İkilem yönetim paneli",
+  "lang": "tr",
+  "id": "./yonetim.html",
+  "start_url": "./yonetim.html#yonetim",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f2",
+  "theme_color": "#ffcf4a",
+  "icons": [
+    { "src": "icon-admin-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-admin-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

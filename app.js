@@ -693,6 +693,7 @@ function route() {
   else if (h === 'oner') { ui.v = 'profil'; ui.openOner = true; }
   else ui.v = VIEWS.includes(h) ? h : 'duello';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + ui.v));
+  document.body.dataset.v = ui.v;
   document.body.classList.toggle('adm', ui.v === 'yonetim'); document.title = ui.v === 'yonetim' ? 'İkilem · Yönetim' : 'İkilem';
   const ad = ui.v === 'yonetim', ic = (id, f) => { const l = document.getElementById(id); if (l) l.href = f; };
   ic('favsvg', ad ? 'icon-admin.svg' : 'icon.svg'); ic('favpng', ad ? 'icon-admin-32.png' : 'icon-32.png'); ic('touchicon', ad ? 'icon-admin-180.png' : 'icon-180.png');

@@ -561,3 +561,5 @@ body.noscroll{overflow:hidden}
 .shm img{width:auto;max-width:100%;height:auto;max-height:58vh;max-height:58dvh;margin:0 auto;background:none}
 .cupgo{white-space:normal;text-align:center;line-height:1.25}
 .cpred svg{display:inline-block}
+/* Hesap ve yıldız yalnızca Profil sekmesinde */
+body:not([data-v=profil]) #ubox .who{display:none}

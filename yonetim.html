@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script>if (!location.hash || location.hash === "#") history.replaceState(null, "", location.pathname + "#yonetim");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İkilem · Yönetim</title>
+<meta name="description" content="İki eser, sınırlı süre. Film, dizi, kitap, şiir ve şarkı düellolarında seçimini yap, yeni şeyler keşfet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="İkilem">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="İkilem: İki eser, tek seçim">
+<meta property="og:description" content="Film, dizi, kitap, şiir, şarkı ve oyun düellolarında seçimini yap. Türkiye'nin en sevilenlerini birlikte belirle.">
+<meta property="og:url" content="https://can-art99.github.io/ikilem/">
+<meta property="og:image" content="https://can-art99.github.io/ikilem/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="İkilem logosu ve 'İki eser, tek seçim' yazısı">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="İkilem: İki eser, tek seçim">
+<meta name="twitter:description" content="Film, dizi, kitap, şiir, şarkı ve oyun düellolarında seçimini yap. Türkiye'nin en sevilenlerini birlikte belirle.">
+<meta name="twitter:image" content="https://can-art99.github.io/ikilem/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icon-admin.svg" id="favsvg">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" id="favpng">
+<link rel="apple-touch-icon" href="icon-admin-180.png" id="touchicon">
+<link rel="manifest" href="manifest-yonetim.webmanifest">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="İkilem Yönetim">
+<meta name="theme-color" content="#f6f5f2">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="hd">
+  <a class="logo" href="#duello"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" class="lgbg"/><rect x="42" y="44" width="16" height="40" rx="4" fill="#18181b"/><path d="M50 14A12 12 0 0 0 50 38Z" fill="#cc4431"/><path d="M50 14A12 12 0 0 1 50 38Z" fill="#4059de"/></svg>İkilem</a>
+  <nav><a href="#duello">Düello</a><a href="#turkiye">Türkiye</a><a href="#liderler">Liderler</a><a href="#profil">Profil</a></nav>
+  <div class="ubox" id="ubox"></div>
+</div><div class="npanel" id="npanel" role="region" aria-label="Bildirimler" hidden></div></header>
+
+<main>
+<section class="view on" id="v-duello">
+  <div class="top">
+    <div><h1>Hangisi daha iyi?</h1><p class="lead">İki eser, sınırlı süre. Oy ver, toplulukla karşılaştır, yeni bir şey keşfet. Düello sonuçları Liderler tablosunu belirler.</p></div>
+  </div>
+  <div class="filters" id="chips"></div>
+  <div id="forme"></div>
+  <div id="feat"><p class="empty">Yükleniyor…</p></div>
+  <div id="cups"></div>
+  <h2>Devam eden düellolar</h2>
+  <div class="grid" id="live"></div>
+  <h2>Sonuçlananlar</h2>
+  <div class="list" id="done"></div>
+</section>
+
+<section class="view" id="v-turkiye">
+  <div class="top">
+    <div><h1>Türkiye</h1><p class="lead">Türkiye'nin en sevilenlerini birlikte seçiyoruz. Konuyu seç, Türkiye genelindeki ya da bir ildeki sıralamayı gör. Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin. Bu oylar düellolardan ve Liderler tablosundan bağımsızdır.</p></div>
+    <div class="citybar" id="citybar"></div>
+  </div>
+  <div class="filters" id="stabs"></div>
+  <div class="sgrid">
+    <div class="panel mapwrap"><div class="mapbox big" id="smap"></div><div class="legend" id="slegend"></div><p class="mut sm0 mt" id="smapnote"></p></div>
+    <aside class="panel" id="rankp"></aside>
+  </div>
+</section>
+
+<section class="view" id="v-liderler">
+  <div class="top"><div><h1>Lider tabloları</h1><p class="lead" id="lblead"></p></div></div>
+  <div id="lbmode"></div>
+  <div class="filters" id="tabs"></div>
+  <ol class="lb" id="lb"></ol>
+</section>
+
+<section class="view" id="v-profil">
+  <div class="top"><div><h1 id="ptitle">Profil</h1><p class="lead" id="plead"></p></div><div class="row" id="pacts"></div></div>
+  <div id="ppoints"></div>
+  <div id="pstats"></div>
+  <div class="cols">
+    <div>
+      <h2 class="ph0">Türkiye oylarım</h2><div class="list" id="pnat"></div>
+      <h2>Düello oylarım</h2><div class="list" id="pduel"></div>
+    </div>
+    <div>
+      <div class="panel" id="onerp">
+        <h2 class="ph0">Düello öner</h2>
+        <p class="mut sm0">Aklındaki kapışmayı gönder. Admin onaylarsa 24 saatlik düello olarak Düello sekmesinde yayınlanır.</p>
+        <p class="olock" id="olock" hidden></p>
+        <form id="oform" class="form" novalidate>
+          <label for="ocat">Kategori<select id="ocat"></select></label>
+          <fieldset class="fs"><legend><i class="dot a"></i>Kırmızı köşe</legend><div class="two"><label for="oat">Eser adı<input id="oat" maxlength="120" placeholder="Örn. Kış Uykusu"></label><label for="oas">Alt bilgi<input id="oas" maxlength="120" placeholder="Yazar, yönetmen, yıl"></label></div></fieldset>
+          <fieldset class="fs"><legend><i class="dot b"></i>Mavi köşe</legend><div class="two"><label for="obt">Eser adı<input id="obt" maxlength="120" placeholder="Örn. Ahlat Ağacı"></label><label for="obs">Alt bilgi<input id="obs" maxlength="120" placeholder="Yazar, yönetmen, yıl"></label></div></fieldset>
+          <div class="row"><button class="btn" type="submit">Onaya gönder</button></div>
+          <p class="msg" id="omsg" role="status"></p>
+        </form>
+      </div>
+      <h2>Önerilerim</h2><div class="list" id="mine"></div>
+    </div>
+  </div>
+  <details class="panel delacc" id="delacc" hidden>
+    <summary>Hesabımı sil</summary>
+    <p class="mut">Hesabın, e-posta adresin, tüm oyların, Türkiye seçimlerin, notların ve önerilerin kalıcı olarak silinir. Bu işlem geri alınamaz. Düellolardaki toplam oy sayıları kimliksiz istatistik olarak kalır.</p>
+    <form id="delform" class="form" novalidate>
+      <label for="delconf">Onaylamak için kullanıcı adını yaz<input id="delconf" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button class="btn danger" type="submit">Hesabımı kalıcı olarak sil</button></div>
+      <p class="msg" id="delmsg" role="status"></p>
+    </form>
+  </details>
+</section>
+
+<section class="view" id="v-gizlilik">
+  <article class="legal">
+    <h1>Gizlilik ve kullanım koşulları</h1>
+    <p class="mut">Son güncelleme: 28 Kasım 2026</p>
+    <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında İkilem'i kullanırken hangi verilerinin nasıl işlendiğini anlatır.</p>
+    <h2>1. Veri sorumlusu</h2>
+    <p>İkilem App. İletişim: <a id="contactLink" href="#gizlilik">e-posta gönder</a></p>
+    <h2>2. Hangi verileri işliyoruz?</h2>
+    <ul>
+      <li><b>Hesap bilgileri:</b> e-posta adresin, kullanıcı adın ve şifren. Şifren geri döndürülemez biçimde şifrelenerek saklanır; biz dahil kimse göremez.</li>
+      <li><b>Site içindeki seçimlerin:</b> düello oyların, kupa tahminlerin, kazandığın yıldızlar, Türkiye oyların, seçtiğin il, yazdığın notlar ve gönderdiğin öneriler.</li>
+      <li><b>Güvenlik bilgisi:</b> Türkiye oylarında, aynı ağdan toplu sahte oyları yakalamak için IP adresinin son kısmı atılarak oluşturulan bir özet saklanır. Tam IP adresin saklanmaz.</li>
+      <li><b>Ziyaret sayımı:</b> tarayıcına rastgele bir kimlik verilir ve günde bir ziyaret sayılır. Bu kimlik adını, e-postanı ya da cihaz bilgini içermez.</li>
+      <li><b>Tarayıcında tutulanlar:</b> oturumun ve tema tercihin. Reklam ya da izleme çerezi kullanılmaz.</li>
+    </ul>
+    <h2>3. Neden işliyoruz?</h2>
+    <ul>
+      <li>Üyeliği açmak ve siteyi sunmak için (KVKK m.5/2-c, sözleşmenin kurulması ve ifası).</li>
+      <li>Sahte hesap ve hileli oyları önlemek, siteyi güvende tutmak için (KVKK m.5/2-f, meşru menfaat).</li>
+      <li>Yasal bir zorunluluk doğarsa yetkili makamlara bilgi vermek için (KVKK m.5/2-ç).</li>
+    </ul>
+    <p>Verilerin satılmaz, reklam için kullanılmaz ve sana pazarlama e-postası gönderilmez.</p>
+    <h2>4. Kimler görebilir?</h2>
+    <ul>
+      <li><b>Herkese açık olanlar:</b> kullanıcı adın, yazdığın notlar, seviyen ve yıldız sayın (Liderler sekmesindeki kullanıcı sıralamasında) ve kimliksiz toplu sonuçlar (oy oranları, il bazında dağılım). Kimin neye oy verdiği gösterilmez.</li>
+      <li><b>Hizmet sağlayıcılar:</b> veritabanı ve üyelik için Supabase (sunucular Almanya, Frankfurt), sitenin barındırılması için GitHub Pages (ABD) ve yazı tipleri için Google Fonts. Bu hizmetler yurt dışında olduğundan verilerin yurt dışına aktarılır. Aktarım KVKK m.9 kapsamında, bu sağlayıcıların veri koruma taahhütlerine dayanılarak yapılır.</li>
+      <li>E-posta adresin hiçbir kullanıcıya gösterilmez ve üçüncü kişilerle paylaşılmaz.</li>
+    </ul>
+    <h2>5. Ne kadar süre saklıyoruz?</h2>
+    <p>Hesabın açık olduğu sürece. Profil sayfasındaki <b>Hesabımı sil</b> düğmesiyle hesabını istediğin an silebilirsin. Silince hesap bilgilerin, oyların, notların ve önerilerin kalıcı olarak silinir. Düellolardaki toplam oy sayıları kimliksiz istatistik olarak kalır. Ziyaret sayım kayıtları en fazla bir yıl tutulur.</p>
+    <h2>6. Hakların</h2>
+    <p>KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, aktarıldığı kişileri öğrenme, itiraz etme ve zarara uğradıysan tazminat isteme hakların var. Taleplerini yukarıdaki iletişim bağlantısından e-postayla gönderebilirsin; en geç 30 gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
+    <h2>7. Kullanım koşulları</h2>
+    <ul>
+      <li>Her kişi tek hesap açar. Bot, otomatik oy ya da birden fazla hesapla oy şişirmek yasaktır; tespit edilen oylar iptal edilir, hesap kapatılabilir.</li>
+      <li>Notlarda hakaret, nefret söylemi, kişisel bilgi ve reklam yasaktır. Bu tür notlar kaldırılır.</li>
+      <li>Eser adları, tanıtımlar ve görseller hak sahiplerine aittir. Telifi süren şiir ve şarkılardan alıntı yapılmaz; görseller yalnızca serbest lisanslı kaynaklardan, kaynak belirtilerek kullanılır.</li>
+      <li>Yıldızların parasal bir değeri yoktur; satılamaz, devredilemez ve paraya çevrilemez. Hileyle kazanıldığı tespit edilen yıldızlar silinebilir.</li>
+      <li>Site olduğu gibi sunulur; düellolar, kupalar ve sonuçlar önceden haber verilmeden değiştirilebilir.</li>
+    </ul>
+    <p><a class="btn ghost sm" href="#duello">Siteye dön</a></p>
+  </article>
+</section>
+
+<section class="view" id="v-yonetim">
+  <div class="lock" id="adm-lock"><h1>Yönetim</h1><p class="lead" style="margin-inline:auto">Bu sayfa yalnızca yönetici hesabıyla açılır.</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-act="login">Giriş yap</button></div></div>
+  <div id="adm-body" hidden>
+    <nav class="atabs" aria-label="Yönetim bölümleri"><button type="button" data-at="durum" class="on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20V13M10 20V6M16 20v-9M20 20H3"/></svg><span>Durum</span></button><button type="button" data-at="duello"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Düello</span></button><button type="button" data-at="denetim"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Denetim</span><em class="abadge" id="abadge" hidden></em></button><button type="button" data-at="icerik"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>İçerik</span></button></nav>
+    <div class="top"><div><h1>Yönetim</h1></div><button class="btn ghost sm" type="button" id="admOut">Çıkış yap</button></div>
+    <div class="atab" data-at="durum"><div id="astats"></div></div>
+    <div class="atab" data-at="duello" hidden><div class="cols"><div><div class="panel">
+          <h2 class="ph0">Yeni düello</h2>
+          <form id="dform" class="form" novalidate>
+            <label for="dcat">Kategori<select id="dcat"></select></label>
+            <div class="two">
+              <label for="da"><span><i class="dot a"></i>Kırmızı köşe</span><select id="da"></select></label>
+              <label for="db"><span><i class="dot b"></i>Mavi köşe</span><select id="db"></select></label>
+            </div>
+            <div class="two">
+              <label for="ddur">Süre<select id="ddur"><option value="1">1 saat</option><option value="6">6 saat</option><option value="24" selected>1 gün</option><option value="72">3 gün</option><option value="168">1 hafta</option></select></label>
+              <label class="ck" for="dfeat"><input type="checkbox" id="dfeat">Günün düellosu yap</label>
+            </div>
+            <div class="row"><button class="btn" type="submit">Yayınla</button></div>
+            <p class="msg" id="dmsg" role="status"></p>
+          </form>
+        </div>
+<div class="panel">
+          <h2 class="ph0">Yeni kupa</h2>
+          <form id="tform" class="form" novalidate>
+            <label for="ttitle">Kupa adı<input id="ttitle" maxlength="120" placeholder="Örn. Yabancı Dizi Kupası"></label>
+            <div class="two">
+              <label for="tcat">Kategori<select id="tcat"></select></label>
+              <label for="tsize">Eser sayısı<select id="tsize"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></label>
+            </div>
+            <label for="thours">Her turun süresi<select id="thours"><option value="24">1 gün</option><option value="48" selected>2 gün</option><option value="72">3 gün</option></select></label>
+            <div class="tpick"><div class="row sp"><span class="mut" id="tcount"></span><button class="btn ghost sm" type="button" id="tautopick">En yüksek puanlıları seç</button></div><div id="tlist" class="tlist"></div></div>
+            <p class="help">Eşleşmeler puan sırasına göre yapılır: 1. ile sonuncu, 2. ile sondan ikinci. Her tur bitince kazananlar otomatik eşleşir.</p>
+            <div class="row"><button class="btn" type="submit">Kupayı başlat</button></div>
+            <p class="msg" id="tmsg" role="status"></p>
+          </form>
+        </div></div><div><div class="panel"><h2 class="ph0">Açık düellolar</h2><div class="list" id="act"></div></div></div></div></div>
+    <div class="atab" data-at="denetim" hidden><div class="cols"><div class="panel"><h2 class="ph0">Karantinadaki oylar</h2>
+        <p class="mut sm0">Aynı ağdan kısa sürede yığılan oylar otomatik olarak buraya düşer ve sayılmaz. İnceleyip onayla ya da iptal et.</p>
+        <div class="list" id="quar"></div></div><div class="panel"><h2 class="ph0">Onay bekleyen öneriler</h2><div class="list" id="pend"></div></div></div></div>
+    <div class="atab" data-at="icerik" hidden><div class="cols"><div><div class="panel">
+          <h2 class="ph0">Yeni eser</h2>
+          <form id="wform" class="form" novalidate>
+            <div class="two">
+              <label for="wcat">Kategori<select id="wcat"></select></label>
+              <label for="wtitle">Eser adı<input id="wtitle" maxlength="120"></label>
+            </div>
+            <label for="wsub">Alt bilgi<input id="wsub" maxlength="120" placeholder="Yönetmen · yıl, şair, sanatçı"></label>
+            <label for="wdesc">Tanıtım<textarea id="wdesc" maxlength="400" placeholder="Bir iki cümleyle eseri ya da kişiyi tanıt. Her kartta görünür."></textarea></label>
+            <label for="whl">Öne çıkan eserleri<input id="whl" maxlength="300" placeholder="Şair, yazar ve müzisyenler için: virgülle ayır"></label>
+            <div class="two">
+              <label for="wql">Alıntı türü<select id="wql"><option>Dize</option><option>Kıta</option><option>Nakarat</option><option>İlk dizeler</option><option>Söz</option><option>Alıntı</option></select></label>
+              <label for="wimg">Görsel adresi<span class="inrow"><input id="wimg" type="url" inputmode="url" placeholder="https://…"><button class="btn ghost sm" type="button" id="wfind">Bul</button></span></label>
+            </div>
+            <label for="wq">Alıntı metni<textarea id="wq" maxlength="600" placeholder="Yalnızca telifi bitmiş eserlerde: örnek dize ya da nakarat. Her dize ayrı satıra."></textarea></label>
+            <div class="wprev" id="wprev" hidden></div>
+            <p class="help">Telifi süren şiir ve şarkılarda alıntı alanını boş bırak; kartta adı, şairi ya da sanatçısı ve tanıtımı görünür.</p>
+            <div class="row"><button class="btn" type="submit">Eseri ekle</button></div>
+            <p class="msg" id="wmsg" role="status"></p>
+          </form>
+        </div></div><div><div class="panel">
+          <h2 class="ph0">Görseller</h2>
+          <p class="mut sm0" id="imgstat"></p>
+          <div class="two"><label for="ktmdb">TMDB anahtarı<input id="ktmdb" autocomplete="off" placeholder="Film ve dizi afişleri için"></label><label for="krawg">RAWG anahtarı<input id="krawg" autocomplete="off" placeholder="Oyun görselleri için"></label></div>
+          <p class="help">Anahtarlar sadece bu tarayıcıda saklanır, sitede kimseye görünmez.</p>
+          <div class="row"><button class="btn ghost" type="button" id="keysave">Anahtarları kaydet</button><button class="btn" type="button" id="imgall">Eksik görselleri bul</button></div>
+          <p class="msg" id="imgmsg" role="status"></p>
+        </div></div></div></div>
+  </div>
+</section>
+</main>
+
+<div class="ov zov" id="zov" role="dialog" aria-modal="true" aria-labelledby="zt"><figure class="zm"><button class="zx" id="zclose" type="button" aria-label="Kapat">×</button><img id="zimg" alt=""><figcaption><b id="zt"></b><span id="zc" class="mut"></span></figcaption></figure></div>
+<nav class="tabbar" aria-label="Alt menü"><a href="#duello"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Düello</span></a><a href="#turkiye"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Türkiye</span></a><a href="#liderler"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20V13M10 20V6M16 20v-9M20 20H3"/></svg><span>Liderler</span></a><a href="#profil"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/></svg><span>Profil</span></a></nav>
+
+<footer id="foot">İkilem · Görseller ve alıntılar eser sahiplerine aittir. · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a></footer>
+
+<div class="ov" id="ov">
+  <form class="mod" id="aform" novalidate>
+    <h2 id="atitle">Üye ol</h2>
+    <div class="seg"><button type="button" data-mode="up">Üye ol</button><button type="button" data-mode="in">Giriş yap</button></div>
+    <p class="note" id="ademo" hidden>Bu bir önizleme: hesaplar yalnızca bu tarayıcıda tutulur, gerçek siteyle bağlantısı yoktur. Gerçek şifreni kullanma.</p>
+    <label for="auser" id="auserw">Kullanıcı adı<input id="auser" maxlength="24" autocomplete="username" placeholder="harf, rakam, _ ve ."></label>
+    <label for="aemail">E-posta<input id="aemail" type="email" autocomplete="email" inputmode="email"></label>
+    <p class="note" id="rsnote" hidden>Üye olurken kullandığın e-postayı yaz. Şifreni yenilemen için bir bağlantı göndereceğiz.</p>
+    <label for="apw">Şifre<input id="apw" type="password" autocomplete="current-password" placeholder="En az 6 karakter"></label>
+    <label for="apw2" id="apw2w" hidden>Yeni şifre (tekrar)<input id="apw2" type="password" autocomplete="new-password"></label>
+    <button class="lnk forgot" type="button" id="forgot" data-mode="reset">Şifremi unuttum</button>
+    <label class="ck okw" for="aok" id="aokw"><input type="checkbox" id="aok"><span><a href="#gizlilik" target="_blank" rel="noopener">Gizlilik ve kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>
+    <div id="captcha"></div>
+    <p class="msg" id="amsg" role="status"></p>
+    <div class="row"><button class="btn" type="submit" id="asub">Üye ol</button><button class="btn ghost" type="button" id="acancel">Vazgeç</button></div>
+  </form>
+</div>
+<div class="ov" id="cov">
+  <form class="mod" id="cform" novalidate>
+    <h2>Şehrini seç</h2>
+    <p class="mut sm0">Türkiye sekmesindeki oyların bu şehre yazılır. Şehrini yılda bir kez değiştirebilirsin.</p>
+    <label for="csel">Şehir<select id="csel"></select></label>
+    <p class="msg" id="cmsg" role="status"></p>
+    <div class="row"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="ccancel">Vazgeç</button></div>
+  </form>
+</div>
+<div class="ov" id="shov">
+  <div class="mod shm">
+    <h2>Paylaş</h2>
+    <img id="shimg" alt="Paylaşım görseli">
+    <p class="mut sm0" id="shnote"></p>
+    <div class="row shrow"><button class="btn" type="button" id="shgo">Paylaş</button><button class="btn ghost" type="button" id="shdl">Kaydet</button><button class="btn ghost" type="button" id="shclose">Kapat</button></div>
+  </div>
+</div>
+<div class="ov cupov" id="cupov" role="dialog" aria-modal="true" aria-labelledby="cuphd">
+  <div class="mod cupm">
+    <div class="cuphd" id="cuphd"></div>
+    <div class="cupdots" id="cupdots"></div>
+    <div id="cupcard"></div>
+    <div class="cupnav" id="cupnav"></div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="seed-data.js"></script>
+<script src="tr-map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
