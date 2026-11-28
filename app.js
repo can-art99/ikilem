@@ -23,7 +23,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lc = s => String(s).toLocaleLowerCase('tr');
 const ini = t => String(t).replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(x => x && !['ve', 'ile', 'de', 'da', 'ki'].includes(lc(x))).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr');
-const ERR = [[/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least 6/i, 'Şifre en az 6 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
+const ERR = [[/captcha/i, 'Güvenlik doğrulaması başarısız oldu. Kutucuğu yeniden onaylayıp tekrar dene.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'], [/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least 6/i, 'Şifre en az 6 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
 const tr = m => { for (const [r, t] of ERR) if (r.test(m)) return t; return m || 'Bir şeyler ters gitti.'; };
 const fmt = ms => { if (ms <= 0) return 'Sonuçlanıyor…'; const s = Math.floor(ms / 1e3), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d} gün ${h} saat kaldı` : h ? `${h} saat ${m} dk kaldı` : `${m}:${String(x).padStart(2, '0')} kaldı`; };
 let capTok = null, capId = null;
@@ -995,6 +995,7 @@ $('#delform').addEventListener('submit', async e => {
 });
 $('#aform').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#amsg'), email = $('#aemail').value.trim(), pw = $('#apw').value, user = $('#auser').value.trim();
+  if (ui.mode !== 'newpw' && CFG.turnstile && !api.demo && !capTok) return msg(m, 'Güvenlik doğrulaması tamamlanmadı. Kutucuğun yeşil tik olmasını bekle, gerekirse üzerine dokun.', 'err');
   if (ui.mode === 'reset') {
     if (!/^\S+@\S+\.\S+$/.test(email)) return msg(m, 'Geçerli bir e-posta adresi yaz.', 'err');
     $('#asub').disabled = true;
@@ -1015,11 +1016,11 @@ $('#aform').addEventListener('submit', async e => {
   try {
     if (ui.mode === 'up') {
       const r = await api.signUp(email, pw, user);
-      if (r.needsConfirm) { setMode('in'); msg(m, 'Doğrulama bağlantısı e-postana gönderildi. Onayladıktan sonra buradan giriş yap.', 'ok'); return; }
+      if (r.needsConfirm) { setMode('in'); captcha(); msg(m, 'Doğrulama bağlantısı e-postana gönderildi. Onayladıktan sonra buradan giriş yap.', 'ok'); return; }
     } else await api.signIn(email, pw);
     const f = ui.after; $('#ov').classList.remove('on'); ui.after = null; $('#apw').value = ''; capTok = null;
     await render(); if (f) f();
-  } catch (err) { msg(m, tr(err.message), 'err'); } finally { $('#asub').disabled = false; }
+  } catch (err) { msg(m, tr(err.message), 'err'); captcha(); } finally { $('#asub').disabled = false; }
 });
 $('#oform').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#omsg'), a = $('#oat').value.trim(), b = $('#obt').value.trim();

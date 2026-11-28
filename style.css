@@ -565,3 +565,4 @@ body.noscroll{overflow:hidden}
 body:not([data-v=profil]) #ubox .who{display:none}
 .pend{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,#ffcf4a 22%,var(--card));font-size:13px;line-height:1.45;color:var(--ink)}
 .pend svg{flex:none;width:15px;height:15px;margin-top:2px}
+#captcha:not(:empty){min-height:65px;display:flex;justify-content:center}
