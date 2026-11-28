@@ -55,6 +55,7 @@ const IP = {
   star: '<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
   target: '<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".6"/>',
   lock: '<rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
+  mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
 const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic' };
@@ -145,12 +146,12 @@ function demoApi() {
   const keep = e => { try { e ? localStorage.setItem('ikilem-demo-me', lc(e)) : localStorage.removeItem('ikilem-demo-me'); } catch (err) { } };
   const pwHash = async (e, p) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ikilem-demo|' + lc(e) + '|' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (err) { return 'x'; } };
   return {
-    demo: true, me: () => S.me, init: async () => { try { Object.entries(S.users).forEach(([e, u]) => { u.is_admin = isDemoAdmin(e, u.username); }); const e = localStorage.getItem('ikilem-demo-me'); if (e && S.users[e]) S.me = S.users[e]; } catch (err) { } return S.me; }, onAuth: f => { cb = f; },
+    demo: true, me: () => S.me, init: async () => { try { Object.entries(S.users).forEach(([e, u]) => { u.is_admin = isDemoAdmin(e, u.username); u.email = e; }); const e = localStorage.getItem('ikilem-demo-me'); if (e && S.users[e]) S.me = S.users[e]; } catch (err) { } return S.me; }, onAuth: f => { cb = f; },
     signUp: async (email, pw, username) => {
       if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Geçerli bir e-posta yaz.');
       if (pw.length < 6) throw new Error('Şifre en az 6 karakter olmalı.');
       if (S.users[lc(email)]) throw new Error('Bu e-posta bu önizlemede zaten kayıtlı. Giriş yap sekmesini kullan.');
-      const u = { id: 'u-' + lc(email), username: (username || email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 24) || 'uye', is_admin: isDemoAdmin(email, username), city: null, ph: await pwHash(email, pw) };
+      const u = { id: 'u-' + lc(email), email: lc(email), username: (username || email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 24) || 'uye', is_admin: isDemoAdmin(email, username), city: null, ph: await pwHash(email, pw) };
       S.users[lc(email)] = u; saveUsers(); S.me = u; keep(email); cb(); return { needsConfirm: false };
     },
     signIn: async (email, pw) => {
@@ -239,7 +240,7 @@ async function sbApi() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { me = null; return null; }
     const { data } = await sb.from('profiles').select('id,username,is_admin,city,city_set_at,created_at,points').eq('id', session.user.id).maybeSingle();
-    me = data || { id: session.user.id, username: session.user.email.split('@')[0], is_admin: false };
+    me = data || { id: session.user.id, username: session.user.email.split('@')[0], is_admin: false }; me.email = session.user.email;
     return me;
   };
   const usernames = async ids => { if (!ids.length) return {}; const rows = ok(await sb.from('profiles').select('id,username').in('id', [...new Set(ids)])); return Object.fromEntries(rows.map(r => [r.id, r.username])); };
@@ -583,9 +584,10 @@ async function profStats(me, ts, mine, dv) {
 }
 async function rProfil() {
   const me = api.me();
-  $('#pacts').innerHTML = me ? `<button class="btn ghost sm" type="button" data-act="city">${me.city ? 'Şehrini değiştir' : 'Şehrini seç'}</button><button class="btn ghost sm" type="button" id="logout">Çıkış yap</button>`
+  $('#pacts').innerHTML = me ? `<button class="btn ghost sm" type="button" data-act="city">${me.city ? 'Şehrini değiştir' : 'Şehrini seç'}</button><button class="btn ghost sm" type="button" id="pwchange">Şifreni değiştir</button><button class="btn ghost sm" type="button" id="logout">Çıkış yap</button>`
     : '<button class="btn ghost sm" type="button" id="loginBtn2">Giriş yap</button><button class="btn sm" type="button" data-act="signup">Üye ol</button>';
   $('#ptitle').textContent = me ? '@' + me.username : 'Profil';
+  $('#pmail').hidden = !me?.email; if (me?.email) $('#pmail').innerHTML = `${ico('mail')}<span>${esc(me.email)}</span><span class="mut">· yalnızca sen görürsün</span>`;
   $('#delacc').hidden = !me; if (!me) $('#delacc').open = false;
   if (!me) {
     $('#plead').textContent = 'Oylarını takip etmek ve düello önermek için giriş yap.';
@@ -931,6 +933,7 @@ document.addEventListener('click', async e => {
     else if (t.dataset.gotoDuel) gotoDuel(Number(t.dataset.gotoDuel) || t.dataset.gotoDuel);
     else if (t.id === 'shclose') $('#shov').classList.remove('on');
     else if (t.dataset.legalBack !== undefined) { const b = ui.legalAuth; ui.legalAuth = null; location.hash = '#' + (ui.legalFrom || 'duello'); window.scrollTo(0, 0); if (b) setTimeout(() => { openAuth(b); }, 120); }
+    else if (t.id === 'pwchange') openAuth('newpw');
     else if (t.id === 'shdl') saveShare();
     else if (t.dataset.cupplay) { const [tid, i] = t.dataset.cupplay.split(':'); openCup(Number(tid) || tid, i !== undefined ? +i : undefined); }
     else if (t.dataset.cupi !== undefined && ui.cupPlay) { ui.cupPlay.i = +t.dataset.cupi; paintCup(); }

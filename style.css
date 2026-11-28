@@ -567,3 +567,6 @@ body:not([data-v=profil]) #ubox .who{display:none}
 .pend svg{flex:none;width:15px;height:15px;margin-top:2px}
 #captcha:not(:empty){min-height:65px;display:flex;justify-content:center}
 .lback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin:0 0 12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.pmail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 0 4px;font-size:14.5px;color:var(--ink);word-break:break-all}
+.pmail svg{width:16px;height:16px;flex:none;color:var(--mut)}
+.pmail .mut{font-size:12.5px;word-break:normal}
