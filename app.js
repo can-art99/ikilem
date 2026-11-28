@@ -188,6 +188,8 @@ function demoApi() {
     myPoints: async () => { if (!S.me) return null; const L = S.log.filter(l => l.uid === S.me.id), mv = Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, c]) => ({ c, d: S.duels.find(x => x.id === +k.split('|')[1]) })).filter(x => x.d && x.d.status === 'closed'); const all = Object.values(S.users).map(u => +u.points || 0); return { points: +S.me.points || 0, rank: all.filter(x => x > (+S.me.points || 0)).length + 1, correct: mv.filter(x => x.d.winner === (x.c === 'a' ? x.d.work_a : x.d.work_b)).length, settled: mv.length, log: L.slice(0, 30) }; },
     pointsBoard: async days => { const lim = Date.now() - days * 864e5; return wait(Object.values(S.users).map(u => ({ username: u.username, total: +u.points || 0, pts: days ? S.log.filter(l => l.uid === u.id && +new Date(l.created_at) > lim).reduce((a, l) => a + l.amount, 0) : +u.points || 0 })).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts || y.total - x.total).slice(0, 50)); },
     track: async () => { S.visits = 1; },
+    keyStatus: async () => wait({ ...(S.keys = S.keys || {}) }),
+    setKey: async (n, v) => { S.keys = S.keys || {}; S.keys[n] = !!v; },
     pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
     releaseWorks: async n => { const p = S.works.filter(w => w.live === false).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
     setTarget: async (t, en) => { S.autoCfg = { enabled: en, target_active: t }; },
@@ -283,6 +285,8 @@ async function sbApi() {
     myPoints: async () => { if (!me) return null; const r = ok(await sb.rpc('my_points')); if (r && me) me.points = r.points; return r; },
     pointsBoard: async days => ok(await sb.rpc('points_leaderboard', { p_days: days })) || [],
     track: async vid => { try { await sb.rpc('track_visit', { p_vid: vid }); } catch (e) { } },
+    keyStatus: async () => ok(await sb.rpc('admin_key_status')),
+    setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
     releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
     setTarget: async (t, en) => { ok(await sb.rpc('admin_set_target', { p_target: t, p_enabled: en })); },
@@ -711,12 +715,22 @@ $('#pform').addEventListener('submit', async e => { e.preventDefault(); const t 
   try { await api.setTarget(t, $('#pauto').checked); msg($('#pmsg'), `Kaydedildi. Sistem açık düello sayısını ${t} civarında tutacak; eksikler 20 dakikada bir tamamlanır.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
 $('#prelease').addEventListener('click', async () => { const b = $('#prelease'), c = +$('#pcount').value; b.disabled = true;
   try { const k = await api.releaseWorks(c); msg($('#pmsg'), `${k} eser yayına alındı. Kategorilere dengeli dağıtıldı; yeni düellolarda görünmeye başlayacaklar.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
+const SKEYS = ['google_books', 'igdb_secret', 'pexels'];
+async function paintKeys() {
+  let st = {}; try { st = await api.keyStatus() || {}; } catch (e) { return; }
+  document.querySelectorAll('[data-kst]').forEach(el => { const on = !!st[el.dataset.kst]; el.textContent = on ? 'kayıtlı ✓' : 'kayıtlı değil'; el.className = 'kst ' + (on ? 'on' : ''); });
+}
+$('#skform').addEventListener('submit', async e => { e.preventDefault(); const m = $('#skmsg'); let n = 0;
+  try { for (const k of SKEYS) { const el = $('#sk_' + k), v = el.value.trim(); if (v) { await api.setKey(k, v); el.value = ''; n++; } }
+    msg(m, n ? `${n} anahtar sunucuya kaydedildi. Görsel aramada hemen kullanılır.` : 'Kaydedilecek yeni anahtar yazmadın.', n ? 'ok' : 'err'); await paintKeys(); } catch (er) { msg(m, tr(er.message), 'err'); } });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-skdel]'); if (!b) return;
+  try { await api.setKey(b.dataset.skdel, ''); msg($('#skmsg'), 'Anahtar silindi.', 'ok'); await paintKeys(); } catch (er) { msg($('#skmsg'), tr(er.message), 'err'); } });
 async function rTools() {
   if (ui.at === 'icerik') rGallery();
   if (ui.at === 'duello') rPool();
   await fillDuelSel();
   if (!$('#tlist').children.length) await fillTList();
-  $('#imgstat').textContent = imgStatus(); $('#ktmdb').value = akey('tmdb'); $('#krawg').value = akey('rawg');
+  paintKeys(); $('#imgstat').textContent = imgStatus(); $('#ktmdb').value = akey('tmdb'); $('#krawg').value = akey('rawg');
   await rQuar();
   const [pend, act] = await Promise.all([api.pending(), api.duels('active')]);
   $('#pend').innerHTML = pend.map(p => pRow(p, true)).join('') || '<p class="empty">Onay bekleyen öneri yok.</p>';
@@ -902,7 +916,7 @@ async function findImage(kind, title, sub) {
   if (kind === 'by' || kind === 'song') { const who = String(sub || '').split('·')[0].replace(/\(.*?\)/g, '').trim(); if (!who || /^anonim|^halk|^geleneksel/i.test(who)) return null; const r = await wikiFree(j, encodeURIComponent(who)); return r ? { ...r, src: (r.src || '') + ' · ' + who } : null; }
   return null;
 }
-const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library ya da telifi bitmiş ilk baskı · Oyun: IGDB · Şarkı: Deezer albüm kapağı (sunucuda otomatik) · Şair, yazar, sanatçı, yemek ve tatlı (şiirlerde şairin fotoğrafı): Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
+const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library ya da telifi bitmiş ilk baskı · Oyun: IGDB · Şarkı: Deezer albüm kapağı (sunucuda otomatik) · Şair, yazar, sanatçı, yemek ve tatlı (şiirlerde şairin fotoğrafı): Wikimedia Commons, serbest lisanslı ve fotoğrafçı bilgisiyle; yemekte bulunamazsa Pexels (anahtar varsa).`;
 /* Bildirimler: oy verdiğin düellolar bitince ve kupalar sonuçlanınca */
 const nKey = () => 'ikilem-nseen-' + (api.me()?.id || ''), nSeen = () => { try { return +localStorage.getItem(nKey()) || 0; } catch (e) { return 0; } };
 async function loadNotifs(force) {
@@ -1208,7 +1222,7 @@ async function poll() {
   try { api = CFG.demo ? demoApi() : await sbApi(); }
   catch (e) { toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.'); api = demoApi(); }
   const PL = ' · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a>';
-  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB, albüm kapakları Deezer kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
+  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB, albüm kapakları Deezer kaynaklıdır. Bazı yemek fotoğrafları Pexels\'tendir. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }

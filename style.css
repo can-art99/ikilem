@@ -645,3 +645,12 @@ body.noscroll{overflow:hidden}
 .btn.big{min-height:54px;font-size:17px;border-radius:14px;width:100%}
 .icta p{text-align:center;margin:4px 0 0;font-size:14px}
 .ifoot{text-align:center;font-size:14px;margin:16px 0 0}.ifoot a{color:var(--mut)}
+/* Yönetim: sunucu anahtarları */
+.skeys{margin-top:18px;padding-top:16px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:10px}
+.skeys h3{margin:0;font-size:16px}
+.skeys label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.skeys label>span:first-child{display:flex;gap:8px;align-items:center}
+.kin{display:flex;gap:8px;align-items:center}
+.kin input{flex:1;min-width:0}
+.kst{font-style:normal;font-weight:500;font-size:12px;color:var(--mut)}
+.kst.on{color:light-dark(#18794e,#4cc38a)}

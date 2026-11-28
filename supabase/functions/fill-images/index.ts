@@ -1,15 +1,25 @@
-// Görseli eksik eserlere anahtarsız kaynaklardan görsel bulur:
-// kitap → Google Books kapağı (GOOGLE_BOOKS_KEY gizli değeri varsa), yoksa Open Library (önce Türkçe baskı); şair, yazar, sanatçı, yemek → Wikimedia Commons (yalnızca serbest lisanslı);
-// şarkı → Deezer albüm kapağı (yoksa sanatçı fotoğrafı); şiir → şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı (Twitch hesabı, IGDB_CLIENT_SECRET gizli değeri).
+// Görseli eksik eserlere görsel bulur:
+// kitap → Google Books kapağı (anahtar varsa), yoksa Open Library (önce Türkçe baskı); şair, yazar, sanatçı, yemek → Wikimedia Commons (yalnızca serbest lisanslı; yemekte yoksa Pexels);
+// şarkı → Deezer albüm kapağı (yoksa sanatçı fotoğrafı); şiir → şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı. Anahtarlar yönetim panelinden (app_secrets) ya da Supabase gizli değerlerinden okunur.
 // Çağrı: POST /functions/v1/fill-images?limit=40  başlık: x-run-key (public.app_secrets tablosundaki değer)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
-const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game" };
+const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", yemek: "food", tatli: "food" };
 const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
 let igdbTok = "";
+let sb: any = null;
+const keyCache: Record<string, string | null> = {};
+// Anahtar önce yönetim panelinden kaydedilen değerden (app_secrets), yoksa Supabase gizli değerinden okunur
+async function key(name: string, env: string) {
+  if (!(name in keyCache)) {
+    const { data } = await sb.from("app_secrets").select("value").eq("name", "key_" + name).maybeSingle();
+    keyCache[name] = data?.value || Deno.env.get(env) || null;
+  }
+  return keyCache[name];
+}
 async function igdb(title: string, sub: string | null) {
-  const sec = Deno.env.get("IGDB_CLIENT_SECRET"); if (!sec) throw new Error("IGDB_CLIENT_SECRET yok");
+  const sec = await key("igdb_secret", "IGDB_CLIENT_SECRET"); if (!sec) throw new Error("IGDB anahtarı yok");
   if (!igdbTok) {
     const t = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${IGDB_ID}&client_secret=${encodeURIComponent(sec)}&grant_type=client_credentials`, { method: "POST" });
     if (!t.ok) throw new Error("Twitch token " + t.status); igdbTok = (await t.json()).access_token;
@@ -56,7 +66,7 @@ async function find(kind: string, title: string, sub: string | null) {
     const norm = (t: string) => String(t || "").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     // Önce Google Books (anahtar varsa), olmazsa Open Library
     const gq = `intitle:${title}` + (hasAu ? `+inauthor:${au}` : "");
-    const gk = Deno.env.get("GOOGLE_BOOKS_KEY");
+    const gk = await key("google_books", "GOOGLE_BOOKS_KEY");
     for (const lr of gk ? ["&langRestrict=tr", ""] : []) {
       try {
         const g = await j(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gq)}${lr}&maxResults=10&printType=books&key=${gk}`);
@@ -86,7 +96,18 @@ async function find(kind: string, title: string, sub: string | null) {
     return null;
   }
   if (kind === "game") return await igdb(title, sub);
-  if (kind === "person" || kind === "food") return await wikiFree(title);
+  if (kind === "person") return await wikiFree(title);
+  if (kind === "food") {
+    const r = await wikiFree(title);
+    if (r) return r;
+    // Wikimedia'da yoksa Pexels (ücretsiz lisans, fotoğrafçı adı belirtilir)
+    const pk = await key("pexels", "PEXELS_KEY");
+    if (!pk) return null;
+    const pr = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(title + " turkish food")}&per_page=5`, { headers: { Authorization: pk } });
+    if (!pr.ok) throw new Error("Pexels " + pr.status);
+    const ph = ((await pr.json()).photos || [])[0];
+    return ph ? { url: ph.src.medium as string, src: `Fotoğraf: ${String(ph.photographer).slice(0, 60)} · Pexels`.slice(0, 200) } : null;
+  }
   if (kind === "by") {
     const who = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
     if (!who || /^(anonim|halk|geleneksel)/i.test(who)) return null;
@@ -97,7 +118,8 @@ async function find(kind: string, title: string, sub: string | null) {
 }
 
 Deno.serve(async (req) => {
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  for (const k in keyCache) delete keyCache[k]; // panelden değişen anahtar hemen geçerli olsun
+  sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: sec } = await sb.from("app_secrets").select("value").eq("name", "fill_images").maybeSingle();
   if (!sec || req.headers.get("x-run-key") !== sec.value) return new Response("yetkisiz", { status: 401 });
   const limit = Math.min(80, Math.max(1, Number(new URL(req.url).searchParams.get("limit")) || 40));
