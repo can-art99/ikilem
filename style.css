@@ -749,7 +749,10 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .zx2{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
 .whymine{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--ln)}
 .whymine p{margin:4px 0 0}
-.whyrule{margin-top:-6px}
+#whybody{display:flex;flex-direction:column;gap:14px}
+#whybody>*{margin:0}
+#whybody .whyrule{margin-top:-6px;padding-left:13px;font-size:12.5px;line-height:1.45}
+.whyempty{padding:16px;border:1px dashed var(--ln);border-radius:14px;text-align:center}
 .whyov .whyf{display:flex;gap:8px}
 .whyov .whyf input{flex:1;min-width:0}
 .wmh{display:flex;justify-content:space-between;align-items:center;gap:10px}
