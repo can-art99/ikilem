@@ -23,7 +23,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lc = s => String(s).toLocaleLowerCase('tr');
 const ini = t => String(t).replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(x => x && !['ve', 'ile', 'de', 'da', 'ki'].includes(lc(x))).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr');
-const ERR = [[/Database error saving new user/i, 'Bu kullanıcı adı kabul edilmedi: uygunsuz bir ifade içeriyor olabilir. Başka bir ad dene.'], [/captcha/i, 'Güvenlik doğrulaması başarısız oldu. Kutucuğu yeniden onaylayıp tekrar dene.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'], [/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least 6/i, 'Şifre en az 6 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
+const ERR = [[/Database error saving new user/i, 'Bu kullanıcı adı kabul edilmedi: uygunsuz bir ifade içeriyor olabilir. Başka bir ad dene.'], [/captcha/i, 'Güvenlik doğrulaması başarısız oldu. Kutucuğu yeniden onaylayıp tekrar dene.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'], [/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least [68]/i, 'Şifre en az 8 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
 const tr = m => { for (const [r, t] of ERR) if (r.test(m)) return t; return m || 'Bir şeyler ters gitti.'; };
 const fmt = ms => { if (ms <= 0) return 'Sonuçlanıyor…'; const s = Math.floor(ms / 1e3), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d} gün ${h} saat kaldı` : h ? `${h} saat ${m} dk kaldı` : `${m}:${String(x).padStart(2, '0')} kaldı`; };
 let capTok = null, capId = null;
@@ -152,7 +152,7 @@ function demoApi() {
     demo: true, me: () => S.me, init: async () => { try { Object.entries(S.users).forEach(([e, u]) => { u.is_admin = isDemoAdmin(e, u.username); u.email = e; }); const e = localStorage.getItem('ikilem-demo-me'); if (e && S.users[e]) S.me = S.users[e]; } catch (err) { } return S.me; }, onAuth: f => { cb = f; },
     signUp: async (email, pw, username) => {
       if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Geçerli bir e-posta yaz.');
-      if (pw.length < 6) throw new Error('Şifre en az 6 karakter olmalı.');
+      if (pw.length < 8) throw new Error('Şifre en az 8 karakter olmalı.');
       if (S.users[lc(email)]) throw new Error('Bu e-posta bu önizlemede zaten kayıtlı. Giriş yap sekmesini kullan.');
       const u = { id: 'u-' + lc(email), email: lc(email), username: (username || email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 24) || 'uye', is_admin: isDemoAdmin(email, username), city: null, ph: await pwHash(email, pw) };
       S.users[lc(email)] = u; saveUsers(); S.me = u; keep(email); cb(); return { needsConfirm: false };
@@ -1263,7 +1263,7 @@ $('#aform').addEventListener('submit', async e => {
     catch (er) { msg(m, tr(er.message), 'err'); } finally { $("#asub").disabled = false; captcha(); } return;
   }
   if (ui.mode === 'newpw') {
-    if (pw.length < 6) return msg(m, 'Şifre en az 6 karakter olmalı.', 'err');
+    if (pw.length < 8) return msg(m, 'Şifre en az 8 karakter olmalı.', 'err');
     if (pw !== $('#apw2').value) return msg(m, 'İki şifre aynı değil.', 'err');
     $('#asub').disabled = true;
     try { await api.newPassword(pw); $('#apw').value = $('#apw2').value = ''; closeAuth(); toast('Yeni şifren kaydedildi.'); render(); }
