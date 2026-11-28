@@ -1,0 +1,905 @@
+// İkilem uygulaması. config.js içinde demo:true ise veriler tarayıcıda tutulur (önizleme),
+// değilse Supabase'e bağlanır (üyelik, oylar, düellolar, öneriler).
+{
+const CFG = window.IKILEM_CFG || { demo: true };
+const SEED = window.IKILEM_SEED;
+const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Oyun', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı' };
+const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', sair: 'person', yazar: 'person', sanatci: 'person' };
+const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
+const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim'], ADMIN_MAIL = 'tursucuerolcan@gmail.com';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lc = s => String(s).toLocaleLowerCase('tr');
+const ini = t => String(t).replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(x => x && !['ve', 'ile', 'de', 'da', 'ki'].includes(lc(x))).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr');
+const ERR = [[/Invalid login/i, 'E-posta ya da şifre hatalı.'], [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı.'], [/not confirmed/i, 'E-postanı henüz doğrulamadın. Gelen kutuna bak.'], [/votes_pkey|duplicate key value.*votes/i, 'Bu düelloya zaten oy verdin.'], [/oylamaya kapal/i, 'Bu düello oylamaya kapandı.'], [/Password should be|at least 6/i, 'Şifre en az 6 karakter olmalı.'], [/rate limit|too many/i, 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.'], [/works_cat_title/i, 'Bu kategoride aynı isimde bir eser zaten var.'], [/valid email|invalid format|email address/i, 'Geçerli bir e-posta yaz.'], [/Failed to fetch|NetworkError/i, 'Bağlantı kurulamadı. İnternetini kontrol et.'], [/Yetki yok|row-level security/i, 'Bu işlem için yetkin yok.'], [/captcha/i, 'Bot doğrulamasını tamamla.']];
+const tr = m => { for (const [r, t] of ERR) if (r.test(m)) return t; return m || 'Bir şeyler ters gitti.'; };
+const fmt = ms => { if (ms <= 0) return 'Sonuçlanıyor…'; const s = Math.floor(ms / 1e3), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d} gün ${h} saat kaldı` : h ? `${h} saat ${m} dk kaldı` : `${m}:${String(x).padStart(2, '0')} kaldı`; };
+let capTok = null, capId = null;
+const IP = {
+  all: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
+  movie: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M7 6l3 2-3 2z"/>',
+  tv: '<rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><path d="M5.5 1.8L8 4.3l2.5-2.5"/>',
+  book: '<path d="M2.5 3.5H6A2 2 0 0 1 8 5.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5H10A2 2 0 0 0 8 5.5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
+  game: '<rect x="1.5" y="5" width="13" height="7" rx="3.5"/><path d="M5 7.3v2.4M3.8 8.5h2.4M10.5 8h.01M12 9.3h.01"/>',
+  verse: '<path d="M13.5 2.5c-5 .5-8.5 4-9.5 9.5M4 12l-1.5 1.5M5.5 9.5c2.5 0 5-1 6.5-3.5"/>',
+  person: '<circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/>',
+  song: '<path d="M6 12V3.6l7-1.6v8.2"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="11.5" cy="10.2" r="1.7"/>',
+  food: '<path d="M4 2v4.5a2 2 0 0 0 4 0V2M6 6.5V14M11.5 14V2c1.6.8 2.4 2.5 2.4 5h-2.4"/>',
+  cup: '<path d="M5 2.5h6v3a3 3 0 0 1-6 0zM5 3.5H3a2 2 0 0 0 2 2.5M11 3.5h2a2 2 0 0 1-2 2.5M8 8.5v3M5.5 13.5h5"/>',
+  share: '<path d="M8 10V2.5M5 5.5l3-3 3 3M3.5 9v4.5h9V9"/>',
+  chat: '<path d="M2.5 3h11v7.5h-6.5l-3 2.5v-2.5h-1.5z"/>',
+  flame: '<path d="M8 14c-2.5 0-4-1.7-4-3.8 0-2.6 2.3-3.7 2.5-6.7C8.6 4.8 9.5 6.5 9.5 8c.7-.4 1.1-1.1 1.2-1.9 1.1 1 1.3 2.3 1.3 3.6C12 12.2 10.5 14 8 14z"/>',
+  medal: '<circle cx="8" cy="10" r="3.5"/><path d="M5.3 7.3L3.5 2h3l1.5 3.5L9.5 2h3l-1.8 5.3"/>',
+  mic: '<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/>',
+  pen: '<path d="M11 2.5l2.5 2.5L6 12.5H3.5V10zM9.5 4l2.5 2.5"/>',
+  sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
+  moon: '<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/>',
+  eye: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+  pin: '<path d="M8 14.5s-4.5-4-4.5-7.5a4.5 4.5 0 0 1 9 0c0 3.5-4.5 7.5-4.5 7.5z"/><circle cx="8" cy="7" r="1.6"/>',
+  zoom: '<path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/>',
+  other: '<circle cx="8" cy="8" r="5.5"/>'
+};
+const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic' };
+const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
+const GROUPS = [
+  { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
+  { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'sair'] },
+  { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci'] },
+  { k: 'oyun', l: 'Oyun', cats: ['oyun'], tp: ['oyun'] },
+  { k: 'lezzet', l: 'Lezzet', cats: [], tp: ['yemek', 'tatli'] }
+];
+const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
+const gOfTopic = s => GROUPS.find(g => g.tp.includes(s)) || GROUPS[0];
+// İki katmanlı filtre: üstte ekrana sığan grup sekmeleri, altta grubun alt seçenekleri (alt satıra geçer, kaydırma yok)
+const filterHtml = (groups, g, subs, s) => `<div class="seg2" role="tablist">${groups.map(x => `<button type="button" role="tab" aria-selected="${x.k === g}" class="${x.k === g ? 'on' : ''}" data-g="${esc(x.k)}">${esc(x.l)}</button>`).join('')}</div>`
+  + (subs.length > 1 ? `<div class="subs">${subs.map(x => `<button type="button" class="fsub ${String(x.k) === String(s) ? 'on' : ''}" data-s="${esc(x.k)}">${x.ic ? ico(x.ic) : ''}${esc(x.l)}</button>`).join('')}</div>` : '');
+const catOpts = () => Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+
+/* ---------- Demo veri katmanı (önizleme) ---------- */
+function demoApi() {
+  const S = { works: [], duels: [], votes: {}, sugg: [], users: {}, me: null, n: 1, visits: 0 };
+  const wk = id => S.works.find(w => w.id === id);
+  const byT = t => S.works.find(w => w.title === t);
+  const blank = { subtitle: null, description: null, quote: null, quote_label: null, image_url: null, elo: 1500, wins: 0, losses: 0, draws: 0 };
+  SEED.works.forEach(w => S.works.push({ ...blank, ...w, id: S.n++ }));
+  const mk = (a, b, hrs, feat, va, vb, tr) => { const d = { id: S.n++, work_a: a, work_b: b, ends_at: Date.now() + hrs * HR, status: 'active', featured: !!feat, votes_a: va || 0, votes_b: vb || 0, winner: null, elo_change: null, tournament_id: tr ? tr[0] : null, t_round: tr ? tr[1] : null, t_slot: tr ? tr[2] : null }; S.duels.push(d); return d; };
+  S.tours = []; S.reasons = []; S.voteAt = {};
+  const advance = tid => {
+    const t = S.tours.find(x => x.id === tid); if (!t || t.status !== 'active') return;
+    const cur = S.duels.filter(d => d.tournament_id === tid && d.t_round === t.round).sort((x, y) => x.t_slot - y.t_slot);
+    if (!cur.length || cur.some(d => d.status === 'active')) return;
+    const w = cur.map(d => d.winner || (wk(d.work_b).elo > wk(d.work_a).elo ? d.work_b : d.work_a));
+    if (w.length === 1) { t.status = 'done'; t.champion = w[0]; return; }
+    for (let i = 0; i < w.length / 2; i++) mk(w[2 * i], w[2 * i + 1], t.hours_per_round, false, 0, 0, [tid, t.round + 1, i]);
+    t.round++;
+  };
+  const close = d => {
+    if (d.status !== 'active') return; const A = wk(d.work_a), B = wk(d.work_b);
+    const sa = d.votes_a > d.votes_b ? 1 : d.votes_a < d.votes_b ? 0 : .5, ea = 1 / (1 + 10 ** ((B.elo - A.elo) / 400)), ch = Math.round(32 * (sa - ea));
+    A.elo += ch; B.elo -= ch;
+    if (sa === 1) { A.wins++; B.losses++; d.winner = A.id; } else if (sa === 0) { B.wins++; A.losses++; d.winner = B.id; } else { A.draws++; B.draws++; }
+    d.status = 'closed'; d.featured = false; d.elo_change = Math.abs(ch); d.ends_at = Math.min(d.ends_at, Date.now());
+    if (d.tournament_id) advance(d.tournament_id);
+  };
+  // Önizleme de gerçek site gibi sıfırdan başlar: oy yok, biten düello yok
+  const byTC = (t, c) => S.works.find(w => w.title === t && (!c || w.category === c));
+  SEED.live.forEach(([a, b, h, f, c]) => mk(byTC(a, c).id, byTC(b, c).id, h, f, 0, 0));
+  S.tours.push({ id: 9001, title: 'Yerli Film Kupası', category: 'film', size: 8, round: 1, hours_per_round: 48, status: 'active', champion: null });
+  [['Babam ve Oğlum', 'Ayla'], ['Eşkıya', 'Kış Uykusu'], ['Hababam Sınıfı', 'G.O.R.A.'], ['Selvi Boylum Al Yazmalım', 'Vizontele']].forEach(([x, y], i) => mk(byTC(x, 'film').id, byTC(y, 'film').id, 48, false, 0, 0, [9001, 1, i]));
+  /* Türkiye geneli (önizleme): şehir başına örnek oy dağılımı */
+  const SN = SEED.topics.map((t, i) => ({ id: 1000 + i, slug: t.slug, kind: t.kind, title: t.title, description: t.description, status: 'active', sort: i, candidates: t.candidates.map((c, j) => ({ id: 2000 + i * 100 + j, topic_id: 1000 + i, title: c[0], subtitle: c[1], description: c[3] || null, color: SEED.palette[j % SEED.palette.length], sort: j, home: c[2] || [] })) }));
+  let rs = 7; const rnd = () => (rs = rs * 16807 % 2147483647) / 2147483647;
+  const POP = { 34: 9, 6: 4, 35: 3, 16: 2.2, 7: 1.9, 42: 1.7, 1: 1.7, 27: 1.6, 31: 1.3, 21: 1.3, 33: 1.4, 41: 1.5, 38: 1.1, 45: 1.1, 63: 1.6, 10: 1 };
+  const NAT = {};
+  SN.forEach(t => { const base = t.candidates.map(() => .6 + rnd()); NAT[t.id] = {}; for (let city = 1; city <= 81; city++) { const n = Math.round((30 + rnd() * 70) * (POP[city] || .6)); const w = t.candidates.map((c, j) => base[j] * (c.home.includes(city) ? 2.6 : 1) * (.7 + rnd() * .6)), sw = w.reduce((a, b) => a + b, 0); NAT[t.id][city] = {}; t.candidates.forEach((c, j) => { NAT[t.id][city][c.id] = 0; }); } });
+  const myNat = {};
+  const qT = SN.find(t => t.slug === 'yemek') || SN[0], qC = qT.candidates.find(c => c.title === 'Kuru Fasulye') || qT.candidates[0];
+  let quar = [];
+  const winOf = (tid, city) => { const o = NAT[tid][city]; let best = null, tot = 0; for (const k in o) { tot += o[k]; if (!best || o[k] > o[best]) best = k; } return best && tot ? { city, candidate_id: +best, votes: o[best], total: tot } : null; };
+  const view = d => ({ ...d, a: wk(d.work_a), b: wk(d.work_b), mine: S.me ? S.votes[S.me.id + '|' + d.id] || null : null });
+  const wait = v => new Promise(r => setTimeout(() => r(v), 80));
+  const getW = (cat, t, sub) => { let w = S.works.find(x => x.category === cat && lc(x.title) === lc(t)); if (!w) { w = { ...blank, id: S.n++, category: cat, title: t, subtitle: sub || null }; S.works.push(w); } return w.id; };
+  let cb = () => { };
+  try { S.users = JSON.parse(localStorage.getItem('ikilem-demo-users') || '{}') || {}; } catch (e) { S.users = {}; }
+  const saveUsers = () => { try { localStorage.setItem('ikilem-demo-users', JSON.stringify(S.users)); } catch (e) { } };
+  const keep = e => { try { e ? localStorage.setItem('ikilem-demo-me', lc(e)) : localStorage.removeItem('ikilem-demo-me'); } catch (err) { } };
+  const pwHash = async (e, p) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ikilem-demo|' + lc(e) + '|' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (err) { return 'x'; } };
+  return {
+    demo: true, me: () => S.me, init: async () => { try { Object.entries(S.users).forEach(([e, u]) => { u.is_admin = e === ADMIN_MAIL; }); const e = localStorage.getItem('ikilem-demo-me'); if (e && S.users[e]) S.me = S.users[e]; } catch (err) { } return S.me; }, onAuth: f => { cb = f; },
+    signUp: async (email, pw, username) => {
+      if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Geçerli bir e-posta yaz.');
+      if (pw.length < 6) throw new Error('Şifre en az 6 karakter olmalı.');
+      if (S.users[lc(email)]) throw new Error('Bu e-posta bu önizlemede zaten kayıtlı. Giriş yap sekmesini kullan.');
+      const u = { id: 'u-' + lc(email), username: (username || email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 24) || 'uye', is_admin: lc(email) === ADMIN_MAIL, city: null, ph: await pwHash(email, pw) };
+      S.users[lc(email)] = u; saveUsers(); S.me = u; keep(email); cb(); return { needsConfirm: false };
+    },
+    signIn: async (email, pw) => {
+      const u = S.users[lc(email)];
+      if (!u) throw new Error('Bu önizlemede böyle bir hesap yok. Önizleme hesapları yalnızca bu tarayıcıda tutulur; Üye ol sekmesinden yeni hesap açabilirsin.');
+      if (u.ph !== await pwHash(email, pw)) throw new Error('Şifre hatalı.');
+      S.me = u; keep(email); cb();
+    },
+    signOut: async () => { S.me = null; keep(null); cb(); },
+    duels: async st => { const ds = S.duels.filter(d => d.status === st).sort((x, y) => st === 'active' ? x.ends_at - y.ends_at : y.ends_at - x.ends_at); return wait((st === 'closed' ? ds.slice(0, 12) : ds).map(view)); },
+    vote: async (id, c) => {
+      const d = S.duels.find(x => x.id === id), k = S.me.id + '|' + id;
+      if (!d || d.status !== 'active' || d.ends_at <= Date.now()) throw new Error('Bu düello oylamaya kapandı.');
+      if (S.votes[k]) throw new Error('Bu düelloya zaten oy verdin.');
+      S.votes[k] = c; S.voteAt[k] = Date.now(); d['votes_' + c]++; return wait();
+    },
+    board: async cat => wait(S.works.filter(w => w.category === cat).sort((a, b) => b.elo - a.elo || b.wins - a.wins)),
+    works: async cat => S.works.filter(w => w.category === cat).sort((a, b) => a.title.localeCompare(b.title, 'tr')),
+    suggest: async s => { S.sugg.unshift({ ...s, id: S.n++, status: 'pending', user_id: S.me.id, username: S.me.username }); return wait(); },
+    mySugg: async () => S.sugg.filter(s => s.user_id === S.me.id),
+    pending: async () => S.sugg.filter(s => s.status === 'pending'),
+    approve: async (id, h) => { const s = S.sugg.find(x => x.id === id); if (!s) return; const a = getW(s.category, s.a_title, s.a_subtitle), b = getW(s.category, s.b_title, s.b_subtitle); if (a === b) { s.status = 'rejected'; return; } mk(a, b, h, false); s.status = 'approved'; },
+    reject: async id => { const s = S.sugg.find(x => x.id === id); if (s) s.status = 'rejected'; },
+    addWork: async w => { if (S.works.some(x => x.category === w.category && lc(x.title) === lc(w.title))) throw new Error('Bu kategoride aynı isimde bir eser zaten var.'); S.works.push({ ...blank, ...w, id: S.n++ }); },
+    addDuel: async (a, b, h, f) => { if (f) S.duels.forEach(d => { d.featured = false; }); mk(a, b, h, f); },
+    closeDuel: async id => { const d = S.duels.find(x => x.id === id); if (d) close(d); },
+    expire: async () => { S.duels.forEach(d => { if (d.status === 'active' && d.ends_at <= Date.now()) close(d); }); },
+    topics: async () => SN,
+    track: async () => { S.visits = 1; },
+    adminStats: async () => {
+      const today = new Date().toISOString().slice(0, 10), nv = Object.values(myNat).reduce((a, o) => a + Object.keys(o).length, 0), dv = Object.keys(S.votes).length, uc = Object.keys(S.users).length;
+      const daily = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); daily.push({ day: d, visitors: d === today ? S.visits : 0, duel_votes: d === today ? dv : 0, nat_votes: d === today ? nv : 0, signups: d === today ? uc : 0 }); }
+      const act = S.duels.filter(d => d.status === 'active');
+      return wait({ visitors_today: S.visits, visitors_7d: S.visits, visitors_30d: S.visits, users_total: uc, users_today: uc, duel_votes_total: dv, duel_votes_today: dv, nat_votes_total: nv, nat_votes_today: nv,
+        active_duels: act.length, ending_24h: act.filter(d => d.ends_at - Date.now() < 24 * 36e5).length, open_cups: S.tours.filter(t => t.status === 'active').length, pending_sugg: S.sugg.filter(x => x.status === 'pending').length, quarantine: 0, reasons: S.reasons.length, daily,
+        top_duels: act.slice().sort((x, y) => y.votes_a + y.votes_b - x.votes_a - x.votes_b || x.ends_at - y.ends_at).slice(0, 8).map(d => ({ id: d.id, a: wk(d.work_a).title, b: wk(d.work_b).title, category: wk(d.work_a).category, votes_a: d.votes_a, votes_b: d.votes_b, ends_at: d.ends_at })),
+        topics: SN.map(t => { const r = {}; let tot = 0; for (let k = 1; k <= 81; k++) for (const c in NAT[t.id][k]) { r[c] = (r[c] || 0) + NAT[t.id][k][c]; tot += NAT[t.id][k][c]; } const b = Object.keys(r).sort((x, y) => r[y] - r[x])[0]; return { id: t.id, title: t.title, total: tot, leader: tot ? t.candidates.find(c => c.id === +b)?.title : null, leader_votes: tot ? r[b] : 0 }; }) });
+    },
+    results: async (tid, city) => { const r = {}; SN.find(t => t.id === tid).candidates.forEach(c => { r[c.id] = 0; }); for (let k = 1; k <= 81; k++) { if (city && k !== city) continue; const o = NAT[tid][k]; for (const c in o) r[c] += o[c]; } return wait(r); },
+    cityWinners: async tid => { const out = []; for (let k = 1; k <= 81; k++) { const w = winOf(tid, k); if (w) out.push(w); } return wait(out); },
+    citySummary: async city => wait(SN.map(t => winOf(t.id, city)).map((w, i) => w && { ...w, topic_id: SN[i].id }).filter(Boolean)),
+    myNational: async () => S.me ? myNat[S.me.id] || {} : {},
+    castVote: async (tid, cid) => {
+      if (!S.me) throw new Error('Giriş gerekli'); if (!S.me.city) throw new Error('Önce şehrini seç');
+      const mine = myNat[S.me.id] = myNat[S.me.id] || {}, v = mine[tid];
+      if (v && v.candidate_id === cid) return v;
+      if (v && v.changes >= 1) throw new Error('Bu konudaki oy değiştirme hakkını kullandın');
+      if (v) NAT[tid][v.city][v.candidate_id]--;
+      NAT[tid][S.me.city][cid]++;
+      mine[tid] = { candidate_id: cid, changes: v ? 1 : 0, city: S.me.city, status: 'ok', created_at: v ? v.created_at : Date.now() }; return wait(mine[tid]);
+    },
+    setCity: async c => { if (S.me.city && S.me.city !== c && S.me.city_set_at > Date.now() - 365 * 864e5) throw new Error('Şehrini yılda bir kez değiştirebilirsin'); if (S.me.city !== c) { S.me.city = c; S.me.city_set_at = Date.now(); saveUsers(); } },
+    myDuelVotes: async () => S.me ? Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).reverse().map(([k, c]) => ({ choice: c, created_at: S.voteAt[k] || Date.now(), duel: view(S.duels.find(d => d.id === Number(k.split('|')[1]))) })) : [],
+    tournaments: async () => S.tours.slice().reverse().map(t => ({ ...t, champion_work: t.champion ? wk(t.champion) : null, duels: S.duels.filter(d => d.tournament_id === t.id).sort((x, y) => x.t_round - y.t_round || x.t_slot - y.t_slot).map(view) })),
+    createTournament: async (title, cat, ids, h) => { const n = ids.length; if (![4, 8, 16].includes(n)) throw new Error('Turnuva 4, 8 ya da 16 eserle kurulur'); const id = S.n++; S.tours.push({ id, title, category: cat, size: n, round: 1, hours_per_round: h, status: 'active', champion: null }); for (let i = 0; i < n / 2; i++) mk(ids[i], ids[n - 1 - i], h, false, 0, 0, [id, 1, i]); return id; },
+    reasons: async id => S.reasons.filter(r => r.duel_id === id && !r.hidden).slice().reverse().map(r => ({ ...r, mine: S.me && r.user_id === S.me.id })),
+    addReason: async (id, body) => { const c = S.me && S.votes[S.me.id + '|' + id]; if (!c) throw new Error('Not yazmak için önce oy ver'); const b = String(body).replace(/\s+/g, ' ').trim(); if (b.length < 2 || b.length > 140) throw new Error('Not 2 ile 140 karakter arasında olmalı'); if (/(https?:\/\/|www\.)/i.test(b)) throw new Error('Notlarda bağlantı paylaşılamaz'); S.reasons = S.reasons.filter(r => !(r.duel_id === id && r.user_id === S.me.id)); S.reasons.push({ id: S.n++, duel_id: id, user_id: S.me.id, username: S.me.username, choice: c, body: b, created_at: Date.now(), hidden: false }); },
+    reportReason: async id => { const r = S.reasons.find(x => x.id === id); if (r) { r.reports = (r.reports || 0) + 1; if (r.reports >= 3) r.hidden = true; } },
+    hideReason: async id => { const r = S.reasons.find(x => x.id === id); if (r) r.hidden = true; },
+    memberNo: async () => S.me ? 1 : null,
+    myReasonCount: async () => S.me ? S.reasons.filter(r => r.user_id === S.me.id).length : 0,
+    missingImages: async () => [],
+    setImage: async () => { },
+    quarantineGroups: async () => quar,
+    resolveQuarantine: async (tid, h) => { quar = quar.filter(q => !(q.topic_id === tid && q.ip_hash === h)); },
+    sim: () => { return; const act = S.duels.filter(d => d.status === 'active' && d.ends_at > Date.now()); if (!act.length) return; const d = act[Math.floor(Math.random() * act.length)], p = 1 / (1 + 10 ** ((wk(d.work_b).elo - wk(d.work_a).elo) / 400)); for (let i = 1 + Math.floor(Math.random() * 3); i > 0; i--) Math.random() < p ? d.votes_a++ : d.votes_b++; }
+  };
+}
+
+/* ---------- Supabase veri katmanı ---------- */
+async function sbApi() {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+  const sb = createClient(CFG.url, CFG.key);
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const SEL = 'id,ends_at,status,featured,votes_a,votes_b,winner,elo_change,tournament_id,t_round,t_slot,a:works!duels_work_a_fkey(*),b:works!duels_work_b_fkey(*)';
+  let me = null;
+  const loadMe = async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { me = null; return null; }
+    const { data } = await sb.from('profiles').select('id,username,is_admin,city,city_set_at,created_at').eq('id', session.user.id).maybeSingle();
+    me = data || { id: session.user.id, username: session.user.email.split('@')[0], is_admin: false };
+    return me;
+  };
+  const usernames = async ids => { if (!ids.length) return {}; const rows = ok(await sb.from('profiles').select('id,username').in('id', [...new Set(ids)])); return Object.fromEntries(rows.map(r => [r.id, r.username])); };
+  return {
+    demo: false, me: () => me, init: loadMe,
+    onAuth: f => sb.auth.onAuthStateChange(ev => { if (ev === 'INITIAL_SESSION') return; setTimeout(async () => { await loadMe(); f(); }, 0); }),
+    signUp: async (email, pw, username) => { const r = await sb.auth.signUp({ email, password: pw, options: { data: { username }, emailRedirectTo: location.origin + location.pathname, captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); if (r.data.session) await loadMe(); return { needsConfirm: !r.data.session }; },
+    signIn: async (email, pw) => { const r = await sb.auth.signInWithPassword({ email, password: pw, options: { captchaToken: capTok || undefined } }); if (r.error) throw new Error(r.error.message); await loadMe(); },
+    signOut: async () => { await sb.auth.signOut(); me = null; },
+    duels: async st => {
+      let q = sb.from('duels').select(SEL).eq('status', st);
+      q = st === 'active' ? q.order('ends_at') : q.order('ends_at', { ascending: false }).limit(12);
+      const ds = ok(await q), mv = {};
+      if (me && st === 'active' && ds.length) ok(await sb.from('votes').select('duel_id,choice').in('duel_id', ds.map(d => d.id))).forEach(v => { mv[v.duel_id] = v.choice; });
+      return ds.map(d => ({ ...d, ends_at: Date.parse(d.ends_at), mine: mv[d.id] || null }));
+    },
+    vote: async (id, c) => { ok(await sb.from('votes').insert({ duel_id: id, user_id: me.id, choice: c })); },
+    board: async cat => ok(await sb.from('works').select('*').eq('category', cat).order('elo', { ascending: false }).order('wins', { ascending: false })),
+    works: async cat => ok(await sb.from('works').select('id,title').eq('category', cat).order('title')),
+    suggest: async s => { ok(await sb.from('suggestions').insert({ ...s, user_id: me.id })); },
+    mySugg: async () => ok(await sb.from('suggestions').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(30)),
+    pending: async () => { const rows = ok(await sb.from('suggestions').select('*').eq('status', 'pending').order('created_at')); const names = await usernames(rows.map(r => r.user_id)); return rows.map(r => ({ ...r, username: names[r.user_id] || 'üye' })); },
+    approve: async (id, h) => { ok(await sb.rpc('approve_suggestion', { sid: id, hours: h })); },
+    reject: async id => { ok(await sb.from('suggestions').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', id)); },
+    addWork: async w => { ok(await sb.from('works').insert(w)); },
+    addDuel: async (a, b, h, f) => { if (f) ok(await sb.from('duels').update({ featured: false }).eq('featured', true)); ok(await sb.from('duels').insert({ work_a: a, work_b: b, ends_at: new Date(Date.now() + h * HR).toISOString(), featured: f, created_by: me.id })); },
+    closeDuel: async id => { ok(await sb.rpc('admin_close_duel', { did: id })); },
+    track: async vid => { try { await sb.rpc('track_visit', { p_vid: vid }); } catch (e) { } },
+    adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
+    topics: async () => ok(await sb.from('topics').select('*,candidates(*)').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: t.candidates.sort((a, b) => a.sort - b.sort) })),
+    results: async (tid, city) => Object.fromEntries(ok(await sb.rpc('topic_results', { p_topic: tid, p_city: city || null })).map(r => [r.candidate_id, r.votes])),
+    cityWinners: async tid => ok(await sb.rpc('city_winners', { p_topic: tid })),
+    citySummary: async city => ok(await sb.rpc('city_summary', { p_city: city })),
+    myNational: async () => me ? Object.fromEntries(ok(await sb.from('national_votes').select('topic_id,candidate_id,changes,status,city,created_at')).map(v => [v.topic_id, v])) : {},
+    castVote: async (tid, cid) => ok(await sb.rpc('cast_vote', { p_topic: tid, p_candidate: cid })),
+    setCity: async c => { ok(await sb.rpc('set_city', { p_city: c })); await loadMe(); },
+    myDuelVotes: async () => me ? ok(await sb.from('votes').select('choice,created_at,duel:duels(id,status,ends_at,votes_a,votes_b,winner,tournament_id,a:works!duels_work_a_fkey(id,title,category),b:works!duels_work_b_fkey(id,title,category))').eq('user_id', me.id).order('created_at', { ascending: false }).limit(100)) : [],
+    tournaments: async () => {
+      const ts = ok(await sb.from('tournaments').select('*,champion_work:works!tournaments_champion_fkey(id,title,category)').order('created_at', { ascending: false }).limit(10)); if (!ts.length) return [];
+      const ds = ok(await sb.from('duels').select(SEL).in('tournament_id', ts.map(t => t.id)).order('t_round').order('t_slot'));
+      return ts.map(t => ({ ...t, duels: ds.filter(d => d.tournament_id === t.id).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }));
+    },
+    createTournament: async (title, cat, ids, h) => ok(await sb.rpc('create_tournament', { p_title: title, p_category: cat, p_works: ids, p_hours: h })),
+    reasons: async id => ok(await sb.rpc('duel_reasons_list', { p_duel: id })),
+    addReason: async (id, body) => { ok(await sb.rpc('add_reason', { p_duel: id, p_body: body })); },
+    reportReason: async id => { ok(await sb.rpc('report_reason', { p_id: id })); },
+    hideReason: async id => { ok(await sb.rpc('admin_hide_reason', { p_id: id })); },
+    memberNo: async () => me ? ok(await sb.rpc('my_member_no')) : null,
+    myReasonCount: async () => me ? ((await sb.from('duel_reasons').select('id', { count: 'exact', head: true }).eq('user_id', me.id)).count || 0) : 0,
+    missingImages: async () => {
+      const w = ok(await sb.from('works').select('id,title,subtitle,category').is('image_url', null).in('category', Object.keys(KIND)));
+      const c = ok(await sb.from('candidates').select('id,title,subtitle,topics!inner(kind)').is('image_url', null).in('topics.kind', ['movie', 'tv', 'book', 'game', 'food', 'person']));
+      return [...w.map(x => ({ t: 'works', id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] })), ...c.map(x => ({ t: 'candidates', id: x.id, title: x.title, sub: x.subtitle, kind: x.topics.kind }))];
+    },
+    setImage: async (t, id, url, src) => { ok(await sb.from(t).update({ image_url: url, image_source: src }).eq('id', id)); },
+    quarantineGroups: async () => ok(await sb.rpc('quarantine_groups')).map(q => ({ ...q, first_at: Date.parse(q.first_at), last_at: Date.parse(q.last_at) })),
+    resolveQuarantine: async (tid, h, act) => { ok(await sb.rpc('resolve_quarantine', { p_topic: tid, p_ip_hash: h, p_action: act })); },
+    expire: async () => { },
+    sim: () => { }
+  };
+}
+
+/* ---------- Arayüz ---------- */
+let api;
+const ui = { v: 'duello', f: 'all', lb: 'film', mode: 'up', after: null, active: [], closed: [] };
+const msg = (el, t, k) => { el.textContent = t; el.className = 'msg ' + (k || ''); };
+let toastT;
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
+
+const hasImg = w => /^https:\/\//.test(w.image_url || '');
+const zAttr = w => `data-zoom="${esc(w.image_url)}" data-zt="${esc(w.title)}" data-zc="${esc(w.image_source || '')}" aria-label="${esc(w.title)} görselini büyüt"`;
+const thumb = (w, cls) => hasImg(w) ? `<button type="button" class="wt ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"><span class="zi">${ico('zoom')}</span></button>`
+  : `<span class="wt ph ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" aria-hidden="true">${ico(CICON[w.category] || 'other')}</span>`;
+const subHtml = s => String(s).split(' · ').map((p, i) => `<span class="nw">${i ? '· ' : ''}${esc(p)}</span>`).join(' ');
+function media(w, cls) {
+  const img = hasImg(w) ? `<img src="${esc(w.image_url)}" alt="${esc(w.title)}" loading="lazy">` : '';
+  return `<div class="media ${cls || (img && TALL[w.category] ? 'poster' : img ? 'wide' : 'slim')}"><span class="ph" aria-hidden="true">${esc(ini(w.title))}</span>${img}</div>`;
+}
+const ICO_NOTE = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 12.5a2 2 0 1 1-1.5-1.94V3l8-1.5v8.94A2 2 0 1 1 11 8.5V4.3L6 5.3z" fill="currentColor"/></svg>';
+const ICO_QUOTE = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 9.5C2 6.5 3.6 4.4 6.3 3.5l.5 1C5.3 5.2 4.6 6.3 4.5 7.5H7V13H2zm7 0c0-3 1.6-5.1 4.3-6l.5 1c-1.5.7-2.2 1.8-2.3 3H14V13H9z" fill="currentColor"/></svg>';
+const verse = q => String(q).split('\n').filter(l => l.trim()).map(l => `<span class="ln">${esc(l.trim())}</span>`).join('');
+function side(w, k, d, big, im) {
+  const me = d.mine, open = d.status === 'active' && d.ends_at > Date.now();
+  const lab = w.quote_label || (w.category === 'sarki' ? 'Nakarat' : 'Dize'), song = w.category === 'sarki' || /nakarat/i.test(lab);
+  const hl = w.highlights ? `<div class="blk"><span class="bl">${w.category === 'sanatci' ? 'Öne çıkan şarkıları' : 'Öne çıkan eserleri'}</span><ul class="hl">${String(w.highlights).split(' · ').map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  const q = w.quote ? `<figure class="blk q"><figcaption class="bl">${song ? ICO_NOTE : ICO_QUOTE}${esc(lab)}</figcaption><blockquote>${verse(w.quote)}</blockquote></figure>` : '';
+  return `<div class="side s${k}"><div class="tt">${im ? thumb(w) : ''}<div class="ttx"><h3>${esc(w.title)}</h3>${w.subtitle ? `<p class="sub">${subHtml(w.subtitle)}</p>` : ''}</div></div>
+  ${w.description ? `<p class="desc">${esc(w.description)}</p>` : '<span></span>'}<div class="body">${hl}${q}</div>
+  <button class="pick ${me === k ? 'mine' : ''}" data-v="${k}" ${me || !open ? 'disabled' : ''}>${me === k ? 'Seçimin ✓' : 'Bunu seç'}</button></div>`;
+}
+function card(d, big) {
+  const t = d.votes_a + d.votes_b, pa = t ? Math.round(d.votes_a * 100 / t) : 50, im = hasImg(d.a) || hasImg(d.b), tr0 = tourOf(d), open = (ui.whyOpen || {})[d.id];
+  return `<article class="duel ${big ? 'big' : ''}" data-id="${esc(d.id)}"><div class="dh">${tr0 ? `<span class="tag cup">${ico('cup')}${esc(RNAME(tr0.size, d.t_round))}</span>` : ''}<span class="tag">${CATS[d.a.category]}</span><span class="cd" data-end="${+d.ends_at}"></span><span class="cnt">${t.toLocaleString('tr')} oy</span></div>
+  <div class="pair">${side(d.a, 'a', d, big, im)}<span class="vs">VS</span>${side(d.b, 'b', d, big, im)}</div>
+  ${d.mine ? `<div class="res"><div class="bar"><i style="width:${pa}%"></i></div><div class="pc"><span class="x">%${pa} <small>· ${d.votes_a.toLocaleString('tr')} kişi</small></span><span class="y"><small>${d.votes_b.toLocaleString('tr')} kişi ·</small> %${100 - pa}</span></div></div>
+  <div class="acts2"><button class="mini" type="button" data-share="${esc(d.id)}">${ico('share')}Paylaş</button><button class="mini ${open ? 'on' : ''}" type="button" data-why="${esc(d.id)}" aria-expanded="${!!open}">${ico('chat')}Neden seçtiler?</button></div>${open ? `<div class="why">${whyHtml(d)}</div>` : ''}` : '<p class="hint">Oy verince sonuçları görürsün</p>'}</article>`;
+}
+/* ---------- Kupa (turnuva) ---------- */
+const RNAME = (size, round) => { const left = size / 2 ** (round - 1); return left === 2 ? 'Final' : left === 4 ? 'Yarı final' : left === 8 ? 'Çeyrek final' : `Son ${left}`; };
+const tourOf = d => d.tournament_id ? (ui.tours || []).find(x => x.id === d.tournament_id) : null;
+function cupsHtml() {
+  const ts = ui.tours || []; if (!ts.length) return '';
+  return `<h2 class="ph0">Kupalar</h2><div class="cups">${ts.slice(0, 3).map(cupCard).join('')}</div>`;
+}
+function cupCard(t) {
+  const rounds = Math.log2(t.size); let cols = '';
+  for (let r = 1; r <= rounds; r++) {
+    const n = t.size / 2 ** r, items = [];
+    for (let s = 0; s < n; s++) { const d = t.duels.find(x => x.t_round === r && x.t_slot === s); items.push(d ? matchHtml(d) : '<div class="m tbd"><span>Belli değil</span><span>Belli değil</span></div>'); }
+    cols += `<div class="rnd"><h4>${RNAME(t.size, r)}</h4>${items.join('')}</div>`;
+  }
+  const champ = t.champion_work ? `<div class="champ">${ico('cup')}<div><span>Şampiyon</span><b>${esc(t.champion_work.title)}</b></div></div>` : '';
+  const cur = t.duels.filter(d => d.t_round === t.round && d.status === 'active'), end = cur.length ? Math.max(...cur.map(d => d.ends_at)) : 0;
+  return `<div class="cup panel"><div class="cuph"><div><b>${esc(t.title)}</b><span class="mut">${CATS[t.category] || ''} · ${t.size} eser · ${t.status === 'done' ? 'Tamamlandı' : RNAME(t.size, t.round) + ' oylanıyor'}</span></div>${end ? `<span class="cd" data-end="${end}"></span>` : ''}</div>${champ}<div class="bracket">${cols}</div></div>`;
+}
+function matchHtml(d) {
+  const done = d.status === 'closed', mine = (ui.active.find(x => x.id === d.id) || d).mine;
+  const row = (w, k) => `<span class="${done && d.winner === w.id ? 'win' : done ? 'lose' : ''}">${esc(w.title)}${mine === k ? ' ✓' : ''}</span>`;
+  return `<button type="button" class="m ${done ? 'done' : ''}" ${done ? 'disabled' : `data-goto-duel="${esc(d.id)}"`}>${row(d.a, 'a')}${row(d.b, 'b')}</button>`;
+}
+function gotoDuel(id) {
+  if (!document.querySelector(`.duel[data-id="${id}"]`)) { ui.fg = 'all'; ui.f = 'all'; paintKesfet(); }
+  const el = document.querySelector(`.duel[data-id="${id}"]`); if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+/* ---------- Senin için ---------- */
+function formeHtml() {
+  if (!api.me() || !(ui.dv || []).length || ui.fg && ui.fg !== 'all') return '';
+  const cnt = {}; ui.dv.forEach(x => { const c = x.duel?.a?.category; if (c) cnt[c] = (cnt[c] || 0) + 1; });
+  const list = ui.active.filter(d => !d.mine && d.ends_at > Date.now()).sort((x, y) => (cnt[y.a.category] || 0) - (cnt[x.a.category] || 0) || x.ends_at - y.ends_at).slice(0, 3);
+  if (!list.length) return '';
+  return `<div class="forme"><h2 class="ph0 fh">Senin için</h2><p class="mut sm0">En çok oy verdiğin kategorilerden henüz oylamadıkların.</p><div class="fl">${list.map(d => `<button type="button" class="fr" data-goto-duel="${esc(d.id)}"><span class="tag">${CATS[d.a.category]}</span><b>${esc(d.a.title)} <span class="mut">–</span> ${esc(d.b.title)}</b><span class="cd" data-end="${+d.ends_at}"></span></button>`).join('')}</div></div>`;
+}
+/* ---------- "Neden bunu seçtin?" ---------- */
+function whyHtml(d) {
+  const rs = (ui.reasons || {})[d.id], mineR = rs && rs.find(r => r.mine), adm = api.me()?.is_admin;
+  return `<form class="whyf" data-whyf="${esc(d.id)}"><input maxlength="140" placeholder="Neden bunu seçtin? (isteğe bağlı)" value="${esc(mineR?.body || '')}" aria-label="Seçimin için kısa not"><button class="btn sm" type="submit">${mineR ? 'Güncelle' : 'Gönder'}</button></form>`
+    + (!rs ? '<p class="mut sm0">Yükleniyor…</p>' : rs.length ? `<ul class="whyl">${rs.map(r => `<li><i class="wd w${esc(r.choice)}"></i><div><b>@${esc(r.username)}</b> <span class="mut">${esc((r.choice === 'a' ? d.a : d.b).title)} dedi</span><p>${esc(r.body)}</p></div><span class="wact">${r.mine ? '' : `<button class="lnk" type="button" data-report="${esc(r.id)}" data-d="${esc(d.id)}">Bildir</button>`}${adm && !r.mine ? `<button class="lnk" type="button" data-hide="${esc(r.id)}" data-d="${esc(d.id)}">Gizle</button>` : ''}</span></li>`).join('')}</ul>` : '<p class="mut sm0">Henüz not yazılmadı. İlk notu sen yaz.</p>');
+}
+async function loadWhy(id) { ui.reasons = ui.reasons || {}; try { ui.reasons[id] = await api.reasons(id); } catch (e) { ui.reasons[id] = []; toast(tr(e.message)); } const d = ui.active.find(x => x.id === id); if (d) swap(d, false); }
+/* ---------- Paylaşım görseli (1080×1920, hikâye boyutu) ---------- */
+function wrapText(g, text, x, y, maxW, lh, maxLines) {
+  const words = String(text).split(/\s+/); let line = '', lines = [];
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
+  lines.forEach((l, i) => g.fillText(l, x, y + i * lh)); return y + lines.length * lh;
+}
+async function makeShare(o) {
+  try { await Promise.all([document.fonts.load('800 100px "Plus Jakarta Sans"'), document.fonts.load('600 40px Inter')]); } catch (e) { }
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const J = '"Plus Jakarta Sans", Inter, sans-serif', I = 'Inter, sans-serif';
+  g.fillStyle = '#141519'; g.fillRect(0, 0, W, H);
+  const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(20,21,25,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  glow(80, 380, 760, 'rgba(224,83,63,.55)'); glow(W, H - 360, 820, 'rgba(74,99,231,.55)');
+  g.fillStyle = '#e0533f'; g.fillRect(90, 110, 36, 72); g.fillStyle = '#4a63e7'; g.fillRect(126, 110, 36, 72);
+  g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(126, 146, 14, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.font = `800 60px ${J}`; g.textBaseline = 'middle'; g.fillText('İkilem', 186, 148); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#ffcf4a'; g.font = `600 42px ${I}`; let y = wrapText(g, o.kicker, 90, 420, 900, 56, 2);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `600 44px ${I}`; g.fillText('Benim seçimim', 90, y + 70);
+  g.fillStyle = '#fff'; g.font = `800 112px ${J}`; y = wrapText(g, o.choice, 90, y + 200, 900, 120, 3);
+  if (o.other) { g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `500 46px ${I}`; y = wrapText(g, 'karşısında: ' + o.other, 90, y + 30, 900, 60, 2); }
+  y = Math.max(y + 110, 1180);
+  if (o.bar) {
+    const [pa, pb] = o.bar; g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(90, y, 900, 30);
+    g.fillStyle = '#e0533f'; g.fillRect(90, y, 900 * pa / 100, 30); g.fillStyle = '#4a63e7'; g.fillRect(90 + 900 * pa / 100, y, 900 * pb / 100, 30);
+    g.font = `800 72px ${J}`; g.fillStyle = '#ff8473'; g.fillText('%' + pa, 90, y + 120); g.fillStyle = '#8d9cff'; const tb = '%' + pb; g.fillText(tb, 990 - g.measureText(tb).width, y + 120); y += 170;
+  }
+  g.fillStyle = '#fff'; g.font = `600 46px ${I}`; if (o.stat) y = wrapText(g, o.stat, 90, y + 40, 900, 60, 2);
+  g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `500 38px ${I}`; if (o.sub) wrapText(g, o.sub, 90, y + 30, 900, 52, 2);
+  g.fillStyle = '#fff'; g.font = `800 64px ${J}`; g.fillText('Sen hangisini seçerdin?', 90, H - 230);
+  g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `500 40px ${I}`; g.fillText(o.url, 90, H - 160);
+  return c;
+}
+async function openShare(o) {
+  const c = await makeShare(o), url = c.toDataURL('image/png');
+  $('#shimg').src = url; $('#shdl').href = url; ui.shareCanvas = c; ui.shareText = o.text;
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], 'x.png', { type: 'image/png' })] })); } catch (e) { }
+  $('#shgo').hidden = !can;
+  $('#shnote').textContent = can ? 'Paylaş butonuyla Instagram hikâyene ya da mesajlara gönderebilirsin.' : 'Görsele basılı tutarak kaydedebilir ya da paylaşabilirsin.';
+  $('#shov').classList.add('on');
+}
+const siteUrl = () => (location.protocol.startsWith('http') && !/claude\.ai|claudeusercontent/.test(location.host) ? location.host + location.pathname.replace(/index\.html$/, '') : 'İkilem').replace(/\/$/, '');
+function shareDuel(id) {
+  const d = ui.active.find(x => x.id === id); if (!d || !d.mine) return;
+  const t = d.votes_a + d.votes_b, pa = t ? Math.round(d.votes_a * 100 / t) : 50, me = d.mine === 'a' ? d.a : d.b, ot = d.mine === 'a' ? d.b : d.a, same = d.mine === 'a' ? pa : 100 - pa, tr0 = tourOf(d);
+  openShare({ kicker: (tr0 ? tr0.title + ' · ' + RNAME(tr0.size, d.t_round) : CATS[d.a.category] + ' düellosu'), choice: me.title, other: ot.title, bar: d.mine === 'a' ? [pa, 100 - pa] : [100 - pa, pa], stat: `Benimle aynı fikirde olanlar: %${same}`, sub: `${t.toLocaleString('tr')} kişi oy verdi`, url: siteUrl(), text: `${me.title} mi ${ot.title} mı? Ben ${me.title} dedim. Sen hangisini seçerdin?` });
+}
+async function shareNat(tid) {
+  const t = (ui.topics || []).find(x => x.id === tid), my = (ui.mineNat || {})[tid]; if (!t || !my) return;
+  const k = t.candidates.find(c => c.id === my.candidate_id), r = await api.results(t.id), tot = sum(r);
+  const order = [...t.candidates].sort((a, b) => (r[b.id] || 0) - (r[a.id] || 0)), rank = order.findIndex(c => c.id === k.id) + 1;
+  openShare({ kicker: t.title, choice: k.title, other: null, bar: null, stat: tot ? `Türkiye genelinde ${rank}. sırada · %${pct(r[k.id] || 0, tot)}` : 'İlk oylardan biri benden', sub: api.me()?.city ? `${cityName(api.me().city)} adına oy verdim` : '', url: siteUrl(), text: `${t.title}: benim seçimim ${k.title}. Seninki ne?` });
+}
+function dRow(d) {
+  const sc = `${d.votes_a.toLocaleString('tr')}–${d.votes_b.toLocaleString('tr')}`;
+  if (!d.winner) return `<div class="drow"><span class="tag">${CATS[d.a.category]}</span><div><b>${esc(d.a.title)}</b> <span class="mut">ile</span> <b>${esc(d.b.title)}</b> <span class="mut">berabere kaldı</span></div><div class="num">${sc}</div></div>`;
+  const t = d.votes_a + d.votes_b, aw = d.winner === d.a.id, W = aw ? d.a : d.b, L = aw ? d.b : d.a, wp = pct(aw ? d.votes_a : d.votes_b, t);
+  return `<div class="drow"><span class="tag">${CATS[d.a.category]}</span><div><b>${esc(W.title)}</b> <span class="mut">kazandı · rakip: ${esc(L.title)}</span></div><div class="num"><b>%${wp}</b> <span class="mut">· ${sc} ·</span> <span class="up">+${esc(d.elo_change ?? 0)} puan</span></div></div>`;
+}
+const ST = { pending: 'Bekliyor', approved: 'Yayında', rejected: 'Reddedildi' };
+function pRow(p, admin) {
+  return `<div class="prow"><span class="tag">${CATS[p.category]}</span><div><b>${esc(p.a_title)}</b> <span class="mut">vs</span> <b>${esc(p.b_title)}</b>${admin ? ` <span class="mut">· @${esc(p.username)}</span>` : ''}</div>
+  ${admin ? `<div class="acts"><button class="btn sm" data-ok="${esc(p.id)}">Onayla</button><button class="btn ghost sm" data-no="${esc(p.id)}">Reddet</button></div>` : `<span class="st st-${esc(p.status)}">${ST[p.status] || esc(p.status)}</span>`}</div>`;
+}
+
+async function rKesfet() { const [a, c, tours, dv] = await Promise.all([api.duels('active'), api.duels('closed'), api.tournaments(), api.me() ? api.myDuelVotes() : Promise.resolve([])]); ui.active = a; ui.closed = c; ui.tours = tours; ui.dv = dv; paintKesfet(); }
+function paintKesfet() {
+  const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
+  const act = ui.active.filter(inF), f = act.find(d => d.featured) || act[0];
+  $('#chips').innerHTML = filterHtml([{ k: 'all', l: 'Tümü' }, ...GROUPS.filter(g => g.cats.length)], ui.fg || 'all', grp ? grp.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })) : [], ui.f);
+  $('#feat').innerHTML = f ? `<h2 class="ph0 fh">${f.featured ? 'Günün düellosu' : 'Öne çıkan düello'}</h2>` + card(f, true) : '<p class="empty">Bu kategoride şu an açık düello yok.</p>';
+  $('#forme').innerHTML = formeHtml();
+  const cupsVis = !grp || (ui.tours || []).some(t => grp.cats.includes(t.category));
+  $('#cups').innerHTML = cupsVis ? cupsHtml() : '';
+  $('#live').innerHTML = act.filter(d => d !== f).map(d => card(d, false)).join('') || '<p class="empty">Başka açık düello yok.</p>';
+  $('#done').innerHTML = ui.closed.filter(inF).map(dRow).join('') || '<p class="empty">Henüz sonuçlanan düello yok.</p>';
+  cdUpd();
+}
+async function rLider() {
+  const lg = gOfCat(ui.lb) || GROUPS[0];
+  $('#tabs').innerHTML = filterHtml(GROUPS.filter(g => g.cats.length), lg.k, lg.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })), ui.lb);
+  const ws = await api.board(ui.lb);
+  if (!ws.length) { $('#lb').innerHTML = '<li class="empty">Bu kategoride henüz eser yok.</li>'; return; }
+  const mx = ws[0].elo, mn = ws[ws.length - 1].elo;
+  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b>${esc(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
+}
+/* ---------- Profil: seri, uyum, rozetler ---------- */
+async function profStats(me, ts, mine, dv) {
+  const [no, rc] = await Promise.all([api.memberNo().catch(() => null), api.myReasonCount().catch(() => 0)]);
+  const dk = t => { const x = new Date(t); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };
+  const days = new Set([...dv.map(x => x.created_at), ...Object.values(mine).map(v => v.created_at)].filter(Boolean).map(dk));
+  let cur = 0; { const d = new Date(); if (!days.has(dk(d))) d.setDate(d.getDate() - 1); while (days.has(dk(d))) { cur++; d.setDate(d.getDate() - 1); } }
+  let best = 0; { let run = 0, prev = null; [...days].map(s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }).sort((x, y) => x - y).forEach(t => { run = prev !== null && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; }); }
+  // Uyum: seçimin çoğunlukla (Türkiye'nin ya da şehrinin birincisiyle / düellonun önde gidenle) aynı mı
+  const lead = o => { let b = null; for (const k in o) if (o[k] > 0 && (b === null || o[k] > o[b])) b = k; return b === null ? null : Number(b); };
+  const voted = ts.filter(t => mine[t.id]);
+  const rs = await Promise.all(voted.map(t => Promise.all([api.results(t.id), me.city ? api.results(t.id, me.city) : Promise.resolve(null)])));
+  let agT = 0, nT = 0, agC = 0, nC = 0;
+  voted.forEach((t, i) => { const my = mine[t.id].candidate_id, ln = lead(rs[i][0]), lc2 = rs[i][1] ? lead(rs[i][1]) : null; if (ln !== null) { nT++; if (ln === my) agT++; } if (lc2 !== null) { nC++; if (lc2 === my) agC++; } });
+  let wins = 0, cupV = 0; const cat = {};
+  dv.forEach(x => {
+    const d = x.duel; if (!d) return; const g = gOfCat(d.a.category)?.k; if (g) cat[g] = (cat[g] || 0) + 1; if (d.tournament_id) cupV++;
+    let side = null; if (d.status === 'closed') { if (d.winner) side = d.winner === d.a.id ? 'a' : 'b'; } else if (d.votes_a !== d.votes_b) side = d.votes_a > d.votes_b ? 'a' : 'b';
+    if (side) { nT++; if (side === x.choice) agT++; } if (d.status === 'closed' && side === x.choice) wins++;
+  });
+  const total = dv.length + voted.length, P = (v, n) => `${Math.min(v, n)}/${n}`;
+  const B = [
+    ['İlk adım', 'İlk oyunu ver.', total >= 1, P(total, 1)], ['Meraklı', '10 düelloda oy ver.', dv.length >= 10, P(dv.length, 10)],
+    ['Tutkulu', '50 düelloda oy ver.', dv.length >= 50, P(dv.length, 50)], ["Türkiye'nin sesi", 'Bütün Türkiye konularında oy ver.', voted.length >= ts.length && ts.length > 0, P(voted.length, ts.length)],
+    ['Kâhin', 'Seçtiğin taraf 5 düelloda kazansın.', wins >= 5, P(wins, 5)], ['Sinefil', 'Film ve dizi düellolarında 10 oy ver.', (cat.ekran || 0) >= 10, P(cat.ekran || 0, 10)],
+    ['Kitap kurdu', 'Edebiyat düellolarında 5 oy ver.', (cat.edebiyat || 0) >= 5, P(cat.edebiyat || 0, 5)], ['Meloman', 'Müzik düellolarında 5 oy ver.', (cat.muzik || 0) >= 5, P(cat.muzik || 0, 5)],
+    ['Oyuncu', 'Oyun düellolarında 5 oy ver.', (cat.oyun || 0) >= 5, P(cat.oyun || 0, 5)], ['Kupa takipçisi', 'Bir kupa düellosunda oy ver.', cupV >= 1, P(cupV, 1)],
+    ['Yorumcu', 'Bir düelloya not yaz.', rc >= 1, P(rc, 1)], ['3 günlük seri', '3 gün üst üste oy ver.', best >= 3, P(best, 3)],
+    ['Haftalık seri', '7 gün üst üste oy ver.', best >= 7, P(best, 7)], ['Aylık seri', '30 gün üst üste oy ver.', best >= 30, P(best, 30)],
+    ['Öncü', 'İlk 100 üyeden biri ol.', !!no && no <= 100, no ? `${no}. üye` : '']
+  ];
+  const earned = B.filter(b => b[2]).length, city = me.city ? cityName(me.city) : null;
+  $('#pstats').innerHTML = `<div class="stats">
+    <div class="stat"><span class="sk">${ico('flame')}Seri</span><b>${cur} gün</b><span class="mut">En uzun seri: ${best} gün</span></div>
+    <div class="stat"><span class="sk">Türkiye ile uyum</span><b>${nT ? '%' + pct(agT, nT) : '–'}</b><span class="mut">${nT ? `Çoğunlukla aynı: ${agT} / ${nT} seçim` : 'Oy verdikçe hesaplanır'}</span></div>
+    <div class="stat"><span class="sk">${city ? esc(city) + ' ile uyum' : 'Şehrinle uyum'}</span><b>${nC ? '%' + pct(agC, nC) : '–'}</b><span class="mut">${nC ? `Çoğunlukla aynı: ${agC} / ${nC} konu` : city ? 'Türkiye sekmesinde oy verdikçe hesaplanır' : 'Şehrini seçince hesaplanır'}</span></div>
+  </div>
+  <h2>Rozetler <span class="mut cnt2">${earned} / ${B.length}</span></h2>
+  <div class="badges">${B.map(b => `<div class="badge ${b[2] ? 'got' : ''}"><span class="bi">${ico('medal')}</span><div><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div><em>${b[2] ? 'Kazanıldı' : esc(b[3])}</em></div>`).join('')}</div>`;
+}
+async function rProfil() {
+  const me = api.me();
+  $('#pacts').innerHTML = me ? `<button class="btn ghost sm" type="button" data-act="city">${me.city ? 'Şehrini değiştir' : 'Şehrini seç'}</button><button class="btn ghost sm" type="button" id="logout">Çıkış yap</button>`
+    : '<button class="btn ghost sm" type="button" id="loginBtn2">Giriş yap</button><button class="btn sm" type="button" data-act="signup">Üye ol</button>';
+  $('#ptitle').textContent = me ? '@' + me.username : 'Profil';
+  if (!me) {
+    $('#plead').textContent = 'Oylarını takip etmek ve düello önermek için giriş yap.';
+    ['#pnat', '#pduel', '#mine'].forEach(s => { $(s).innerHTML = '<p class="empty">Giriş yaptığında burada görünecek.</p>'; });
+    $('#pstats').innerHTML = '';
+    return;
+  }
+  const [ts, mine, dv, sg] = await Promise.all([getTopics(), api.myNational(), api.myDuelVotes(), api.mySugg()]);
+  const nCount = Object.keys(mine).length;
+  $('#plead').textContent = `${me.city ? cityName(me.city) : 'Şehir seçilmedi'} · ${dv.length} düello oyu · ${nCount}/${ts.length} Türkiye oyu`;
+  const voted = ts.filter(t => mine[t.id]), todo = ts.filter(t => !mine[t.id]);
+  $('#pnat').innerHTML = (voted.map(t => {
+    const v = mine[t.id], k = t.candidates.find(c => c.id === v.candidate_id);
+    const st = v.status === 'quarantine' ? 'İncelemede' : v.changes ? 'Kesin' : 'Değiştirilebilir';
+    return `<a class="nrow" href="#turkiye" data-goto="${esc(t.slug)}"><span class="tag">${esc(SHORT[t.slug] || t.title)}</span><b class="pick2"><i style="background:${esc(k?.color || '#888')}"></i>${esc(k?.title || '')}</b><span class="st ${v.changes ? 'st-approved' : 'st-pending'}">${st}</span></a>`;
+  }).join('') || '<p class="empty">Henüz hiçbir konuda oy vermedin.</p>')
+    + (todo.length ? `<div class="todo-wrap"><p class="mut sm0 mt">Oy vermediğin konular</p><div class="todo">${todo.map(t => `<a href="#turkiye" data-goto="${esc(t.slug)}">${ico(t.kind)}${esc(SHORT[t.slug] || t.title)}</a>`).join('')}</div></div>` : '');
+  $('#pduel').innerHTML = dv.map(x => {
+    const d = x.duel; if (!d) return '';
+    const mineW = x.choice === 'a' ? d.a : d.b, t = d.votes_a + d.votes_b, my = x.choice === 'a' ? d.votes_a : d.votes_b;
+    const res = d.status === 'active' ? `Devam ediyor · %${pct(my, t)}` : !d.winner ? 'Berabere' : d.winner === mineW.id ? 'Seçtiğin kazandı' : 'Seçtiğin kaybetti';
+    const cls = d.status === 'active' ? 'st-pending' : !d.winner ? '' : d.winner === mineW.id ? 'st-approved' : 'st-rejected';
+    return `<div class="prow"><span class="tag">${CATS[d.a.category] || ''}</span><div><span class="mut">Seçimin:</span> <b>${esc(mineW.title)}</b> <span class="mut nw2">· ${esc(d.a.title)} – ${esc(d.b.title)}</span></div><span class="st ${cls}">${res}</span></div>`;
+  }).join('') || '<p class="empty">Henüz düelloda oy vermedin. Düello sekmesinden başlayabilirsin.</p>';
+  $('#mine').innerHTML = sg.length ? sg.map(p => pRow(p, false)).join('') : '<p class="empty">Henüz öneri göndermedin.</p>';
+  await profStats(me, ts, mine, dv);
+}
+async function fillDuelSel() {
+  const ws = await api.works($('#dcat').value), a = $('#da').value, b = $('#db').value;
+  const o = '<option value="">Seç…</option>' + ws.map(w => `<option value="${esc(w.id)}">${esc(w.title)}</option>`).join('');
+  $('#da').innerHTML = o; $('#db').innerHTML = o; $('#da').value = a; $('#db').value = b;
+}
+async function fillTList() {
+  const ws = await api.board($('#tcat').value), n = +$('#tsize').value;
+  $('#tlist').innerHTML = ws.map((w, i) => `<label class="ck2"><input type="checkbox" value="${esc(w.id)}" ${i < n ? 'checked' : ''}><span>${esc(w.title)}</span><em>${esc(w.elo)}</em></label>`).join('') || '<p class="empty">Bu kategoride eser yok.</p>';
+  updTCount();
+}
+function updTCount() { const n = document.querySelectorAll('#tlist input:checked').length, need = +$('#tsize').value; $('#tcount').textContent = `${n} / ${need} seçildi`; }
+async function rStats() {
+  const el = $('#astats'); if (!el) return;
+  let s; try { s = await api.adminStats(); } catch (e) { el.innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; }
+  const n = x => Number(x || 0).toLocaleString('tr'), tile = (k, v, sub, ic) => `<div class="stt"><span class="sk">${ic ? ico(ic) : ''}${k}</span><b>${n(v)}</b>${sub ? `<span class="mut">${sub}</span>` : ''}</div>`;
+  const dl = s.daily || [], mx = Math.max(1, ...dl.map(d => Math.max(+d.visitors, +d.duel_votes + +d.nat_votes)));
+  const days = dl.map(d => { const v = +d.visitors, o = +d.duel_votes + +d.nat_votes, dt = new Date(d.day + 'T12:00:00'); return `<div class="dc" title="${dt.toLocaleDateString('tr', { day: 'numeric', month: 'long' })}: ${v} ziyaretçi, ${o} oy, ${d.signups} yeni üye"><div class="bars"><i class="bv" style="height:${v / mx * 100}%"></i><i class="bo" style="height:${o / mx * 100}%"></i></div><span>${dt.getDate()}</span></div>`; }).join('');
+  const td = (s.top_duels || []).map(d => { const t = d.votes_a + d.votes_b, p = t ? Math.round(d.votes_a * 100 / t) : 50; return `<li><span class="tag">${CATS[d.category] || ''}</span><div><b>${esc(d.a)}</b> <span class="mut">–</span> <b>${esc(d.b)}</b><span class="mut sm1">${t ? `%${p} – %${100 - p} · ${n(t)} oy` : 'Henüz oy yok'} · <span data-end="${+d.ends_at}"></span></span></div></li>`; }).join('');
+  const tp = (s.topics || []).map(t => `<li><div><b>${esc(t.title)}</b><span class="mut sm1">${t.leader ? `Önde: ${esc(t.leader)} (${n(t.leader_votes)} oy)` : 'Henüz oy yok'}</span></div><em>${n(t.total)} oy</em></li>`).join('');
+  el.innerHTML = `<div class="sth"><h2 class="ph0">Güncel durum</h2><button class="btn ghost sm" id="stRef" type="button">Yenile</button></div>
+  <div class="stg">${tile('Bugün ziyaretçi', s.visitors_today, `7 gün: ${n(s.visitors_7d)} · 30 gün: ${n(s.visitors_30d)}`, 'eye')}${tile('Üyeler', s.users_total, `Bugün +${n(s.users_today)}`, 'person')}${tile('Düello oyları', s.duel_votes_total, `Bugün ${n(s.duel_votes_today)}`, 'cup')}${tile('Türkiye oyları', s.nat_votes_total, `Bugün ${n(s.nat_votes_today)}`, 'pin')}${tile('Açık düello', s.active_duels, `24 saatte biten: ${n(s.ending_24h)}`)}${tile('Süren kupa', s.open_cups)}${tile('Bekleyen öneri', s.pending_sugg)}${tile('İncelemedeki oy', s.quarantine)}${tile('Yazılan not', s.reasons)}</div>
+  <div class="panel chart"><div class="sth"><h3>Son 14 gün</h3><span class="lg"><i class="bv"></i>Ziyaretçi <i class="bo"></i>Oy</span></div><div class="days">${days}</div></div>
+  <div class="cols2"><div class="panel"><h3>En çok oy alan açık düellolar</h3><ol class="tl">${td || '<p class="empty">Açık düello yok.</p>'}</ol></div>
+  <div class="panel"><h3>Türkiye konuları</h3><ul class="tl tp">${tp || '<p class="empty">Konu yok.</p>'}</ul></div></div>`;
+  cdUpd();
+}
+async function rAdmin() {
+  const adm = !!api.me()?.is_admin; $('#adm-lock').hidden = adm; $('#adm-body').hidden = !adm; if (!adm) return;
+  await rStats();
+  await fillDuelSel();
+  if (!$('#tlist').children.length) await fillTList();
+  $('#imgstat').textContent = imgStatus(); $('#ktmdb').value = akey('tmdb'); $('#krawg').value = akey('rawg');
+  await rQuar();
+  const [pend, act] = await Promise.all([api.pending(), api.duels('active')]);
+  $('#pend').innerHTML = pend.map(p => pRow(p, true)).join('') || '<p class="empty">Onay bekleyen öneri yok.</p>';
+  $('#act').innerHTML = act.map(d => `<div class="prow"><span class="tag">${CATS[d.a.category]}</span><div><b>${esc(d.a.title)}</b> <span class="mut">vs</span> <b>${esc(d.b.title)}</b> <span class="mut">· ${d.votes_a + d.votes_b} oy · <span data-end="${+d.ends_at}"></span></span></div><button class="btn ghost sm" data-endnow="${esc(d.id)}">Şimdi bitir</button></div>`).join('') || '<p class="empty">Açık düello yok.</p>';
+}
+function renderUser() {
+  const me = api.me(), r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  $('#ubox').innerHTML = (api.demo ? '<span class="demo">Önizleme</span>' : '') + `<button class="tbtn" id="themeBtn" type="button" aria-label="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}" title="${dark ? 'Açık tema' : 'Koyu tema'}">${ico(dark ? 'sun' : 'moon')}</button>` + (me ? `<a class="who" href="#profil">@${esc(me.username)}</a>` : '<button class="btn ghost sm" id="loginBtn" type="button">Giriş yap</button><button class="btn sm" id="signupBtn" type="button">Üye ol</button>');
+}
+async function render() {
+  renderUser();
+  try { await ({ duello: rKesfet, turkiye: rSehirler, liderler: rLider, profil: rProfil, yonetim: rAdmin })[ui.v](); } catch (e) { toast(tr(e.message)); }
+  cdUpd();
+}
+function cdUpd() {
+  const now = Date.now(); let exp = false;
+  document.querySelectorAll('[data-end]').forEach(e => { const ms = +e.dataset.end - now; e.textContent = fmt(ms); e.classList.toggle('soon', ms > 0 && ms < HR); if (ms <= 0) exp = true; });
+  return exp;
+}
+function swap(d, anim) {
+  const el = document.querySelector(`.duel[data-id="${d.id}"]`); if (!el) return;
+  el.outerHTML = card(d, el.classList.contains('big')); cdUpd();
+  if (anim) { const b = document.querySelector(`.duel[data-id="${d.id}"] .bar i`); if (b) { const w = b.style.width; b.style.width = '50%'; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = w; })); } }
+}
+async function vote(id, c) {
+  const d = ui.active.find(x => x.id === id); if (!d || d.mine) return;
+  if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
+  d.mine = c; d['votes_' + c]++; swap(d, true);
+  try { await api.vote(id, c); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() }); const f = $('#forme'); if (f) f.innerHTML = formeHtml(); } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
+}
+function route() {
+  const h = location.hash.slice(1); ui.confirm = null;
+  if (h.startsWith('konu-')) { ui.v = 'turkiye'; ui.topicSlug = h.slice(5); }
+  else if (h === 'sehirler') ui.v = 'turkiye';
+  else if (h === 'kesfet') ui.v = 'duello';
+  else if (h === 'oner') { ui.v = 'profil'; ui.openOner = true; }
+  else ui.v = VIEWS.includes(h) ? h : 'duello';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + ui.v));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + ui.v));
+  render().then(() => { if (ui.openOner) { ui.openOner = false; $('#onerp').scrollIntoView({ block: 'start' }); } }); window.scrollTo(0, 0);
+}
+
+/* ---------- Türkiye ve Şehirler ---------- */
+const MAP = window.IKILEM_MAP;
+const cityName = c => MAP.names[c - 1] || '';
+const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Oyun', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', yemek: 'Yemek', tatli: 'Tatlı' };
+const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
+const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
+async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }
+function mapSvg(win, byId, sel) {
+  const ent = Object.entries(MAP.paths).sort((x, y) => (+x[0] === sel) - (+y[0] === sel));
+  return `<svg viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="Türkiye il haritası">${ent.map(([c, d]) => {
+    const w = win[c], k = w && byId[w.candidate_id];
+    const t = cityName(+c) + (k ? ` · ${k.title} %${pct(w.votes, w.total)} (${w.votes}/${w.total} oy)` : ' · henüz oy yok');
+    return `<path d="${d}" data-c="${c}" data-t="${esc(t)}" class="${k ? '' : 'empty'}${+c === sel ? ' sel' : ''}"${k ? ` fill="${esc(k.color)}"` : ''}><title>${esc(t)}</title></path>`;
+  }).join('')}</svg>`;
+}
+function cityBar(sel) {
+  const me = api.me(), el = $(sel); if (!el) return;
+  el.hidden = !me; el.innerHTML = !me ? ''
+    : me.city ? `<span>Şehrin: <b>${esc(cityName(me.city))}</b></span><button class="btn ghost sm" type="button" data-act="city">Değiştir</button>`
+    : '<button class="btn sm" type="button" data-act="city">Şehrini seç</button>';
+}
+const cityOpts = sel => '<option value="0">Türkiye geneli</option>' + MAP.names.map((n, i) => [n, i + 1]).sort((x, y) => x[0].localeCompare(y[0], 'tr')).map(([n, i]) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+async function rSehirler() {
+  cityBar('#citybar');
+  const ts = await getTopics(); if (!ts.length) { $('#rankp').innerHTML = '<p class="empty">Henüz açık konu yok.</p>'; return; }
+  if (ui.topicSlug) { const t0 = ts.find(t => t.slug === ui.topicSlug); if (t0) ui.st = t0.id; ui.topicSlug = null; }
+  if (!ts.some(t => t.id === ui.st)) ui.st = ts[0].id;
+  if (ui.city == null) ui.city = 0;
+  const cur = ts.find(x => x.id === ui.st), tg = gOfTopic(cur.slug), tgs = GROUPS.filter(g => ts.some(x => g.tp.includes(x.slug)));
+  $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
+  const t = ts.find(x => x.id === ui.st);
+  const [win, mine] = await Promise.all([api.cityWinners(t.id), api.myNational()]);
+  ui.mineNat = mine;
+  const W = Object.fromEntries(win.map(w => [w.city, w])), byId = Object.fromEntries(t.candidates.map(c => [c.id, c]));
+  $('#smap').innerHTML = mapSvg(W, byId, ui.city);
+  const wonBy = {}; win.forEach(w => { wonBy[w.candidate_id] = (wonBy[w.candidate_id] || 0) + 1; });
+  $('#slegend').innerHTML = win.length ? [...t.candidates].filter(c => wonBy[c.id]).sort((a, b) => wonBy[b.id] - wonBy[a.id]).map(c => `<span><i style="background:${esc(c.color)}"></i>${esc(c.title)} <em>${wonBy[c.id]} ilde birinci</em></span>`).join('') : '';
+  $('#smapnote').textContent = win.length ? `${win.length} ilde sayılan oy var. Bir ile dokununca o ilin sıralaması açılır.` : 'Bu konuda henüz sayılan oy yok. Oylar geldikçe iller birincinin rengine boyanır.';
+  await rankPanel(t);
+}
+async function rankPanel(t) {
+  const c = ui.city || 0, me = api.me(), my = (ui.mineNat || {})[t.id];
+  const [r, sm] = await Promise.all([api.results(t.id, c || null), c ? api.citySummary(c) : Promise.resolve(null)]);
+  const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < 24 * HR;
+  const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
+    : (my ? (my.changes ? 'Tercihini bir kez değiştirdin, artık kesinleşti.' : 'Tercihini bir kez değiştirebilirsin.') : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 24 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
+  const all = [...t.candidates].sort((a, b) => (r[b.id] || 0) - (r[a.id] || 0) || a.sort - b.sort);
+  ui.showAll = ui.showAll || {};
+  const open = ui.showAll[t.id] || all.length <= 10, myC = my && all.find(k => k.id === my.candidate_id);
+  const list = open ? all : all.slice(0, 10).concat(myC && all.indexOf(myC) >= 10 ? [myC] : []);
+  const rows = list.map(k => {
+    const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= 1, conf = ui.confirm === `${t.id}:${k.id}`;
+    const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
+    return `<li class="cand ${mineC ? 'me' : ''}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
+    <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
+    <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div></li>`;
+  }).join('');
+  const others = sm ? (await getTopics()).filter(x => x.id !== t.id).map(x => {
+    const s = sm.find(y => y.topic_id === x.id), k = s && x.candidates.find(y => y.id === s.candidate_id);
+    return `<div class="crow"><span class="k">${esc(SHORT[x.slug] || x.title)}</span><b>${k ? `<i style="background:${esc(k.color)}"></i><span>${esc(k.title)}</span>` : '<span class="mut">Henüz oy yok</span>'}</b><span class="p">${s ? `%${pct(s.votes, s.total)}` : ''}</span></div>`;
+  }).join('') : '';
+  $('#rankp').innerHTML = `<label class="cpick" for="cpick">Kapsam<select id="cpick">${cityOpts(c)}</select></label>
+  <h2 class="rt">${c ? esc(cityName(c)) : 'Türkiye geneli'}</h2><p class="mut sm0">${esc(t.title)} · ${tot.toLocaleString('tr')} oy</p>
+  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}<ol class="cands">${rows}</ol>${open ? '' : `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>`}
+  ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
+}
+const conf2 = t => ui.confirm && ui.confirm.startsWith(t.id + ':') ? ' Değiştirmek için aynı butona bir kez daha bas; bu son hakkın.' : '';
+async function natVote(tid, cid) {
+  const me = api.me();
+  if (!me) { ui.after = () => natVote(tid, cid); openAuth('up'); return; }
+  if (!me.city) { ui.afterCity = () => natVote(tid, cid); openCity(); return; }
+  const my = (ui.mineNat || {})[tid], key = `${tid}:${cid}`;
+  if (my && ui.confirm !== key) { ui.confirm = key; await rSehirler(); return; }
+  ui.confirm = null;
+  try { await api.castVote(tid, cid); toast(my ? 'Tercihin değiştirildi. Bu konudaki oyun artık kesin.' : 'Oy verildi.'); } catch (e) { toast(tr(e.message)); }
+  await rSehirler();
+}
+function openCity() {
+  const me = api.me(), o = MAP.names.map((n, i) => [n, i + 1]).sort((a, b) => a[0].localeCompare(b[0], 'tr'));
+  $('#csel').innerHTML = '<option value="">Seç…</option>' + o.map(([n, i]) => `<option value="${i}">${esc(n)}</option>`).join('');
+  $('#csel').value = me?.city || ''; msg($('#cmsg'), ''); $('#cov').classList.add('on'); setTimeout(() => $('#csel').focus(), 30);
+}
+function closeCity() { $('#cov').classList.remove('on'); ui.afterCity = null; }
+async function rQuar() {
+  const [qs, ts] = await Promise.all([api.quarantineGroups(), getTopics()]);
+  const tn = id => { const t = ts.find(x => x.id === id); return t ? SHORT[t.slug] || t.title : 'Konu'; }, cn = (tid, cid) => ts.find(x => x.id === tid)?.candidates.find(c => c.id === cid)?.title || '';
+  const tm = d => new Date(d).toLocaleString('tr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('#quar').innerHTML = qs.map(q => `<div class="qrow"><div><b>${esc(tn(q.topic_id))}</b> · ${esc(q.votes)} oy · ağ ${esc(String(q.ip_hash || 'bilinmiyor').slice(0, 6))}<br><span class="mut">${tm(q.first_at)} – ${tm(q.last_at)} · çoğunluğu ${esc(cn(q.topic_id, q.top_candidate))}</span></div>
+  <div class="acts"><button class="btn sm" data-qok="${esc(q.topic_id)}" data-qh="${esc(q.ip_hash ?? '')}">Say</button><button class="btn ghost sm" data-qno="${esc(q.topic_id)}" data-qh="${esc(q.ip_hash ?? '')}">İptal et</button></div></div>`).join('') || '<p class="empty">Karantinada oy yok.</p>';
+}
+/* Bot koruması (Cloudflare Turnstile): config.js içinde turnstile anahtarı varsa açılır */
+function captcha() {
+  if (!CFG.turnstile || api.demo) return;
+  const draw = () => { if (capId !== null) { window.turnstile.reset(capId); capTok = null; return; } capId = window.turnstile.render('#captcha', { sitekey: CFG.turnstile, callback: t => { capTok = t; }, 'expired-callback': () => { capTok = null; } }); };
+  if (window.turnstile) draw(); else { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.onload = draw; document.head.appendChild(s); }
+}
+/* ---------- Görsel bulma ----------
+   Film/dizi: TMDB (config.tmdb anahtarı), kitap: Open Library, oyun: RAWG (config.rawg anahtarı), yemek: Wikipedia serbest görselleri.
+   Kişiler (şair, müzisyen) için otomatik fotoğraf aranmaz. */
+const akey = n => { try { return localStorage.getItem('ikilem-' + n) || ''; } catch (e) { return ''; } };
+/* Wikipedia/Commons: yalnızca serbest lisanslı görseller; yazar ve lisans bilgisi atıf olarak saklanır */
+async function wikiFree(j, q) {
+  const r = await j(`https://tr.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q}&gsrlimit=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=480&pilicense=free`);
+  const p = Object.values(r.query?.pages || {})[0]; if (!p?.thumbnail?.source || !p.pageimage) return null;
+  const m = await j(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&titles=${encodeURIComponent('File:' + p.pageimage)}&prop=imageinfo&iiprop=extmetadata`);
+  const md = Object.values(m.query?.pages || {})[0]?.imageinfo?.[0]?.extmetadata; if (!md) return null;
+  const lic = (md.LicenseShortName?.value || '').trim();
+  if (!/public domain|kamu malı|^cc|pd/i.test(lic)) return null;
+  const by = (md.Artist?.value || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return { url: p.thumbnail.source, src: `Fotoğraf: ${by || 'bilinmiyor'} · ${lic} · Wikimedia Commons`.slice(0, 200) };
+}
+async function findImage(kind, title, sub) {
+  const j = async u => { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  const yr = (String(sub || '').match(/(18|19|20)\d\d/) || [])[0], q = encodeURIComponent(title);
+  if ((kind === 'movie' || kind === 'tv') && akey('tmdb')) {
+    const r = await j(`https://api.themoviedb.org/3/search/${kind}?api_key=${encodeURIComponent(akey('tmdb'))}&language=tr-TR&query=${q}${yr ? (kind === 'movie' ? '&year=' : '&first_air_date_year=') + yr : ''}`);
+    const x = (r.results || []).find(x => x.poster_path); return x ? { url: 'https://image.tmdb.org/t/p/w342' + x.poster_path, src: 'Görsel: TMDB' } : null;
+  }
+  if (kind === 'book') {
+    const r = await j(`https://openlibrary.org/search.json?title=${q}&limit=5&fields=cover_i`);
+    const x = (r.docs || []).find(d => d.cover_i); return x ? { url: `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`, src: 'Kapak: Open Library' } : null;
+  }
+  if (kind === 'game' && akey('rawg')) {
+    const r = await j(`https://api.rawg.io/api/games?key=${encodeURIComponent(akey('rawg'))}&search=${q}&page_size=3`);
+    const x = (r.results || []).find(g => g.background_image); return x ? { url: x.background_image, src: 'Görsel: RAWG' } : null;
+  }
+  if (kind === 'person' || kind === 'food') return wikiFree(j, q);
+  return null;
+}
+const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: ${akey('rawg') ? 'RAWG bağlı' : 'RAWG anahtarı eklenmedi'} · Şair, müzisyen, yemek: Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
+/* Giriş / üyelik penceresi */
+function setMode(m) {
+  ui.mode = m; const up = m === 'up';
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#atitle').textContent = up ? 'Üye ol' : 'Giriş yap'; $('#asub').textContent = up ? 'Üye ol' : 'Giriş yap';
+  $('#auserw').hidden = !up; $('#apw').autocomplete = up ? 'new-password' : 'current-password'; msg($('#amsg'), '');
+}
+function openZoom(b) {
+  $('#zimg').src = b.dataset.zoom; $('#zimg').alt = b.dataset.zt; $('#zt').textContent = b.dataset.zt;
+  $('#zc').textContent = b.dataset.zc || ''; $('#zc').hidden = !b.dataset.zc; $('#zov').classList.add('on'); ui.zBack = b; $('#zclose').focus();
+}
+function closeZoom() { $('#zov').classList.remove('on'); $('#zimg').removeAttribute('src'); if (ui.zBack) ui.zBack.focus(); ui.zBack = null; }
+function openAuth(m) { setMode(m); captcha(); $('#ademo').hidden = !api.demo; $('#ov').classList.add('on'); setTimeout(() => $(m === 'up' ? '#auser' : '#aemail').focus(), 30); }
+function closeAuth() { $('#ov').classList.remove('on'); ui.after = null; }
+
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  try {
+    if (t.classList.contains('pick')) vote(Number(t.closest('.duel').dataset.id) || t.closest('.duel').dataset.id, t.dataset.v);
+    else if (t.dataset.g || t.dataset.s) {
+      const box = t.closest('#chips, #tabs, #stabs'), g = t.dataset.g, s = t.dataset.s;
+      if (box?.id === 'chips') { if (g) { ui.fg = g; ui.f = 'all'; } else ui.f = ui.f === s ? 'all' : s; paintKesfet(); }
+      else if (box?.id === 'tabs') { ui.lb = g ? GROUPS.find(x => x.k === g).cats[0] : s; await rLider(); }
+      else if (box?.id === 'stabs') { const ts = ui.topics || []; if (g) { const gr = GROUPS.find(x => x.k === g), t0 = ts.find(x => gr.tp.includes(x.slug)); if (t0) ui.st = t0.id; } else ui.st = Number(s) || s; ui.confirm = null; await rSehirler(); }
+    }
+    else if (t.dataset.mode) setMode(t.dataset.mode);
+    else if (t.dataset.ok) { t.disabled = true; await api.approve(Number(t.dataset.ok) || t.dataset.ok, 24); toast('Öneri onaylandı, düello yayında.'); await render(); }
+    else if (t.dataset.no) { t.disabled = true; await api.reject(Number(t.dataset.no) || t.dataset.no); await render(); }
+    else if (t.dataset.endnow) { t.disabled = true; await api.closeDuel(Number(t.dataset.endnow) || t.dataset.endnow); toast('Düello kapatıldı, puanlar güncellendi.'); await render(); }
+    else if (t.dataset.cv) await natVote(Number(t.dataset.tp) || t.dataset.tp, Number(t.dataset.cv) || t.dataset.cv);
+    else if (t.dataset.act === 'city') openCity();
+    else if (t.dataset.act === 'signup') openAuth('up');
+    else if (t.dataset.qok || t.dataset.qno) { t.disabled = true; const ok = !!t.dataset.qok; await api.resolveQuarantine(Number(t.dataset.qok || t.dataset.qno), t.dataset.qh || null, ok ? 'ok' : 'void'); toast(ok ? 'Oylar sayıma eklendi.' : 'Oylar iptal edildi.'); await rQuar(); }
+    else if (t.id === 'ccancel') closeCity();
+    else if (t.id === 'loginBtn2' || t.dataset.act === 'login') openAuth('in');
+    else if (t.id === 'stRef') rStats();
+    else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
+    else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
+    else if (t.dataset.why) { const id = Number(t.dataset.why) || t.dataset.why; ui.whyOpen = ui.whyOpen || {}; ui.whyOpen[id] = !ui.whyOpen[id]; const d = ui.active.find(x => x.id === id); if (d) swap(d, false); if (ui.whyOpen[id]) await loadWhy(id); }
+    else if (t.dataset.report) { if (!api.me()) { openAuth('in'); return; } await api.reportReason(Number(t.dataset.report)); toast('Bildirimin alındı. Teşekkürler.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
+    else if (t.dataset.hide) { await api.hideReason(Number(t.dataset.hide)); toast('Not gizlendi.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
+    else if (t.dataset.gotoDuel) gotoDuel(Number(t.dataset.gotoDuel) || t.dataset.gotoDuel);
+    else if (t.id === 'shclose') $('#shov').classList.remove('on');
+    else if (t.id === 'shgo') { ui.shareCanvas.toBlob(async b => { try { await navigator.share({ files: [new File([b], 'ikilem.png', { type: 'image/png' })], text: ui.shareText }); } catch (err) { } }, 'image/png'); }
+    else if (t.id === 'tautopick') { const n = +$('#tsize').value; document.querySelectorAll('#tlist input').forEach((x, i) => { x.checked = i < n; }); updTCount(); }
+    else if (t.dataset.more) { ui.showAll = ui.showAll || {}; ui.showAll[Number(t.dataset.more) || t.dataset.more] = true; const tp = (ui.topics || []).find(x => String(x.id) === t.dataset.more); if (tp) await rankPanel(tp); }
+    else if (t.id === 'themeBtn') { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('ikilem-theme', r.dataset.theme); } catch (err) { } renderUser(); }
+    else if (t.id === 'wfind') {
+      const kind = KIND[$('#wcat').value], title = $('#wtitle').value.trim(), m = $('#wmsg');
+      if (api.demo) return msg(m, 'Görsel bulma gerçek sitede çalışır; önizleme dış sitelere bağlanamaz.', 'err');
+      if (!title) return msg(m, 'Önce eser adını yaz.', 'err');
+      if (!kind) return msg(m, 'Bu kategori için otomatik görsel aranmıyor; adresi elle ekleyebilirsin.', 'err');
+      t.disabled = true; msg(m, 'Aranıyor…');
+      const r = await findImage(kind, title, $('#wsub').value); t.disabled = false;
+      if (!r) return msg(m, kind === 'movie' || kind === 'tv' ? (akey('tmdb') ? 'Görsel bulunamadı.' : 'Film ve dizi görselleri için TMDB anahtarı gerekiyor (Görseller panelinden ekle).') : kind === 'game' && !akey('rawg') ? 'Oyun görselleri için RAWG anahtarı gerekiyor (Görseller panelinden ekle).' : 'Görsel bulunamadı.', 'err');
+      $('#wimg').value = r.url; $('#wimg').dataset.src = r.src;
+      const pv = $('#wprev'); pv.hidden = false; pv.innerHTML = `<img src="${esc(r.url)}" alt=""><span>Kaynak: ${esc(r.src)}. Yanlışsa adresi değiştirebilirsin.</span>`; msg(m, '');
+    }
+    else if (t.id === 'keysave') {
+      try { localStorage.setItem('ikilem-tmdb', $('#ktmdb').value.trim()); localStorage.setItem('ikilem-rawg', $('#krawg').value.trim()); } catch (err) { }
+      $('#imgstat').textContent = imgStatus(); msg($('#imgmsg'), 'Anahtarlar bu tarayıcıya kaydedildi.', 'ok');
+    }
+    else if (t.id === 'imgall') {
+      const m = $('#imgmsg');
+      if (api.demo) return msg(m, 'Görsel bulma gerçek sitede çalışır; önizleme dış sitelere bağlanamaz.', 'err');
+      t.disabled = true; const list = await api.missingImages(); let found = 0, done = 0;
+      for (const it of list) {
+        done++; msg(m, `${done}/${list.length} · ${it.title}`);
+        try { const r = await findImage(it.kind, it.title, it.sub); if (r) { await api.setImage(it.t, it.id, r.url, r.src); found++; } } catch (err) { }
+        await new Promise(r => setTimeout(r, 250));
+      }
+      t.disabled = false; ui.topics = null;
+      msg(m, list.length ? `${list.length} eserin ${found} tanesine görsel eklendi.${found < list.length ? ' Kalanlar için anahtar eksik olabilir ya da görsel bulunamadı.' : ''}` : 'Görseli eksik eser yok.', 'ok');
+    }
+    else if (t.id === 'loginBtn') openAuth('in');
+    else if (t.id === 'signupBtn') openAuth('up');
+    else if (t.id === 'logout') { await api.signOut(); if (ui.v === 'admin') location.hash = '#duello'; await render(); }
+    else if (t.id === 'acancel') closeAuth();
+  } catch (err) { t.disabled = false; toast(tr(err.message)); }
+});
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeAuth(); });
+$('#zov').addEventListener('click', e => { if (e.target.id === 'zov' || e.target.closest('#zclose')) closeZoom(); });
+document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z) { e.preventDefault(); e.stopPropagation(); openZoom(z); } }, true);
+$('#shov').addEventListener('click', e => { if (e.target.id === 'shov') $('#shov').classList.remove('on'); });
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-whyf]'); if (!f) return; e.preventDefault();
+  const id = Number(f.dataset.whyf) || f.dataset.whyf, v = f.querySelector('input').value;
+  try { await api.addReason(id, v); toast('Notun eklendi.'); await loadWhy(id); } catch (err) { toast(tr(err.message)); }
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
+
+$('#aform').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#amsg'), email = $('#aemail').value.trim(), pw = $('#apw').value, user = $('#auser').value.trim();
+  if (ui.mode === 'up' && !/^[a-zA-Z0-9_.]{3,24}$/.test(user)) return msg(m, 'Kullanıcı adı 3–24 karakter olmalı; harf, rakam, _ ve . kullanabilirsin.', 'err');
+  if (!email || !pw) return msg(m, 'E-posta ve şifreyi doldur.', 'err');
+  $('#asub').disabled = true;
+  try {
+    if (ui.mode === 'up') {
+      const r = await api.signUp(email, pw, user);
+      if (r.needsConfirm) { setMode('in'); msg(m, 'Doğrulama bağlantısı e-postana gönderildi. Onayladıktan sonra buradan giriş yap.', 'ok'); return; }
+    } else await api.signIn(email, pw);
+    const f = ui.after; $('#ov').classList.remove('on'); ui.after = null; $('#apw').value = ''; capTok = null;
+    await render(); if (f) f();
+  } catch (err) { msg(m, tr(err.message), 'err'); } finally { $('#asub').disabled = false; }
+});
+$('#oform').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#omsg'), a = $('#oat').value.trim(), b = $('#obt').value.trim();
+  if (!a || !b) return msg(m, 'İki eserin adını da yaz.', 'err');
+  if (lc(a) === lc(b)) return msg(m, 'İki köşede aynı eser olamaz.', 'err');
+  if (!api.me()) { ui.after = () => $('#oform').requestSubmit(); openAuth('up'); return; }
+  try {
+    await api.suggest({ category: $('#ocat').value, a_title: a, a_subtitle: $('#oas').value.trim() || null, b_title: b, b_subtitle: $('#obs').value.trim() || null });
+    ['#oat', '#oas', '#obt', '#obs'].forEach(s => { $(s).value = ''; }); msg(m, 'Önerin admin onayına gönderildi.', 'ok'); await rProfil();
+  } catch (err) { msg(m, tr(err.message), 'err'); }
+});
+$('#wform').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#wmsg'), q = $('#wq').value.trim(), img = $('#wimg').value.trim();
+  const w = { category: $('#wcat').value, title: $('#wtitle').value.trim(), subtitle: $('#wsub').value.trim() || null, description: $('#wdesc').value.trim() || null, highlights: $('#whl').value.trim().split(/\s*[,\n·]\s*/).filter(Boolean).join(' · ') || null, quote: q || null, quote_label: q ? $('#wql').value : null, image_url: img || null, image_source: img ? ($('#wimg').dataset.src || 'Elle eklendi') : null };
+  if (!w.title) return msg(m, 'Eser adını yaz.', 'err');
+  if (img && !/^https:\/\/\S+$/.test(img)) return msg(m, 'Görsel adresi https:// ile başlamalı.', 'err');
+  try { await api.addWork(w); e.target.reset(); $('#wimg').dataset.src = ''; $('#wprev').hidden = true; $('#wcat').value = w.category; msg(m, `Eklendi: ${w.title}`, 'ok'); $('#dcat').value = w.category; await fillDuelSel(); }
+  catch (err) { msg(m, tr(err.message), 'err'); }
+});
+$('#tcat').addEventListener('change', fillTList);
+$('#tsize').addEventListener('change', fillTList);
+$('#tlist').addEventListener('change', updTCount);
+$('#tform').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#tmsg'), title = $('#ttitle').value.trim(), need = +$('#tsize').value;
+  const ids = [...document.querySelectorAll('#tlist input:checked')].map(x => Number(x.value) || x.value);
+  if (title.length < 3) return msg(m, 'Kupaya bir ad ver.', 'err');
+  if (ids.length !== need) return msg(m, `Tam ${need} eser seçmelisin; şu an ${ids.length} seçili.`, 'err');
+  try { await api.createTournament(title, $('#tcat').value, ids, +$('#thours').value); msg(m, `Kupa başladı: ${title}`, 'ok'); $('#ttitle').value = ''; }
+  catch (err) { msg(m, tr(err.message), 'err'); }
+});
+$('#dcat').addEventListener('change', () => { $('#da').value = ''; $('#db').value = ''; fillDuelSel(); });
+$('#dform').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#dmsg'), a = $('#da').value, b = $('#db').value;
+  if (!a || !b) return msg(m, 'İki köşeyi de seç.', 'err');
+  if (a === b) return msg(m, 'Bir eser kendisiyle kapışamaz.', 'err');
+  const ta = $('#da').selectedOptions[0].textContent, tb = $('#db').selectedOptions[0].textContent;
+  try { await api.addDuel(Number(a) || a, Number(b) || b, +$('#ddur').value, $('#dfeat').checked); $('#da').value = ''; $('#db').value = ''; $('#dfeat').checked = false; msg(m, `Yayında: ${ta} vs ${tb}`, 'ok'); await rAdmin(); }
+  catch (err) { msg(m, tr(err.message), 'err'); }
+});
+
+document.addEventListener('click', e => { const g = e.target.closest('a[data-goto]'); if (g) { ui.topicSlug = g.dataset.goto; ui.city = 0; } });
+/* Harita: dokunma, ipucu, şehir seçimi formu */
+async function setScope(c) {
+  ui.city = c; ui.confirm = null;
+  document.querySelectorAll('#smap path.sel').forEach(x => x.classList.remove('sel'));
+  const p = c && document.querySelector(`#smap path[data-c="${c}"]`); if (p) { p.classList.add('sel'); p.parentNode.appendChild(p); }
+  const t = (ui.topics || []).find(x => x.id === ui.st);
+  try { if (t) await rankPanel(t); } catch (err) { toast(tr(err.message)); }
+}
+document.addEventListener('click', async e => {
+  const p = e.target.closest('#smap path[data-c]'); if (!p) return;
+  await setScope(+p.dataset.c);
+  if (matchMedia('(max-width:900px)').matches) $('#rankp').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.addEventListener('mousemove', e => {
+  const p = e.target.closest && e.target.closest('.mapbox path[data-c]'), tip = $('#tip');
+  if (!p) { tip.hidden = true; return; }
+  tip.textContent = p.dataset.t; tip.hidden = false;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+});
+document.addEventListener('change', e => { if (e.target.id === 'cpick') setScope(Number(e.target.value)); });
+$('#cov').addEventListener('click', e => { if (e.target.id === 'cov') closeCity(); });
+$('#cform').addEventListener('submit', async e => {
+  e.preventDefault(); const v = Number($('#csel').value), m = $('#cmsg');
+  if (!v) return msg(m, 'Bir şehir seç.', 'err');
+  try { await api.setCity(v); const f = ui.afterCity; $('#cov').classList.remove('on'); ui.afterCity = null; toast(`Şehrin ${cityName(v)} olarak kaydedildi.`); await render(); if (f) f(); }
+  catch (err) { msg(m, tr(err.message), 'err'); }
+});
+
+/* Sabit filtre çubuğu yapışınca altına ince çizgi */
+addEventListener('scroll', () => { document.querySelectorAll('.view.on .filters').forEach(f => f.classList.toggle('stuck', f.getBoundingClientRect().top <= 62)); }, { passive: true });
+
+/* Canlı güncelleme: geri sayım her saniye, oy sayıları belirli aralıklarla */
+let lastExp = 0;
+setInterval(async () => {
+  if (cdUpd() && Date.now() - lastExp > 15e3) { lastExp = Date.now(); await api.expire(); if (!api.demo) await new Promise(r => setTimeout(r, 4000)); await render(); }
+}, 1000);
+async function poll() {
+  if (document.hidden || ui.v !== 'duello') return;
+  api.sim();
+  try {
+    const act = await api.duels('active'), prev = new Map(ui.active.map(d => [d.id, d]));
+    const same = act.length === ui.active.length && act.every(d => prev.has(d.id));
+    ui.active = act;
+    if (!same) { paintKesfet(); return; }
+    act.forEach(d => { const p = prev.get(d.id); if (p.votes_a !== d.votes_a || p.votes_b !== d.votes_b || p.mine !== d.mine) swap(d, false); });
+  } catch (e) { }
+}
+
+(async () => {
+  try { const th = localStorage.getItem('ikilem-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
+  ['#ocat', '#wcat', '#dcat', '#tcat'].forEach(s => { $(s).innerHTML = catOpts(); });
+  try { api = CFG.demo ? demoApi() : await sbApi(); }
+  catch (e) { toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.'); api = demoApi(); }
+  if (!api.demo) $('#foot').textContent = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir.' + ' Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır.' + ' Kitap kapakları Open Library, oyun görselleri RAWG kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.';
+  if (api.demo) $('#foot').textContent = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.';
+  try { await api.init(); } catch (e) { }
+  try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }
+  api.onAuth(() => render());
+  addEventListener('hashchange', route);
+  route();
+  setInterval(poll, api.demo ? 3500 : 15000);
+})();
+}
