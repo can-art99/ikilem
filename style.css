@@ -531,3 +531,33 @@ body.adm .lgbg{fill:#ffcf4a}
 [data-theme=dark] .wpts,[data-theme=dark] .pplus,[data-theme=dark] .plog b{color:#ffcf4a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wpts,:root:not([data-theme=light]) .pplus,:root:not([data-theme=light]) .plog b{color:#ffcf4a}}
 .lr.ur.gold{box-shadow:inset 0 0 0 2px #e0b100;background:color-mix(in srgb,#ffcf4a 10%,var(--card))}
+/* Paylaş düğmeleri, kupa oylama penceresi */
+.shrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shrow .btn{width:100%;justify-content:center}
+.shrow #shgo[hidden]+.btn{grid-column:1/3}
+body.noscroll{overflow:hidden}
+.cupgo{width:100%;justify-content:center;gap:8px;margin-top:10px;min-height:48px}
+.cupgo svg{width:18px;height:18px}
+.cuprow{display:grid;gap:6px;margin-top:10px}
+.cchip{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;text-align:left;cursor:pointer}
+.cchip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cchip i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 11.5px Inter,sans-serif;font-style:normal}
+.cchip svg{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;background:color-mix(in srgb,#1f9d55 18%,transparent);color:#1a7f46;box-sizing:border-box}
+.cchip.ok{color:var(--mut)}
+.brk{margin-top:12px}
+.brk>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--b);min-height:32px;display:flex;align-items:center}
+.brk[open]>summary{margin-bottom:8px}
+.cupov .cupm{width:min(640px,100%);max-width:none;display:grid;gap:12px;padding:16px}
+.cuphd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cuphd b{display:block;font:800 19px/1.2 "Plus Jakarta Sans",Inter,sans-serif}
+.cuphd .mut{font-size:13px}
+.cupdots{display:flex;gap:6px;flex-wrap:wrap}
+.cdot{width:28px;height:8px;border-radius:999px;border:0;padding:0;background:color-mix(in srgb,var(--ink) 12%,transparent);cursor:pointer}
+.cdot.ok{background:color-mix(in srgb,#1f9d55 55%,transparent)}
+.cdot.on{background:var(--ink);width:40px}
+#cupcard .duel{margin:0}
+.cupnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cupnav .btn{width:100%;justify-content:center}
+.shm img{width:auto;max-width:100%;height:auto;max-height:58vh;max-height:58dvh;margin:0 auto;background:none}
+.cupgo{white-space:normal;text-align:center;line-height:1.25}
+.cpred svg{display:inline-block}

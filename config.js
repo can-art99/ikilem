@@ -5,5 +5,7 @@ window.IKILEM_CFG = {
   url: 'https://pudvhutasugdkwsklnlc.supabase.co',
   key: 'sb_publishable_GFP_fz5EM1spzcPwJuTBHg_oaUTP0S4',
   // Bot koruması: Cloudflare Turnstile site key (README'de nasıl alınacağı yazıyor)
-  turnstile: ''
+  turnstile: '',
+  // Gizlilik sayfasındaki iletişim adresi; aynı adresle üye olan hesap önizlemede yönetici sayılır
+  contact: 'tursucuerolcan@gmail.com'
 };

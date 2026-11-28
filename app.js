@@ -13,7 +13,10 @@ const lvl = p => { p = +p || 0; let i = 0; while (i + 1 < LEVELS.length && p >= 
 const chLim = me => (me && (+me.points || 0) >= 1500) ? 2 : 1;
 const todayKey = () => { const d = new Date(Date.now() + 3 * HR0); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
 const HR0 = 36e5;
-const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim', 'gizlilik'], ADMIN_MAIL = 'tursucuerolcan@gmail.com';
+const HR = 36e5, VIEWS = ['duello', 'turkiye', 'liderler', 'profil', 'yonetim', 'gizlilik'];
+document.addEventListener('DOMContentLoaded', () => { const a = document.getElementById('contactLink'); if (a && CFG.contact) a.href = 'mailto:' + CFG.contact; });
+{ const a = document.getElementById('contactLink'); if (a && CFG.contact) a.href = 'mailto:' + CFG.contact; }
+const isDemoAdmin = (email, username) => (CFG.contact && lc(email) === lc(CFG.contact)) || lc(username || '') === 'admin';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lc = s => String(s).toLocaleLowerCase('tr');
@@ -140,12 +143,12 @@ function demoApi() {
   const keep = e => { try { e ? localStorage.setItem('ikilem-demo-me', lc(e)) : localStorage.removeItem('ikilem-demo-me'); } catch (err) { } };
   const pwHash = async (e, p) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ikilem-demo|' + lc(e) + '|' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (err) { return 'x'; } };
   return {
-    demo: true, me: () => S.me, init: async () => { try { Object.entries(S.users).forEach(([e, u]) => { u.is_admin = e === ADMIN_MAIL; }); const e = localStorage.getItem('ikilem-demo-me'); if (e && S.users[e]) S.me = S.users[e]; } catch (err) { } return S.me; }, onAuth: f => { cb = f; },
+    demo: true, me: () => S.me, init: async () => { try { Object.entries(S.users).forEach(([e, u]) => { u.is_admin = isDemoAdmin(e, u.username); }); const e = localStorage.getItem('ikilem-demo-me'); if (e && S.users[e]) S.me = S.users[e]; } catch (err) { } return S.me; }, onAuth: f => { cb = f; },
     signUp: async (email, pw, username) => {
       if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Geçerli bir e-posta yaz.');
       if (pw.length < 6) throw new Error('Şifre en az 6 karakter olmalı.');
       if (S.users[lc(email)]) throw new Error('Bu e-posta bu önizlemede zaten kayıtlı. Giriş yap sekmesini kullan.');
-      const u = { id: 'u-' + lc(email), username: (username || email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 24) || 'uye', is_admin: lc(email) === ADMIN_MAIL, city: null, ph: await pwHash(email, pw) };
+      const u = { id: 'u-' + lc(email), username: (username || email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 24) || 'uye', is_admin: isDemoAdmin(email, username), city: null, ph: await pwHash(email, pw) };
       S.users[lc(email)] = u; saveUsers(); S.me = u; keep(email); cb(); return { needsConfirm: false };
     },
     signIn: async (email, pw) => {
@@ -359,19 +362,40 @@ function cupCard(t) {
   const rounds = Math.log2(t.size); let cols = '';
   for (let r = 1; r <= rounds; r++) {
     const n = t.size / 2 ** r, items = [];
-    for (let s = 0; s < n; s++) { const d = t.duels.find(x => x.t_round === r && x.t_slot === s); items.push(d ? matchHtml(d) : '<div class="m tbd"><span>Belli değil</span><span>Belli değil</span></div>'); }
+    for (let s2 = 0; s2 < n; s2++) { const d = t.duels.find(x => x.t_round === r && x.t_slot === s2); items.push(d ? matchHtml(d) : '<div class="m tbd"><span>Belli değil</span><span>Belli değil</span></div>'); }
     cols += `<div class="rnd"><h4>${RNAME(t.size, r)}</h4>${items.join('')}</div>`;
   }
   const champ = t.champion_work ? `<div class="champ">${ico('cup')}<div><span>Şampiyon</span><b>${esc(t.champion_work.title)}</b></div></div>` : '';
-  const cur = t.duels.filter(d => d.t_round === t.round && d.status === 'active'), end = cur.length ? Math.max(...cur.map(d => d.ends_at)) : 0;
-  return `<div class="cup panel" data-tid="${esc(t.id)}"><div class="cuph"><div><b>${esc(t.title)}</b><span class="mut">${CATS[t.category] || ''} · ${t.size} eser · ${t.status === 'done' ? 'Tamamlandı' : RNAME(t.size, t.round) + ' oylanıyor'}</span></div>${end ? `<span class="cd" data-end="${end}"></span>` : ''}</div>${champ}<div class="bracket">${cols}</div>${cupPredHtml(t)}</div>`;
+  const cur = cupRound(t), end = cur.length ? Math.max(...cur.map(d => +d.ends_at)) : 0, voted = cur.filter(d => d.mine).length;
+  const play = cur.length ? `<button class="btn cupgo" type="button" data-cupplay="${esc(t.id)}">${ico('cup')}${voted === cur.length ? `Oylarını gör · ${voted}/${cur.length}` : voted ? `Oylamaya devam et · ${voted}/${cur.length}` : `Oylamaya başla · ${cur.length} eşleşme`}</button>` : '';
+  const chips = cur.length ? `<div class="cuprow">${cur.map((d, i) => `<button type="button" class="cchip ${d.mine ? 'ok' : ''}" data-cupplay="${esc(t.id)}:${i}">${d.mine ? ico('ok') : `<i>${i + 1}</i>`}<span>${esc(d.a.title)} – ${esc(d.b.title)}</span></button>`).join('')}</div>` : '';
+  return `<div class="cup panel" data-tid="${esc(t.id)}"><div class="cuph"><div><b>${esc(t.title)}</b><span class="mut">${CATS[t.category] || ''} · ${t.size} eser · ${t.status === 'done' ? 'Tamamlandı' : RNAME(t.size, t.round) + ' oylanıyor'}</span></div>${end ? `<span class="cd" data-end="${end}"></span>` : ''}</div>${champ}${play}${chips}<details class="brk"><summary>Eşleşme tablosu</summary><div class="bracket">${cols}</div></details>${cupPredHtml(t)}</div>`;
 }
+const cupRound = t => t.status === 'done' ? [] : t.duels.filter(d => d.t_round === t.round && d.status === 'active').map(d => ui.active.find(x => x.id === d.id) || d).sort((x, y) => x.t_slot - y.t_slot);
+function openCup(tid, at) {
+  const t = (ui.tours || []).find(x => x.id === tid); if (!t) return; const cur = cupRound(t); if (!cur.length) return;
+  let i = typeof at === 'number' && at < cur.length ? at : cur.findIndex(d => d.id === at); if (i < 0) { i = cur.findIndex(d => !d.mine); if (i < 0) i = 0; }
+  ui.cupPlay = { tid, i }; paintCup(); $('#cupov').classList.add('on'); document.body.classList.add('noscroll');
+}
+function paintCup() {
+  const P = ui.cupPlay; if (!P) return; const t = (ui.tours || []).find(x => x.id === P.tid); if (!t) return closeCup();
+  const cur = cupRound(t); if (!cur.length) return closeCup(); P.i = Math.max(0, Math.min(P.i, cur.length - 1));
+  const d = cur[P.i], done = cur.filter(x => x.mine).length, last = P.i === cur.length - 1;
+  $('#cuphd').innerHTML = `<div><b>${esc(t.title)}</b><span class="mut">${RNAME(t.size, t.round)} · ${P.i + 1}/${cur.length} eşleşme · ${done} oy verildi</span></div><button class="tbtn" type="button" id="cupx" aria-label="Kapat">${ico('no')}</button>`;
+  $('#cupdots').innerHTML = cur.map((x, i) => `<button type="button" class="cdot ${i === P.i ? 'on' : ''} ${x.mine ? 'ok' : ''}" data-cupi="${i}" aria-label="${i + 1}. eşleşme"></button>`).join('');
+  $('#cupcard').innerHTML = card(d, true);
+  const next = d.mine ? (last ? (done === cur.length ? `<button class="btn" type="button" id="cupx2">Bu turu bitirdin · Kapat</button>` : `<button class="btn" type="button" data-cupi="${cur.findIndex(x => !x.mine)}">Oy vermediğin eşleşmeye git</button>`) : `<button class="btn" type="button" data-cupi="${P.i + 1}">Sonraki eşleşme →</button>`) : '';
+  $('#cupnav').innerHTML = `<button class="btn ghost" type="button" data-cupi="${P.i - 1}" ${P.i === 0 ? 'disabled' : ''}>← Önceki</button>${next || `<button class="btn ghost" type="button" data-cupi="${P.i + 1}" ${last ? 'disabled' : ''}>Atla →</button>`}`;
+  cdUpd();
+}
+function closeCup() { $('#cupov').classList.remove('on'); $('#cupcard').innerHTML = ''; document.body.classList.remove('noscroll'); ui.cupPlay = null; if (ui.v === 'duello') paintKesfet(); }
 function matchHtml(d) {
   const done = d.status === 'closed', mine = (ui.active.find(x => x.id === d.id) || d).mine;
   const row = (w, k) => `<span class="${done && d.winner === w.id ? 'win' : done ? 'lose' : ''}">${esc(w.title)}${mine === k ? ' ✓' : ''}</span>`;
   return `<button type="button" class="m ${done ? 'done' : ''}" ${done ? 'disabled' : `data-goto-duel="${esc(d.id)}"`}>${row(d.a, 'a')}${row(d.b, 'b')}</button>`;
 }
 function gotoDuel(id) {
+  const cd = ui.active.find(x => x.id === id); if (cd && cd.tournament_id) { openCup(cd.tournament_id, id); return; }
   if (!document.querySelector(`.duel[data-id="${id}"]`)) { ui.fg = 'all'; ui.f = 'all'; paintKesfet(); }
   const el = document.querySelector(`.duel[data-id="${id}"]`); if (!el) return;
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -381,7 +405,7 @@ function gotoDuel(id) {
 function formeHtml() {
   if (!api.me() || !(ui.dv || []).length || ui.fg && ui.fg !== 'all') return '';
   const cnt = {}; ui.dv.forEach(x => { const c = x.duel?.a?.category; if (c) cnt[c] = (cnt[c] || 0) + 1; });
-  const list = ui.active.filter(d => !d.mine && d.ends_at > Date.now()).sort((x, y) => (cnt[y.a.category] || 0) - (cnt[x.a.category] || 0) || x.ends_at - y.ends_at).slice(0, 3);
+  const list = ui.active.filter(d => !d.mine && !d.tournament_id && d.ends_at > Date.now()).sort((x, y) => (cnt[y.a.category] || 0) - (cnt[x.a.category] || 0) || x.ends_at - y.ends_at).slice(0, 3);
   if (!list.length) return '';
   return `<div class="forme"><h2 class="ph0 fh">Senin için</h2><p class="mut sm0">En çok oy verdiğin kategorilerden henüz oylamadıkların.</p><div class="fl">${list.map(d => `<button type="button" class="fr" data-goto-duel="${esc(d.id)}"><span class="tag">${CATS[d.a.category]}</span><b>${esc(d.a.title)} <span class="mut">–</span> ${esc(d.b.title)}</b><span class="cd" data-end="${+d.ends_at}"></span></button>`).join('')}</div></div>`;
 }
@@ -430,11 +454,22 @@ async function makeShare(o) {
 }
 async function openShare(o) {
   const c = await makeShare(o), url = c.toDataURL('image/png');
-  $('#shimg').src = url; $('#shdl').href = url; ui.shareCanvas = c; ui.shareText = o.text;
+  $('#shimg').src = url; ui.shareCanvas = c; ui.shareText = o.text;
   let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], 'x.png', { type: 'image/png' })] })); } catch (e) { }
   $('#shgo').hidden = !can;
-  $('#shnote').textContent = can ? 'Paylaş butonuyla Instagram hikâyene ya da mesajlara gönderebilirsin.' : 'Görsele basılı tutarak kaydedebilir ya da paylaşabilirsin.';
+  ui.shareCan = can; const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('#shnote').textContent = can ? (ios ? 'Paylaş ile Instagram hikâyene ya da mesajlara gönder. Kaydet’e basınca açılan menüden “Görüntüyü Kaydet”i seçersen Fotoğraflar’a eklenir.' : 'Paylaş ile Instagram hikâyene ya da mesajlara gönderebilir, Kaydet ile cihazına indirebilirsin.') : 'Kaydet ile görseli indirebilirsin. Telefonda görsele basılı tutarak da kaydedebilirsin.';
   $('#shov').classList.add('on');
+}
+function saveShare() {
+  const c = ui.shareCanvas; if (!c) return;
+  c.toBlob(async b => {
+    const f = new File([b], 'ikilem.png', { type: 'image/png' });
+    const mobile = /iP(hone|ad|od)|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (mobile && ui.shareCan) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'ikilem.png'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Görsel indirildi.');
+  }, 'image/png');
 }
 const siteUrl = () => (location.protocol.startsWith('http') && !/claude\.ai|claudeusercontent/.test(location.host) ? location.host + location.pathname.replace(/index\.html$/, '') : 'İkilem').replace(/\/$/, '');
 function shareDuel(id) {
@@ -464,7 +499,7 @@ async function rKesfet() { const [a, c, tours, dv, pr] = await Promise.all([api.
 function refreshPts() { const k = todayKey(); if (ui.ptsDay === k) return; ui.ptsDay = k; setTimeout(async () => { try { await api.myPoints(); } catch (e) { } renderUser(); }, 400); }
 function paintKesfet() {
   const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
-  const act = ui.active.filter(inF), f = act.find(d => d.featured) || act[0];
+  const act = ui.active.filter(d => inF(d) && !d.tournament_id), f = act.find(d => d.featured) || act[0];
   $('#chips').innerHTML = filterHtml([{ k: 'all', l: 'Tümü' }, ...GROUPS.filter(g => g.cats.length)], ui.fg || 'all', grp ? grp.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })) : [], ui.f);
   $('#feat').innerHTML = f ? `<h2 class="ph0 fh">${f.featured ? 'Günün düellosu' : 'Öne çıkan düello'}</h2>` + card(f, true) : '<p class="empty">Bu kategoride şu an açık düello yok.</p>';
   $('#forme').innerHTML = formeHtml();
@@ -647,7 +682,7 @@ function swap(d, anim) {
 async function vote(id, c) {
   const d = ui.active.find(x => x.id === id); if (!d || d.mine) return;
   if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
-  d.mine = c; d['votes_' + c]++; swap(d, true);
+  d.mine = c; d['votes_' + c]++; swap(d, true); if (ui.cupPlay) paintCup();
   try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() }); const f = $('#forme'); if (f) f.innerHTML = formeHtml(); } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
 }
 function route() {
@@ -890,6 +925,10 @@ document.addEventListener('click', async e => {
     else if (t.dataset.hide) { await api.hideReason(Number(t.dataset.hide)); toast('Not gizlendi.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
     else if (t.dataset.gotoDuel) gotoDuel(Number(t.dataset.gotoDuel) || t.dataset.gotoDuel);
     else if (t.id === 'shclose') $('#shov').classList.remove('on');
+    else if (t.id === 'shdl') saveShare();
+    else if (t.dataset.cupplay) { const [tid, i] = t.dataset.cupplay.split(':'); openCup(Number(tid) || tid, i !== undefined ? +i : undefined); }
+    else if (t.dataset.cupi !== undefined && ui.cupPlay) { ui.cupPlay.i = +t.dataset.cupi; paintCup(); }
+    else if (t.id === 'cupx' || t.id === 'cupx2') closeCup();
     else if (t.id === 'shgo') { ui.shareCanvas.toBlob(async b => { try { await navigator.share({ files: [new File([b], 'ikilem.png', { type: 'image/png' })], text: ui.shareText }); } catch (err) { } }, 'image/png'); }
     else if (t.id === 'tautopick') { const n = +$('#tsize').value; document.querySelectorAll('#tlist input').forEach((x, i) => { x.checked = i < n; }); updTCount(); }
     else if (t.dataset.more) { ui.showAll = ui.showAll || {}; ui.showAll[Number(t.dataset.more) || t.dataset.more] = true; const tp = (ui.topics || []).find(x => String(x.id) === t.dataset.more); if (tp) await rankPanel(tp); }
@@ -928,6 +967,7 @@ document.addEventListener('click', async e => {
   } catch (err) { t.disabled = false; toast(tr(err.message)); }
 });
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeAuth(); });
+$('#cupov').addEventListener('click', e => { if (e.target.id === 'cupov') closeCup(); });
 $('#zov').addEventListener('click', e => { if (e.target.id === 'zov' || e.target.closest('#zclose')) closeZoom(); });
 document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z) { e.preventDefault(); e.stopPropagation(); openZoom(z); } }, true);
 $('#shov').addEventListener('click', e => { if (e.target.id === 'shov') $('#shov').classList.remove('on'); });
@@ -936,7 +976,7 @@ document.addEventListener('submit', async e => {
   const id = Number(f.dataset.whyf) || f.dataset.whyf, v = f.querySelector('input').value;
   try { await api.addReason(id, v); toast('Notun eklendi.'); await loadWhy(id); } catch (err) { toast(tr(err.message)); }
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#zov').classList.contains('on')) closeZoom(); if ($('#cupov').classList.contains('on')) closeCup(); if ($('#ov').classList.contains('on')) closeAuth(); if ($('#cov').classList.contains('on')) closeCity(); });
 
 document.addEventListener('submit', async e => {
   const f = e.target.closest('[data-cupform]'); if (!f) return; e.preventDefault();
