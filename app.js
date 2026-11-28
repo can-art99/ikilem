@@ -836,7 +836,7 @@ async function findImage(kind, title, sub) {
   if (kind === 'by') { const who = String(sub || '').split('·')[0].replace(/\(.*?\)/g, '').trim(); if (!who || /^anonim|^halk|^geleneksel/i.test(who)) return null; const r = await wikiFree(j, encodeURIComponent(who)); return r ? { ...r, src: (r.src || '') + ' · ' + who } : null; }
   return null;
 }
-const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: ${akey('rawg') ? 'RAWG bağlı' : 'RAWG anahtarı eklenmedi'} · Şair, yazar, sanatçı ve yemek (şarkılarda sanatçının, şiirlerde şairin fotoğrafı): Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
+const imgStatus = () => `Yerli ve yabancı film/dizi: ${akey('tmdb') ? 'TMDB bağlı' : 'TMDB anahtarı eklenmedi'} · Kitap: Open Library · Oyun: IGDB (sunucuda otomatik) · Şair, yazar, sanatçı ve yemek (şarkılarda sanatçının, şiirlerde şairin fotoğrafı): Wikimedia Commons (yalnızca serbest lisanslı fotoğraflar, fotoğrafçı ve lisans bilgisiyle).`;
 /* Bildirimler: oy verdiğin düellolar bitince ve kupalar sonuçlanınca */
 const nKey = () => 'ikilem-nseen-' + (api.me()?.id || ''), nSeen = () => { try { return +localStorage.getItem(nKey()) || 0; } catch (e) { return 0; } };
 async function loadNotifs(force) {
@@ -1123,7 +1123,7 @@ async function poll() {
   try { api = CFG.demo ? demoApi() : await sbApi(); }
   catch (e) { toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.'); api = demoApi(); }
   const PL = ' · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a>';
-  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun görselleri RAWG kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
+  if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB kaynaklıdır. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır.' + PL;
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }

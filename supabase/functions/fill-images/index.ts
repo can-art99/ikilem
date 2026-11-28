@@ -1,0 +1,110 @@
+// Görseli eksik eserlere anahtarsız kaynaklardan görsel bulur:
+// kitap → Open Library kapağı; şair, yazar, sanatçı, yemek → Wikimedia Commons (yalnızca serbest lisanslı);
+// şarkı ve şiir → sanatçının ya da şairin serbest lisanslı fotoğrafı; oyun → IGDB kapağı (Twitch hesabı, IGDB_CLIENT_SECRET gizli değeri).
+// Çağrı: POST /functions/v1/fill-images?limit=40  başlık: x-run-key (public.app_secrets tablosundaki değer)
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
+const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "by", siir: "by", oyun: "game" };
+const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
+let igdbTok = "";
+async function igdb(title: string, sub: string | null) {
+  const sec = Deno.env.get("IGDB_CLIENT_SECRET"); if (!sec) throw new Error("IGDB_CLIENT_SECRET yok");
+  if (!igdbTok) {
+    const t = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${IGDB_ID}&client_secret=${encodeURIComponent(sec)}&grant_type=client_credentials`, { method: "POST" });
+    if (!t.ok) throw new Error("Twitch token " + t.status); igdbTok = (await t.json()).access_token;
+  }
+  const r = await fetch("https://api.igdb.com/v4/games", { method: "POST", headers: { "Client-ID": IGDB_ID, Authorization: "Bearer " + igdbTok, "Content-Type": "text/plain" },
+    body: `search "${title.replace(/"/g, "")}"; fields name,cover.image_id,first_release_date; where cover != null; limit 8;` });
+  if (!r.ok) throw new Error("IGDB " + r.status);
+  const list: any[] = await r.json(); if (!list.length) return null;
+  const yr = Number((String(sub || "").match(/(19|20)\d\d/) || [])[0]);
+  const norm = (t: string) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const best = list.find((g) => norm(g.name) === norm(title) && (!yr || new Date((g.first_release_date || 0) * 1000).getUTCFullYear() === yr))
+    || list.find((g) => norm(g.name) === norm(title)) || list[0];
+  return best?.cover?.image_id ? { url: `https://images.igdb.com/igdb/image/upload/t_cover_big/${best.cover.image_id}.jpg`, src: "Kapak: IGDB" } : null;
+}
+
+async function j(u: string) {
+  const r = await fetch(u, { headers: { "User-Agent": UA, "Api-User-Agent": UA } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return await r.json();
+}
+
+async function wikiFree(q: string) {
+  for (const lang of ["tr", "en"]) {
+    const r = await j(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=480&pilicense=free`);
+    const p: any = Object.values(r.query?.pages || {})[0];
+    if (!p?.thumbnail?.source || !p.pageimage) continue;
+    if (/signature|_imza|imzas|location|_map|harita|logo|\.svg/i.test(p.pageimage)) continue;
+    const m = await j(`https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=${encodeURIComponent("File:" + p.pageimage)}&prop=imageinfo&iiprop=extmetadata`);
+    const md: any = (Object.values(m.query?.pages || {})[0] as any)?.imageinfo?.[0]?.extmetadata;
+    if (!md) continue;
+    const lic = String(md.LicenseShortName?.value || "").trim();
+    if (!/public domain|kamu malı|^cc|pd/i.test(lic)) continue;
+    const by = String(md.Artist?.value || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+    return { url: p.thumbnail.source as string, src: `Fotoğraf: ${by || "bilinmiyor"} · ${lic} · Wikimedia Commons`.slice(0, 200) };
+  }
+  return null;
+}
+
+async function find(kind: string, title: string, sub: string | null) {
+  if (kind === "book") {
+    // Yazar adı alt bilgide ("Orhan Pamuk · 2002"); varsa yazarla birlikte ara, yanlış kitabın kapağı gelmesin
+    const au = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
+    const hasAu = au && !/^\d/.test(au);
+    const norm = (t: string) => String(t || "").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    let x: any = null;
+    if (hasAu) { const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&author=${encodeURIComponent(au)}&limit=5&fields=cover_i,title`); x = (r.docs || []).find((d: any) => d.cover_i); }
+    if (!x) { const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&limit=10&fields=cover_i,title`); x = (r.docs || []).find((d: any) => d.cover_i && norm(d.title) === norm(title)); }
+    return x ? { url: `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`, src: "Kapak: Open Library" } : null;
+  }
+  if (kind === "game") return await igdb(title, sub);
+  if (kind === "person" || kind === "food") return await wikiFree(title);
+  if (kind === "by") {
+    const who = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
+    if (!who || /^(anonim|halk|geleneksel)/i.test(who)) return null;
+    const r = await wikiFree(who);
+    return r ? { ...r, src: (r.src + " · " + who).slice(0, 200) } : null;
+  }
+  return null;
+}
+
+Deno.serve(async (req) => {
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const { data: sec } = await sb.from("app_secrets").select("value").eq("name", "fill_images").maybeSingle();
+  if (!sec || req.headers.get("x-run-key") !== sec.value) return new Response("yetkisiz", { status: 401 });
+  const limit = Math.min(80, Math.max(1, Number(new URL(req.url).searchParams.get("limit")) || 40));
+  // Elle verilen arama ifadeleriyle yeniden deneme: { items: [{ t: "works"|"candidates", id, q }] }
+  let body: any = {}; try { body = await req.json(); } catch (_) { /* boş gövde */ }
+  if (Array.isArray(body.items) && body.items.length) {
+    const res: string[] = [];
+    for (const it of body.items.slice(0, 40)) {
+      if (!["works", "candidates"].includes(it.t)) continue;
+      try {
+        const r = await wikiFree(String(it.q));
+        if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); res.push("+ " + it.q); }
+        else res.push("- " + it.q);
+      } catch (e) { res.push("! " + it.q + " " + (e as Error).message); }
+    }
+    return new Response(JSON.stringify({ manual: res }), { headers: { "Content-Type": "application/json" } });
+  }
+
+  // Daha önce denenip bulunamayanları tekrar denememek için image_source = 'yok' işareti kullanılır
+  const { data: w } = await sb.from("works").select("id,title,subtitle,category").is("image_url", null).is("image_source", null).in("category", Object.keys(KIND)).limit(limit);
+  const items: any[] = (w || []).map((x: any) => ({ t: "works", id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] }));
+  if (items.length < limit) {
+    const { data: c } = await sb.from("candidates").select("id,title,subtitle,topics!inner(kind)").is("image_url", null).is("image_source", null).in("topics.kind", ["book", "food", "person", "game"]).limit(limit - items.length);
+    for (const x of c || []) items.push({ t: "candidates", id: x.id, title: x.title, sub: x.subtitle, kind: (x as any).topics.kind });
+  }
+  let found = 0; const out: string[] = [];
+  for (const it of items) {
+    try {
+      const r = await find(it.kind, it.title, it.sub);
+      if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); found++; out.push("+ " + it.title); }
+      else { await sb.from(it.t).update({ image_source: "yok" }).eq("id", it.id); out.push("- " + it.title); }
+    } catch (e) { out.push("! " + it.title + " " + (e as Error).message); }
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  return new Response(JSON.stringify({ tried: items.length, found, out }), { headers: { "Content-Type": "application/json" } });
+});
