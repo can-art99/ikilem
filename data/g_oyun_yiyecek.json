@@ -1,0 +1,988 @@
+{
+"oyun": [
+[
+"Super Mario 64",
+"Nintendo · 1996",
+"Mario'yu üç boyuta taşıyan çığır açan platform oyunu."
+],
+[
+"Super Mario Odyssey",
+"Nintendo · 2017",
+"Mario'nun şapkası Cappy ile dünyaları gezdiği macera."
+],
+[
+"Mario Kart 8 Deluxe",
+"Nintendo · 2017",
+"Arkadaşlarla oynanan en sevilen yarış oyunu."
+],
+[
+"The Legend of Zelda: Ocarina of Time",
+"Nintendo · 1998",
+"Tüm zamanların en iyi oyunları arasında gösterilen klasik."
+],
+[
+"The Legend of Zelda: Tears of the Kingdom",
+"Nintendo · 2023",
+"Hyrule'un gökyüzüne uzanan açık dünya macerası."
+],
+[
+"Pokémon Red and Blue",
+"Game Freak · 1996",
+"Pokémon çılgınlığını başlatan ilk oyunlar."
+],
+[
+"Animal Crossing: New Horizons",
+"Nintendo · 2020",
+"Issız bir adayı yuvaya dönüştürdüğün huzurlu oyun."
+],
+[
+"Super Smash Bros. Ultimate",
+"Nintendo · 2018",
+"Nintendo karakterlerinin dev dövüş buluşması."
+],
+[
+"Sonic the Hedgehog",
+"Sega · 1991",
+"Mavi kirpinin hız dolu ilk macerası."
+],
+[
+"Crash Bandicoot",
+"Naughty Dog · 1996",
+"PlayStation'ın sevimli maskotunun platform macerası."
+],
+[
+"Spyro the Dragon",
+"Insomniac Games · 1998",
+"Küçük mor ejderhanın renkli dünyası."
+],
+[
+"Metal Gear Solid",
+"Konami · 1998",
+"Solid Snake'in gizlilik ve sinematik anlatı klasiği."
+],
+[
+"Metal Gear Solid V: The Phantom Pain",
+"Konami · 2015",
+"Açık dünyada özgür gizlilik görevleri."
+],
+[
+"Silent Hill 2",
+"Konami · 2001",
+"Psikolojik korkunun başyapıtı."
+],
+[
+"Resident Evil 2",
+"Capcom · 2019",
+"Raccoon City'de zombi salgını; yeniden yapım."
+],
+[
+"Final Fantasy VII",
+"Square · 1997",
+"Cloud ve arkadaşlarının efsanevi rol yapma macerası."
+],
+[
+"Final Fantasy X",
+"Square · 2001",
+"Tidus ve Yuna'nın unutulmaz yolculuğu."
+],
+[
+"Kingdom Hearts",
+"Square · 2002",
+"Disney ve Final Fantasy dünyalarının buluşması."
+],
+[
+"Persona 5",
+"Atlus · 2016",
+"Lise öğrencilerinin gizli hayaletler olarak maceraları."
+],
+[
+"Monster Hunter: World",
+"Capcom · 2018",
+"Dev canavarları avladığın aksiyon rol yapma oyunu."
+],
+[
+"Devil May Cry 3",
+"Capcom · 2005",
+"Dante'nin stil dolu aksiyon macerası."
+],
+[
+"Bloodborne",
+"FromSoftware · 2015",
+"Gotik bir şehirde kâbus gibi bir av."
+],
+[
+"Dark Souls III",
+"FromSoftware · 2016",
+"Zorluğuyla ünlü serinin final oyunu."
+],
+[
+"Half-Life",
+"Valve · 1998",
+"Gordon Freeman'ın Black Mesa'daki ilk macerası."
+],
+[
+"Portal",
+"Valve · 2007",
+"Portal tabancasıyla çözülen zekâ bulmacaları."
+],
+[
+"Team Fortress 2",
+"Valve · 2007",
+"Renkli karakterli takım tabanlı nişancı oyunu."
+],
+[
+"BioShock",
+"2K Games · 2007",
+"Deniz altındaki ütopya Rapture'ın çöküşü."
+],
+[
+"Mass Effect 2",
+"BioWare · 2010",
+"Komutan Shepard'ın galaksiyi kurtarma görevi."
+],
+[
+"Dragon Age: Origins",
+"BioWare · 2009",
+"Karanlık fantastik bir dünyada rol yapma destanı."
+],
+[
+"Star Wars: Knights of the Old Republic",
+"BioWare · 2003",
+"Yıldız Savaşları evreninde efsane rol yapma oyunu."
+],
+[
+"The Elder Scrolls IV: Oblivion",
+"Bethesda · 2006",
+"Cyrodiil'in kapılarından cehennemin açıldığı macera."
+],
+[
+"Fallout: New Vegas",
+"Obsidian · 2010",
+"Mojave Çölü'nde kıyamet sonrası rol yapma oyunu."
+],
+[
+"Diablo III",
+"Blizzard · 2012",
+"Sanctuary'de cehennem güçlerine karşı savaş."
+],
+[
+"Diablo IV",
+"Blizzard · 2023",
+"Lilith'e karşı karanlık bir açık dünya."
+],
+[
+"StarCraft II",
+"Blizzard · 2010",
+"Rekabetçi strateji oyunlarının zirvesi."
+],
+[
+"Sid Meier's Civilization V",
+"Firaxis · 2010",
+"Bir uygarlığı taş devrinden uzay çağına taşı."
+],
+[
+"Sid Meier's Civilization VI",
+"Firaxis · 2016",
+"“Bir tur daha” dedirten strateji klasiği."
+],
+[
+"Rome: Total War",
+"Creative Assembly · 2004",
+"Roma'nın fetihlerini yönettiğin strateji oyunu."
+],
+[
+"Medieval II: Total War",
+"Creative Assembly · 2006",
+"Orta Çağ'da krallıkların savaşı."
+],
+[
+"Crusader Kings III",
+"Paradox · 2020",
+"Hanedanını kuşaklar boyu yönettiğin strateji."
+],
+[
+"Europa Universalis IV",
+"Paradox · 2013",
+"Yüzyılları kapsayan büyük strateji oyunu."
+],
+[
+"Hearts of Iron IV",
+"Paradox · 2016",
+"İkinci Dünya Savaşı'nı yönettiğin strateji."
+],
+[
+"XCOM 2",
+"Firaxis · 2016",
+"Uzaylılara karşı sıra tabanlı direniş."
+],
+[
+"Age of Mythology",
+"Ensemble Studios · 2002",
+"Mitolojik tanrılarla oynanan strateji klasiği."
+],
+[
+"Stronghold Crusader",
+"Firefly Studios · 2002",
+"Kale kurup kuşatmaya dayandığın strateji."
+],
+[
+"Anno 1800",
+"Blue Byte · 2019",
+"Sanayi Devrimi'nde şehir ve ticaret kurma."
+],
+[
+"Grand Theft Auto III",
+"Rockstar Games · 2001",
+"Açık dünya oyunlarını değiştiren klasik."
+],
+[
+"Red Dead Redemption",
+"Rockstar Games · 2010",
+"John Marston'ın Vahşi Batı hikâyesi."
+],
+[
+"Bully",
+"Rockstar Games · 2006",
+"Yatılı okulda yaramaz Jimmy'nin maceraları."
+],
+[
+"L.A. Noire",
+"Team Bondi · 2011",
+"1940'lar Los Angeles'ında dedektiflik."
+],
+[
+"Assassin's Creed Valhalla",
+"Ubisoft · 2020",
+"Viking Eivor'un İngiltere seferi."
+],
+[
+"Assassin's Creed Origins",
+"Ubisoft · 2017",
+"Antik Mısır'da suikastçıların doğuşu."
+],
+[
+"Watch Dogs 2",
+"Ubisoft · 2016",
+"San Francisco'da hacker macerası."
+],
+[
+"Far Cry 5",
+"Ubisoft · 2018",
+"Montana'da bir tarikata karşı direniş."
+],
+[
+"Splinter Cell: Chaos Theory",
+"Ubisoft · 2005",
+"Sam Fisher'ın gizlilik başyapıtı."
+],
+[
+"Rayman Legends",
+"Ubisoft · 2013",
+"Renkli ve müzikli platform macerası."
+],
+[
+"Call of Duty: Modern Warfare 2",
+"Infinity Ward · 2009",
+"Serinin en sevilen modern savaş oyunlarından."
+],
+[
+"Call of Duty: Black Ops",
+"Treyarch · 2010",
+"Soğuk Savaş'ta gizli operasyonlar."
+],
+[
+"Battlefield 1",
+"DICE · 2016",
+"Birinci Dünya Savaşı'nın büyük cepheleri."
+],
+[
+"Battlefield 4",
+"DICE · 2013",
+"Büyük haritalı çok oyunculu savaş."
+],
+[
+"Titanfall 2",
+"Respawn · 2016",
+"Pilot ve dev robotunun dostluğu."
+],
+[
+"Halo 3",
+"Bungie · 2007",
+"Master Chief'in efsanevi savaşı."
+],
+[
+"Gears of War",
+"Epic Games · 2006",
+"Siper tabanlı aksiyonun öncüsü."
+],
+[
+"Destiny 2",
+"Bungie · 2017",
+"Bilimkurgu dünyasında çevrim içi nişancı."
+],
+[
+"Doom",
+"id Software · 1993",
+"Birinci şahıs nişancı türünü başlatan efsane."
+],
+[
+"Doom Eternal",
+"id Software · 2020",
+"Cehennem ordularına karşı hızlı ve kanlı aksiyon."
+],
+[
+"Quake III Arena",
+"id Software · 1999",
+"Hızlı çok oyunculu nişancının klasiği."
+],
+[
+"Crysis",
+"Crytek · 2007",
+"Grafikleriyle bilgisayarları zorlayan efsane."
+],
+[
+"The Last of Us Part II",
+"Naughty Dog · 2020",
+"İntikam ve affetme üzerine sarsıcı hikâye."
+],
+[
+"Uncharted 2: Among Thieves",
+"Naughty Dog · 2009",
+"Nathan Drake'in sinematik hazine avı."
+],
+[
+"Days Gone",
+"Bend Studio · 2019",
+"Zombi kıyametinde bir motorcunun hayatta kalması."
+],
+[
+"Death Stranding",
+"Kojima Productions · 2019",
+"Parçalanmış Amerika'yı yeniden bağlayan kurye."
+],
+[
+"Marvel's Spider-Man 2",
+"Insomniac Games · 2023",
+"Peter ve Miles'ın New York'u koruması."
+],
+[
+"Ratchet & Clank: Rift Apart",
+"Insomniac Games · 2021",
+"Boyutlar arası renkli macera."
+],
+[
+"Astro Bot",
+"Team Asobi · 2024",
+"Küçük robotun neşeli platform macerası."
+],
+[
+"Forza Horizon 5",
+"Playground Games · 2021",
+"Meksika'da açık dünya yarış festivali."
+],
+[
+"Burnout Paradise",
+"Criterion · 2008",
+"Açık şehirde çarpışmalı yarış."
+],
+[
+"Roblox",
+"Roblox Corporation · 2006",
+"Oyuncuların kendi oyunlarını yaptığı platform."
+],
+[
+"Valheim",
+"Iron Gate · 2021",
+"Viking ahiretinde hayatta kalma."
+],
+[
+"Rust",
+"Facepunch Studios · 2018",
+"Acımasız çok oyunculu hayatta kalma."
+],
+[
+"Subnautica",
+"Unknown Worlds · 2018",
+"Yabancı bir okyanus gezegeninde hayatta kalma."
+],
+[
+"No Man's Sky",
+"Hello Games · 2016",
+"Sonsuz gezegenleri keşfettiğin uzay oyunu."
+],
+[
+"Factorio",
+"Wube Software · 2020",
+"Devasa fabrikalar kurduğun otomasyon oyunu."
+],
+[
+"RimWorld",
+"Ludeon Studios · 2018",
+"Uzak bir gezegende koloni hikâyeleri."
+],
+[
+"Don't Starve",
+"Klei Entertainment · 2013",
+"Tuhaf bir dünyada açlıkla mücadele."
+],
+[
+"Celeste",
+"Maddy Makes Games · 2018",
+"Bir dağa tırmanan Madeline'in zorlu macerası."
+],
+[
+"Undertale",
+"Toby Fox · 2015",
+"Kimseyi öldürmeden bitirebileceğin rol yapma oyunu."
+],
+[
+"Ori and the Blind Forest",
+"Moon Studios · 2015",
+"Büyüleyici bir ormanda duygusal platform macerası."
+],
+[
+"Inside",
+"Playdead · 2016",
+"Karanlık ve gizemli bulmaca-platform."
+],
+[
+"Limbo",
+"Playdead · 2010",
+"Siyah-beyaz ürkütücü bir dünyada kayıp bir çocuk."
+],
+[
+"Journey",
+"thatgamecompany · 2012",
+"Çölde sessiz ve büyüleyici bir yolculuk."
+],
+[
+"Disco Elysium",
+"ZA/UM · 2019",
+"Hafızasını kaybetmiş bir dedektifin rol yapma oyunu."
+],
+[
+"Outer Wilds",
+"Mobius Digital · 2019",
+"22 dakikalık zaman döngüsünde güneş sistemi keşfi."
+],
+[
+"Slay the Spire",
+"MegaCrit · 2019",
+"Kart destesiyle kuleye tırmandığın roguelike."
+],
+[
+"Vampire Survivors",
+"poncle · 2022",
+"Binlerce canavara karşı hayatta kalma."
+],
+[
+"Balatro",
+"LocalThunk · 2024",
+"Poker elleriyle oynanan bağımlılık yapan roguelike."
+],
+[
+"Lethal Company",
+"Zeekerss · 2023",
+"Arkadaşlarla korku dolu hurda toplama."
+],
+[
+"Phasmophobia",
+"Kinetic Games · 2020",
+"Hayalet avcılığı yaptığın korku oyunu."
+],
+[
+"Dead by Daylight",
+"Behaviour Interactive · 2016",
+"Dört kurtulana karşı bir katil."
+],
+[
+"Black Myth: Wukong",
+"Game Science · 2024",
+"Maymun Kral efsanesinden aksiyon oyunu."
+],
+[
+"Palworld",
+"Pocketpair · 2024",
+"Yaratıklarla hayatta kalma ve inşa."
+],
+[
+"Helldivers 2",
+"Arrowhead · 2024",
+"Galaksiye “demokrasi” götüren eğlenceli nişancı."
+],
+[
+"Hogwarts Legacy",
+"Avalanche Software · 2023",
+"Hogwarts'ta kendi büyücü hikâyeni yaşa."
+],
+[
+"Lies of P",
+"Round8 Studio · 2023",
+"Pinokyo'dan esinlenen karanlık aksiyon."
+],
+[
+"Angry Birds",
+"Rovio · 2009",
+"Domuzlara kuş fırlattığın mobil klasik."
+],
+[
+"Fruit Ninja",
+"Halfbrick · 2010",
+"Ekranda meyve kestiğin mobil oyun."
+],
+[
+"Temple Run",
+"Imangi Studios · 2011",
+"Tapınaktan kaçtığın sonsuz koşu oyunu."
+],
+[
+"Plants vs. Zombies",
+"PopCap · 2009",
+"Bitkilerle zombilere karşı bahçe savunması."
+],
+[
+"Hay Day",
+"Supercell · 2012",
+"Kendi çiftliğini kurduğun mobil oyun."
+],
+[
+"Royal Match",
+"Dream Games · 2021",
+"Türk yapımı, dünyada zirveye çıkan bulmaca oyunu."
+],
+[
+"Toon Blast",
+"Peak Games · 2017",
+"Türk yapımı renkli küp patlatma oyunu."
+],
+[
+"Toy Blast",
+"Peak Games · 2015",
+"Peak Games'in sevilen bulmaca oyunu."
+],
+[
+"Gardenscapes",
+"Playrix · 2016",
+"Bahçeyi yenilediğin eşleştirme oyunu."
+],
+[
+"Call of Duty: Mobile",
+"TiMi Studios · 2019",
+"Call of Duty deneyimi cebinde."
+],
+[
+"Free Fire",
+"Garena · 2017",
+"Hızlı battle royale mobil oyunu."
+],
+[
+"Mount & Blade II: Bannerlord",
+"TaleWorlds · 2022",
+"Türk yapımı orta çağ savaş ve krallık oyunu."
+],
+[
+"Prince of Persia",
+"Jordan Mechner · 1989",
+"Prensesi kurtarmak için zamana karşı yarış."
+],
+[
+"Lemmings",
+"DMA Design · 1991",
+"Lemmingleri güvenli çıkışa ulaştırma bulmacası."
+],
+[
+"Worms Armageddon",
+"Team17 · 1999",
+"Solucanların komik ve kaotik savaşı."
+],
+[
+"Mortal Kombat",
+"Midway · 1992",
+"Kanlı dövüş oyunlarının efsanesi."
+],
+[
+"Bomberman",
+"Hudson Soft · 1983",
+"Bombalarla labirentte rakipleri patlatma."
+],
+[
+"Duck Hunt",
+"Nintendo · 1984",
+"Işık tabancasıyla ördek avı."
+],
+[
+"Donkey Kong",
+"Nintendo · 1981",
+"Mario'nun ilk göründüğü atari klasiği."
+],
+[
+"Space Invaders",
+"Taito · 1978",
+"Uzaylı istilasına karşı atari efsanesi."
+],
+[
+"Pong",
+"Atari · 1972",
+"Video oyun tarihinin başlangıcı."
+],
+[
+"Snake",
+"Nokia · 1997",
+"Nokia telefonlarının efsane yılan oyunu."
+]
+],
+"yemek": [
+[
+"Beyran Çorbası",
+"Gaziantep",
+"Kuzu eti ve pirinçle yapılan, sabahların acılı çorbası."
+],
+[
+"Domates Çorbası",
+"Türk mutfağı",
+"Kaşarla servis edilen klasik çorba."
+],
+[
+"Tavuk Çorbası",
+"Türk mutfağı",
+"Şehriyeli ya da terbiyeli ev çorbası."
+],
+[
+"Şiş Kebap",
+"Türk mutfağı",
+"Şişte pişen marine edilmiş et parçaları."
+],
+[
+"Simit Kebabı",
+"Gaziantep",
+"Bulgurla yoğrulan kıymadan yapılan kebap."
+],
+[
+"Sac Kavurma",
+"Türk mutfağı",
+"Sacda kavrulan et ve sebzeler."
+],
+[
+"Kuyu Kebabı",
+"Siirt",
+"Kuyuda saatlerce pişen kuzu."
+],
+[
+"Islama Köfte",
+"Sakarya",
+"Ekmeği et suyuyla ıslatılan köfte."
+],
+[
+"Hasanpaşa Köftesi",
+"Türk mutfağı",
+"Patates püresi yuvasında fırınlanan köfte."
+],
+[
+"Cızbız Köfte",
+"Türk mutfağı",
+"Izgarada cızırdayan baharatlı köfte."
+],
+[
+"Analı Kızlı",
+"Güneydoğu Anadolu",
+"Büyük ve küçük köftelerin buluştuğu ekşili çorba."
+],
+[
+"Yuvalama",
+"Gaziantep",
+"Minik köfteli yoğurtlu bayram yemeği."
+],
+[
+"Oruk",
+"Hatay",
+"Hatay usulü fırında içli köfte."
+],
+[
+"Zeytinyağlı Barbunya",
+"Türk mutfağı",
+"Zeytinyağlı soğuk sebze yemeği."
+],
+[
+"Mücver",
+"Türk mutfağı",
+"Kabakla yapılan çıtır kızartma."
+],
+[
+"Zeytinyağlı Pırasa",
+"Türk mutfağı",
+"Havuç ve pirinçle pişen hafif yemek."
+],
+[
+"Fava",
+"Ege",
+"Bakla ezmesinden yapılan zeytinyağlı meze."
+],
+[
+"Kısır",
+"Güneydoğu Anadolu",
+"Bulgur, salça ve yeşilliklerle hazırlanan salata."
+],
+[
+"Çoban Salatası",
+"Türk mutfağı",
+"Domates, salatalık ve biberle sofraların klasiği."
+],
+[
+"Piyaz",
+"Antalya",
+"Tahinli Antalya piyazı."
+],
+[
+"Babagannuş",
+"Hatay",
+"Közlenmiş patlıcanla yapılan meze."
+],
+[
+"Gavurdağı Salatası",
+"Gaziantep",
+"Cevizli ve nar ekşili salata."
+],
+[
+"Nohutlu Pilav",
+"Türk mutfağı",
+"Nohutla zenginleşen tereyağlı pilav."
+],
+[
+"İç Pilav",
+"İstanbul",
+"Fıstık ve kuş üzümlü özel pilav."
+],
+[
+"Erişte",
+"Anadolu",
+"El açması kurutulmuş makarna."
+],
+[
+"Hingel",
+"Doğu Anadolu",
+"Patatesli ya da peynirli mantı benzeri hamur işi."
+],
+[
+"Talaş Böreği",
+"Türk mutfağı",
+"Puf böreğinde etli iç."
+],
+[
+"Paçanga Böreği",
+"İstanbul",
+"Pastırmalı ve kaşarlı çıtır börek."
+],
+[
+"Pişi",
+"Türk mutfağı",
+"Kahvaltıların kızarmış hamuru."
+],
+[
+"Bazlama",
+"Anadolu",
+"Sacda pişen kabarık köy ekmeği."
+],
+[
+"Tirit",
+"Konya",
+"Et suyuna bandırılmış ekmekle yapılan yemek."
+],
+[
+"Lüfer Izgara",
+"İstanbul",
+"Boğaz'ın sevilen balığı."
+],
+[
+"Kalamar Tava",
+"Ege",
+"Çıtır kızarmış kalamar."
+],
+[
+"Karides Güveç",
+"Ege",
+"Kaşarlı ve tereyağlı karides."
+],
+[
+"Uskumru Dolması",
+"İstanbul",
+"Balığın içi boşaltılarak doldurulan zarif yemek."
+],
+[
+"Güveç",
+"Türk mutfağı",
+"Toprak kapta pişen et ve sebze."
+],
+[
+"Çerkez Tavuğu",
+"Kafkas mutfağı",
+"Cevizli soslu tavuk mezesi."
+],
+[
+"Fellah Köftesi",
+"Hatay",
+"Bulgurdan yapılan sarımsaklı köfte."
+],
+[
+"Midye Tava",
+"İstanbul",
+"Tarator sosla servis edilen kızarmış midye."
+],
+[
+"Şırdan",
+"Adana",
+"Pirinçle doldurulmuş işkembe."
+],
+[
+"Edirne Tava Ciğer",
+"Edirne",
+"İnce dilimlenip kızartılan Edirne ciğeri."
+],
+[
+"Kabak Çiçeği Dolması",
+"Ege",
+"Kabak çiçeğine doldurulan pirinç."
+],
+[
+"Kuzu Kapama",
+"Türk mutfağı",
+"Marul ve yeşilliklerle pişen kuzu."
+],
+[
+"Kuzu Pirzola",
+"Türk mutfağı",
+"Izgarada pişen kuzu pirzola."
+],
+[
+"Arnavut Ciğeri",
+"İstanbul",
+"Küp doğranmış kızarmış ciğer mezesi."
+],
+[
+"Tavuk Pilav",
+"İstanbul",
+"Nohutlu pilav üstü tavuk; sokakların klasiği."
+],
+[
+"Sıkma",
+"Adana",
+"İnce lavaşa sarılan peynirli dürüm."
+],
+[
+"Ayvalık Tostu",
+"Ayvalık",
+"Bol malzemeli meşhur tost."
+]
+],
+"tatli": [
+[
+"Soğuk Baklava",
+"Türkiye",
+"Sütle hazırlanan hafif ve serin baklava."
+],
+[
+"Cevizli Sucuk",
+"Anadolu",
+"Üzüm pekmeziyle kaplanan cevizler."
+],
+[
+"Fıstık Ezmesi",
+"Gaziantep",
+"Antep fıstığından yapılan tatlı ezme."
+],
+[
+"Mamul Kurabiyesi",
+"Hatay",
+"Cevizli ya da hurmalı geleneksel kurabiye."
+],
+[
+"Kete",
+"Kars",
+"Doğu Anadolu'nun tereyağlı çöreği."
+],
+[
+"Haytalı",
+"Adana",
+"Gül suyu, muhallebi ve dondurmanın buluştuğu serin tatlı."
+],
+[
+"Paluze",
+"Güneydoğu Anadolu",
+"Nişasta ve pekmezle yapılan tatlı."
+],
+[
+"Peşmelba",
+"Pastane klasiği",
+"Şeftalili ve kremalı nostaljik tatlı."
+],
+[
+"Ekler",
+"Pastane klasiği",
+"Çikolatalı kremalı hamur tatlısı."
+],
+[
+"Kup Griye",
+"Pastane klasiği",
+"Karamel soslu dondurmalı kup."
+],
+[
+"Şam Tatlısı",
+"Pastane klasiği",
+"Şerbetli ve hindistan cevizli tatlı."
+],
+[
+"Krep",
+"Pastane klasiği",
+"İnce pişen, çikolata ya da meyveyle servis edilen tatlı."
+],
+[
+"Pamuk Şeker",
+"Lunapark klasiği",
+"Çubukta pembe şeker bulutu."
+],
+[
+"Elma Şekeri",
+"Lunapark klasiği",
+"Kırmızı şekerle kaplı elma."
+],
+[
+"Macun Şekeri",
+"Osmanlı",
+"Çubuğa sarılan renkli Osmanlı macunu."
+],
+[
+"Kağıt Helva",
+"Türkiye",
+"İnce yaprak helva arası tahinli şeker."
+],
+[
+"Hindistan Cevizli Kurabiye",
+"Türk mutfağı",
+"Ağızda dağılan kurabiye."
+],
+[
+"Kaymaklı Kadayıf",
+"Türk mutfağı",
+"Kaymakla katlanmış tel kadayıf."
+],
+[
+"Fıstıklı Dürüm",
+"Gaziantep",
+"Yufkaya sarılmış Antep fıstığı."
+],
+[
+"Kıbrıs Tatlısı",
+"Türkiye",
+"İrmikli ve hindistan cevizli kremalı tatlı."
+],
+[
+"Çilekli Pasta",
+"Pastane klasiği",
+"Çilek ve kremalı doğum günü pastası."
+],
+[
+"Ballı Kaymak",
+"Afyon",
+"Kahvaltıların vazgeçilmez tatlısı."
+]
+]
+}
