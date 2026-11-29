@@ -3,7 +3,7 @@
 {
 const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
-const SEED = window.IKILEM_SEED;
+let SEED = window.IKILEM_SEED; // önizleme verisi; yalnızca demo modunda yüklenir
 const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'PC/konsol oyunu', moyun: 'Mobil oyun', masa: 'Masa oyunu', kitap: 'Yerli roman', ykitap: 'Yabancı roman', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', sanatci: 'Yerli sanatçı', ysanatci: 'Yabancı sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Abur cubur', icecek: 'İçecek markası', mesrubat: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
 const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', ykitap: 'book', oyun: 'game', moyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', ysanatci: 'person', sarki: 'song', ysarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', mesrubat: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand', otomotiv: 'brand', atistirmalik: 'brand', icecek: 'brand', fastfood: 'brand', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, ykitap: 1, sair: 1, yazar: 1, sanatci: 1 };
@@ -85,6 +85,7 @@ const catOpts = () => Object.entries(CATS).map(([k, v]) => `<option value="${k}"
 
 /* ---------- Demo veri katmanı (önizleme) ---------- */
 function demoApi() {
+  SEED = window.IKILEM_SEED;
   const S = { works: [], duels: [], votes: {}, sugg: [], users: {}, me: null, n: 1, visits: 0 };
   const wk = id => S.works.find(w => w.id === id);
   const byT = t => S.works.find(w => w.title === t);
@@ -291,6 +292,8 @@ async function sbApi() {
       if (me && st === 'active' && ds.length) ok(await sb.from('votes').select('duel_id,choice,duels!inner(status)').eq('user_id', me.id).eq('duels.status', 'active').limit(5000)).forEach(v => { mv[v.duel_id] = v.choice; });
       return ds.map(d => ({ ...d, ends_at: Date.parse(d.ends_at), mine: mv[d.id] || null }));
     },
+    // Yoklama için yalnızca sayılar (eser bilgileri olmadan, ~200 kB yerine birkaç kB)
+    duelStats: async () => ok(await sb.from('duels').select('id,votes_a,votes_b').eq('status', 'active')),
     vote: async (id, c) => { ok(await sb.from('votes').insert({ duel_id: id, user_id: me.id, choice: c })); },
     myVote: async id => { const r = ok(await sb.from('votes').select('choice').eq('duel_id', id).eq('user_id', me.id).maybeSingle()); return r ? r.choice : null; },
     board: async cat => ok(await sb.from('works').select('*').eq('category', cat).eq('live', true).order('elo', { ascending: false }).order('wins', { ascending: false })),
@@ -326,7 +329,13 @@ async function sbApi() {
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
     // Konular adaysız gelir; adaylar konu açılınca yüklenir (binlerce aday olabilir)
     topics: async () => ok(await sb.from('topics').select('id,slug,title,description,status,sort,kind').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: null })),
-    cands: async tid => { const out = []; for (let f = 0; ; f += 1000) { const d = ok(await sb.from('candidates').select('*').eq('topic_id', tid).order('sort').range(f, f + 999)); out.push(...d); if (d.length < 1000) break; } return out; },
+    // İlk sayfa toplam sayıyla gelir, kalan sayfalar aynı anda istenir (4.500 şarkılık başlık 5 sıralı istek yerine 2 adımda yüklenir)
+    cands: async tid => {
+      const q = (f, cnt) => sb.from('candidates').select('*', cnt ? { count: 'exact' } : undefined).eq('topic_id', tid).order('sort').order('id').range(f, f + 999);
+      const r0 = await q(0, true); const first = ok(r0), n = r0.count || first.length;
+      const rest = []; for (let f = 1000; f < n; f += 1000) rest.push(q(f).then(ok));
+      return first.concat(...(await Promise.all(rest)));
+    },
     candsByIds: async ids => ok(await sb.from('candidates').select('id,topic_id,title,color').in('id', ids)),
     results: async (tid, city) => Object.fromEntries(ok(await sb.rpc('topic_results', { p_topic: tid, p_city: city || null })).map(r => [r.candidate_id, r.votes])),
     cityWinners: async tid => ok(await sb.rpc('city_winners', { p_topic: tid })),
@@ -475,7 +484,7 @@ function matchHtml(d) {
 }
 function gotoDuel(id) {
   const cd = ui.active.find(x => x.id === id); if (cd && cd.tournament_id) { openCup(cd.tournament_id, id); return; }
-  if (!document.querySelector(`.duel[data-id="${id}"]`)) { ui.fg = 'all'; ui.f = 'all'; paintKesfet(); }
+  if (!document.querySelector(`.duel[data-id="${id}"]`)) { ui.fg = 'all'; ui.f = 'all'; ui.liveN = 1000; paintKesfet(); }
   const el = document.querySelector(`.duel[data-id="${id}"]`); if (!el) return;
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
@@ -614,7 +623,9 @@ function paintKesfet() {
   const cupsVis = !grp || (ui.tours || []).some(t => grp.cats.includes(t.category));
   $('#cups').innerHTML = cupsVis ? cupsHtml() : '';
   const rest = act.filter(d => d !== f), todo = rest.filter(fresh), did = rest.filter(d => d.mine), sk = rest.filter(d => !d.mine && isSkip(d.id));
-  $('#live').innerHTML = (todo.map(d => card(d, false)).join('') + (did.length || sk.length ? (todo.length ? '' : '<p class="empty gsub">Açık düellolarının hepsine oy verdin. Yenileri geldikçe burada en üstte görünecek.</p>') + (did.length ? `<h3 class="gsub">Oy verdiklerin · ${did.length}</h3>` : '') + did.map(d => card(d, false)).join('') : '') + (sk.length ? `<h3 class="gsub">Geçtiklerin · ${sk.length}</h3>` + sk.map(d => card(d, false)).join('') : '')) || '<p class="empty">Başka açık düello yok.</p>';
+  // Yüzlerce kartı birden çizmemek için oy verilmemişler 20'şer gösterilir
+  const LN = ui.liveN || 20, more = todo.length > LN ? `<button class="btn ghost gsub" type="button" data-livemore>${todo.length - LN} düello daha göster</button>` : '';
+  $('#live').innerHTML = (todo.slice(0, LN).map(d => card(d, false)).join('') + more + (did.length || sk.length ? (todo.length ? '' : '<p class="empty gsub">Açık düellolarının hepsine oy verdin. Yenileri geldikçe burada en üstte görünecek.</p>') + (did.length ? `<h3 class="gsub">Oy verdiklerin · ${did.length}</h3>` : '') + did.map(d => card(d, false)).join('') : '') + (sk.length ? `<h3 class="gsub">Geçtiklerin · ${sk.length}</h3>` + sk.map(d => card(d, false)).join('') : '')) || '<p class="empty">Başka açık düello yok.</p>';
   $('#done').innerHTML = ui.closed.filter(inF).map(dRow).join('') || '<p class="empty">Henüz sonuçlanan düello yok.</p>';
   cdUpd();
 }
@@ -1234,6 +1245,7 @@ document.addEventListener('click', async e => {
     else if (t.dataset.nduel) { closeNotifs(); const id = +t.dataset.nduel; if (ui.v !== 'duello') { location.hash = '#duello'; setTimeout(() => gotoDuel(id), 900); } else gotoDuel(id); }
     else if (t.closest && t.closest('.atabs [data-at]')) { ui.at = t.closest('[data-at]').dataset.at; showAt(); window.scrollTo(0, 0); if (ui.at === 'durum') rStats(); else rTools(); }
     else if (t.id === 'admOut') api.signOut();
+    else if (t.dataset.livemore !== undefined) { ui.liveN = (ui.liveN || 20) + 20; paintKesfet(); }
     else if (t.dataset.skip || t.dataset.unskip) { const on = !!t.dataset.skip, el = t.closest('.duel'); setSkip(t.dataset.skip || t.dataset.unskip, on);
       if (on && el) { el.classList.add('gone'); setTimeout(() => { paintKesfet(); toast('Listenin sonuna taşındı. Oyların etkilenmedi.'); }, 220); } else paintKesfet(); }
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
@@ -1463,7 +1475,14 @@ async function poll() {
   if (ui.v !== 'duello') return;
   api.sim();
   try {
-    const act = await api.duels('active'), prev = new Map(ui.active.map(d => [d.id, d]));
+    const prev = new Map(ui.active.map(d => [d.id, d]));
+    if (api.duelStats) {
+      // Önce yalnızca sayılar; düello listesi değiştiyse tam liste çekilir
+      const st = await api.duelStats();
+      const same = st.length === ui.active.length && st.every(x => prev.has(x.id));
+      if (same) { st.forEach(x => { const d = prev.get(x.id); if (d.votes_a !== x.votes_a || d.votes_b !== x.votes_b) { d.votes_a = x.votes_a; d.votes_b = x.votes_b; swap(d, false); } }); return; }
+    }
+    const act = await api.duels('active');
     const same = act.length === ui.active.length && act.every(d => prev.has(d.id));
     ui.active = act;
     if (!same) { paintKesfet(); return; }
@@ -1475,7 +1494,10 @@ async function poll() {
   try { const th = localStorage.getItem('ikilem-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
   ['#ocat', '#wcat', '#dcat', '#tcat'].forEach(s => { $(s).innerHTML = catOpts(); });
   try { api = CFG.demo ? demoApi() : await sbApi(); }
-  catch (e) { toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.'); api = demoApi(); }
+  catch (e) {
+    toast('Sunucuya bağlanılamadı, önizleme modunda açıldı.');
+    if (!window.IKILEM_SEED) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'seed-data.js'; sc.onload = sc.onerror = r; document.head.appendChild(sc); });
+    api = demoApi(); }
   const PL = ' · <a href="#gizlilik">Gizlilik ve kullanım koşulları</a>';
   if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB, albüm kapakları Deezer kaynaklıdır. Bazı yemek fotoğrafları Pexels\'tendir. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır. Marka adları ve logoları sahiplerine aittir; yalnızca markayı tanıtmak için gösterilir, İkilem bu markalarla bağlantılı değildir ve onlar tarafından desteklenmez.' + PL;
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
