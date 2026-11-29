@@ -1,0 +1,811 @@
+{
+"dizi": [
+[
+"Ramo",
+"2020",
+"Adana'da küçük bir çocuğun büyük bir güce dönüşme hikâyesi."
+],
+[
+"Hercai",
+"2019",
+"Mardin'de intikam için başlayan bir evliliğin aşka dönüşmesi."
+],
+[
+"Sen Anlat Karadeniz",
+"2018",
+"Karadeniz'de şiddetten kaçan bir kadının yeni hayat mücadelesi."
+],
+[
+"Erkenci Kuş",
+"2018",
+"Bir ajansta başlayan, renkli ve hafif romantik komedi."
+],
+[
+"Bay Yanlış",
+"2020",
+"Aşka inanmayan bir adamla aşkı arayan kızın komedisi."
+],
+[
+"Aşk Laftan Anlamaz",
+"2016",
+"Patronuyla atışan genç kadının romantik komedisi."
+],
+[
+"Kara Sevda",
+"2015",
+"Uluslararası Emmy kazanan, yıllara yayılan imkânsız aşk."
+],
+[
+"Fi",
+"2017",
+"Azra Kohen romanından uyarlanan psikolojik dram."
+],
+[
+"Yer Gök Aşk",
+"2010",
+"Köy ile kent arasında geçen sevilen aşk dizisi."
+],
+[
+"Hayat Bilgisi",
+"2003",
+"Bir lisenin öğretmenleri ve öğrencilerinin komik dünyası."
+],
+[
+"Kaybolan Yıllar",
+"2006",
+"Kardeşlik, sadakat ve yıllar süren bir intikam."
+],
+[
+"Aşk Yeniden",
+"2015",
+"Sahte bir evlilikle başlayan romantik komedi."
+],
+[
+"Kocamın Ailesi",
+"2014",
+"Kalabalık bir ailenin gelin-kaynana komedisi."
+],
+[
+"Bizim Hikaye",
+"2017",
+"Kardeşlerine annelik yapan Filiz'in zorlu hayatı."
+],
+[
+"Kardeş Payı",
+"2014",
+"Bir apartmanda geçen kült komedi."
+],
+[
+"Galip Derviş",
+"2013",
+"Eski polis bir dedektifin çözdüğü cinayetler."
+],
+[
+"Şubat",
+"2012",
+"Kökenini arayan genç bir kadının macerası."
+],
+[
+"Son",
+"2012",
+"Kaybolan bir uçakla başlayan gerilim dizisi."
+],
+[
+"Yalan Dünya",
+"2012",
+"Gülse Birsel'in kalemiyle Ankara'da bir site komedisi."
+],
+[
+"Pis Yedili",
+"2013",
+"Bir hapishaneden kaçan yedi kişinin komedisi."
+],
+[
+"Mahallenin Muhtarları",
+"1992",
+"Bir mahallenin sevimli insanlarını anlatan uzun soluklu klasik."
+],
+[
+"Kaynanalar",
+"1974",
+"Türk televizyonunun en uzun soluklu komedilerinden."
+],
+[
+"Bir Demet Tiyatro",
+"1995",
+"Bir tiyatro topluluğunun kahkaha dolu kulisleri."
+],
+[
+"Olacak O Kadar",
+"1986",
+"Levent Kırca'nın toplumu hicveden skeç programı."
+],
+[
+"Yılan Hikayesi",
+"1999",
+"Gecekondu mahallesinde geçen sevilen dram."
+],
+[
+"Deli Yürek",
+"1998",
+"Yusuf Miroğlu'nun efsane aksiyon dizisi."
+],
+[
+"Ruhsar",
+"1997",
+"Ölen kocasının sırlarını çözen kadının gizemli hikâyesi."
+],
+[
+"Çılgın Bediş",
+"1996",
+"Bediş'in neşeli aile komedisi."
+],
+[
+"Gece Gündüz",
+"2008",
+"İki kardeşin ve bir ailenin karanlık sırları."
+],
+[
+"Bıçak Sırtı",
+"2007",
+"Bir mafya ailesinin içindeki aşk ve ihanet."
+],
+[
+"Kertenkele",
+"2007",
+"Çocukluğu sokakta geçen bir adamın intikam hikâyesi."
+],
+[
+"Deniz Yıldızı",
+"2009",
+"Uzun soluklu, ailelerin iç içe geçtiği dram."
+],
+[
+"Geniş Aile",
+"2009",
+"Kalabalık bir ailenin bitmeyen komedisi."
+],
+[
+"Hayat Devam Ediyor",
+"2011",
+"Köyde başlayan ve şehre uzanan bir aile dramı."
+],
+[
+"Karagül",
+"2013",
+"Bir aile şirketinin çöküşü ve yeniden kalkınışı."
+],
+[
+"İstanbullu Gelin",
+"2017",
+"Bursa'da köklü bir aileye gelin giden İstanbullu bir kadın."
+],
+[
+"Avlu",
+"2018",
+"Kadın cezaevinde geçen güçlü dram."
+],
+[
+"Mahkum",
+"2021",
+"Haksız yere suçlanan bir savcının mücadelesi."
+],
+[
+"Sadakatsiz",
+"2020",
+"Doctor Foster uyarlaması; aldatılan bir doktorun hikâyesi."
+],
+[
+"Gönül Dağı",
+"2020",
+"Bozkır'da geçen sıcak bir aile ve köy hikâyesi."
+],
+[
+"Kırmızı Oda",
+"2020",
+"Bir terapistin odasında açılan hayat hikâyeleri."
+],
+[
+"Aldatmak",
+"2022",
+"İzmir'de bir ailenin ihanetle sarsılan dünyası."
+],
+[
+"Üç Kuruş",
+"2021",
+"Bir mahallede geçen aksiyon ve intikam."
+],
+[
+"Eşkıya Dünyaya Hükümdar Olmaz",
+"2015",
+"Uzun soluklu eşkıya ve aile dramı."
+],
+[
+"Savaşçı",
+"2017",
+"Özel kuvvetler timinin aksiyon dolu görevleri."
+],
+[
+"Kalp Yarası",
+"2021",
+"Bir köyde başlayan aşk ve aile çatışması."
+],
+[
+"Benim Adım Melek",
+"2019",
+"Annesini arayan küçük Melek'in hikâyesi."
+],
+[
+"Doğduğun Ev Kaderindir",
+"2019",
+"Geçmişinden kaçamayan Zeynep'in güçlü hikâyesi."
+],
+[
+"Kuzey Yıldızı İlk Aşk",
+"2019",
+"Ayvalık'ta yıllar sonra yeniden alevlenen ilk aşk."
+],
+[
+"Zalim İstanbul",
+"2019",
+"Zengin bir ailenin hırs ve ihanet dolu dünyası."
+],
+[
+"Kızım",
+"2018",
+"Babasıyla yeni tanışan küçük Öykü'nün dokunaklı hikâyesi."
+],
+[
+"Aşk Mantık İntikam",
+"2021",
+"Bir mimarın eski sevgilisinden intikam planı."
+],
+[
+"Yasak Elma",
+"2018",
+"İstanbul sosyetesinde hırs ve entrikalar."
+],
+[
+"Alparslan: Büyük Selçuklu",
+"2021",
+"Selçuklu sultanı Alparslan'ın destanı."
+],
+[
+"Mehmed: Fetihler Sultanı",
+"2024",
+"Fatih Sultan Mehmed'in hayatı ve İstanbul'un fethi."
+],
+[
+"Yakamoz S-245",
+"2022",
+"Denizaltında geçen bilimkurgu gerilim."
+],
+[
+"Aile",
+"2023",
+"Bir suç ailesinin oğlunun aşkla değişen hayatı."
+],
+[
+"Hudutsuz Sevda",
+"2023",
+"Karadeniz'de bir aşk ve aile kan davası."
+],
+[
+"Yabani",
+"2023",
+"Geçmişi karanlık bir gencin kendini bulma hikâyesi."
+],
+[
+"İnci Taneleri",
+"2024",
+"Cezaevinden çıkan bir adamın ailesine dönüş hikâyesi."
+],
+[
+"Gaddar",
+"2024",
+"Mahallesine dönen bir askerin aksiyon dolu hikâyesi."
+],
+[
+"Sandık Kokusu",
+"2023",
+"Üç kuşak kadının sırlarla dolu aile hikâyesi."
+],
+[
+"Arıza",
+"2020",
+"Geçmişini arayan bir taksicinin gerilim dolu hikâyesi."
+],
+[
+"Türk Malı",
+"2010",
+"Absürt mizahıyla kült olmuş komedi."
+],
+[
+"Yeni Gelin",
+"2017",
+"Urfa'da geçen sevilen aile komedisi."
+],
+[
+"Hanımın Çiftliği",
+"2009",
+"Orhan Kemal romanından uyarlanan Çukurova dramı."
+],
+[
+"Fatih Harbiye",
+"2013",
+"Peyami Safa romanından uyarlanan aşk ve kimlik hikâyesi."
+],
+[
+"Aşk ve Ceza",
+"2010",
+"Bir gecelik bir olayın değiştirdiği iki hayat."
+],
+[
+"Adanalı",
+"2008",
+"Komiser Maraz Ali'nin aksiyon dolu maceraları."
+],
+[
+"Bir Bulut Olsam",
+"2009",
+"Bir köyde başlayıp şehre taşınan dram."
+],
+[
+"Menekşe ile Halil",
+"2007",
+"Saf bir aşkın sevilen hikâyesi."
+],
+[
+"Selena",
+"2006",
+"Peri dünyasından gelen bir kızın fantastik komedisi."
+],
+[
+"Zengin Kız Fakir Oğlan",
+"2011",
+"Farklı dünyalardan iki gencin aşk hikâyesi."
+],
+[
+"Çalıkuşu",
+"2013",
+"Reşat Nuri'nin ölümsüz romanı Feride'nin hikâyesi."
+],
+[
+"Filinta",
+"2014",
+"Osmanlı'nın ilk polislerinden Mustafa Filinta'nın maceraları."
+],
+[
+"Sihirli Annem",
+"2003",
+"Cadı bir annenin ailesiyle yaşadığı komik olaylar."
+],
+[
+"Lise Defteri",
+"2003",
+"Bir lisenin gençlerinin dünyası."
+],
+[
+"Dila Hanım",
+"2012",
+"Zorla evlendirilen genç bir kadının dramı."
+],
+[
+"Kayıp Şehir",
+"2012",
+"Sokak çocuklarının hayatına dokunan dram."
+],
+[
+"Şefkat Tepe",
+"2010",
+"Özel bir askerî ekibin aksiyon dizisi."
+],
+[
+"Tatar Ramazan",
+"2013",
+"Efsane filmin dizi uyarlaması."
+],
+[
+"Yüksek Sosyete",
+"2016",
+"Sosyetede geçen romantik komedi."
+],
+[
+"Çarpışma",
+"2018",
+"Bir kazayla kesişen hayatların gerilimi."
+],
+[
+"Vuslat",
+"2019",
+"İki kardeşin aynı kadına âşık olduğu dram."
+],
+[
+"Gülperi",
+"2018",
+"Kocasını kaybeden bir annenin mücadelesi."
+],
+[
+"Kuzgun",
+"2019",
+"Babasının intikamını alan genç bir adam."
+],
+[
+"Senden Daha Güzel",
+"2022",
+"İki kız kardeşin aynı adamla kesişen hayatı."
+],
+[
+"Ateş Kuşları",
+"2023",
+"Kardeşlerin bir arada kalma mücadelesi."
+],
+[
+"Bir Aile Hikayesi",
+"2019",
+"This Is Us uyarlaması; bir ailenin kuşaklar boyu hikâyesi."
+]
+],
+"film": [
+[
+"Sev Kardeşim",
+"Ertem Eğilmez · 1973",
+"Kemal Sunal ve Tarık Akan'lı Yeşilçam aile komedisi."
+],
+[
+"Aile Şerefi",
+"Ertem Eğilmez · 1976",
+"Bir ailenin sevimli dertleriyle dolu klasik."
+],
+[
+"Oh Olsun",
+"Ertem Eğilmez · 1973",
+"Ertem Eğilmez'in sevilen aile komedisi."
+],
+[
+"Gol Kralı",
+"Osman F. Seden · 1980",
+"Kemal Sunal'ın futbolcu Necati olarak efsane komedisi."
+],
+[
+"Hanzo",
+"1975",
+"Kemal Sunal'ın Hanzo karakteriyle unutulmaz komedi."
+],
+[
+"Postacı",
+"Kartal Tibet · 1984",
+"Kemal Sunal'ın köy postacısı hikâyesi."
+],
+[
+"İnek Şaban",
+"Osman F. Seden · 1978",
+"Hababam'ın Şaban'ından türeyen sevilen komedi."
+],
+[
+"Sahte Kabadayı",
+"1976",
+"Kemal Sunal'ın kabadayı rolünde komedisi."
+],
+[
+"Arabesk",
+"Ertem Eğilmez · 1988",
+"Yeşilçam'ın arabesk filmlerine kahkahalı bir parodi."
+],
+[
+"Kasaba",
+"Nuri Bilge Ceylan · 1997",
+"Nuri Bilge Ceylan'ın ilk uzun metrajı; bir kasabada çocukluk."
+],
+[
+"Mayıs Sıkıntısı",
+"Nuri Bilge Ceylan · 1999",
+"Film çekmeye dönen bir yönetmenin kasabası."
+],
+[
+"Vavien",
+"Taylan Biraderler · 2009",
+"Karadeniz'de bir planın ters gitmesini anlatan kara komedi."
+],
+[
+"Gişe Memuru",
+"Tolga Örnek · 2010",
+"Yalnız bir gişe memurunun iç dünyası."
+],
+[
+"Ejder Kapanı",
+"Uğur Yücel · 2010",
+"Seri cinayetlerin peşinde iki polis."
+],
+[
+"A.R.O.G",
+"Cem Yılmaz · 2008",
+"Arif'in taş devrine düştüğü bilimkurgu komedi."
+],
+[
+"Vizontele Tuuba",
+"Yılmaz Erdoğan · 2004",
+"Vizontele'nin devam filmi; kasabaya kütüphane geliyor."
+],
+[
+"Neşeli Hayat",
+"Yılmaz Erdoğan · 2009",
+"Noel Baba olarak çalışan bir adamın komedisi."
+],
+[
+"Dağ II",
+"Alper Çağlar · 2016",
+"Komando timinin nefes kesen kurtarma operasyonu."
+],
+[
+"Cep Herkülü: Naim Süleymanoğlu",
+"Özer Feyzioğlu · 2019",
+"Efsane halterci Naim Süleymanoğlu'nun hayatı."
+],
+[
+"Hükümet Kadın",
+"Sermiyan Midyat · 2013",
+"Kadınların yönettiği bir kasabanın komedisi."
+],
+[
+"Karakomik Filmler",
+"Cem Yılmaz · 2019",
+"Cem Yılmaz'ın iki hikâyeli kara komedisi."
+],
+[
+"Ölümlü Dünya",
+"Ali Atay · 2018",
+"Kiralık katil bir ailenin absürt komedisi."
+],
+[
+"Limonata",
+"Ali Atay · 2015",
+"Babasının cenazesine giden iki arkadaşın yol hikâyesi."
+],
+[
+"Bizim İçin Şampiyon",
+"Ahmet Katıksız · 2018",
+"Binici Gökhan ve atı Bold Pilot'un gerçek hikâyesi."
+],
+[
+"Kurtuluş Son Durak",
+"Yusuf Pirhasan · 2012",
+"Kadınların mahalleyi kurtardığı kara komedi."
+],
+[
+"Süt",
+"Semih Kaplanoğlu · 2008",
+"Yusuf üçlemesinin ikinci filmi; şiir yazan bir genç."
+],
+[
+"Ağıt",
+"Yılmaz Güney · 1972",
+"Dağlarda kaçakçılık yapan bir adamın trajedisi."
+],
+[
+"Arkadaş",
+"Yılmaz Güney · 1974",
+"Yılmaz Güney'in iki eski arkadaşı anlatan filmi."
+],
+[
+"Kuyu",
+"Metin Erksan · 1968",
+"Metin Erksan'ın sert ve unutulmaz dramı."
+],
+[
+"Yılanların Öcü",
+"Metin Erksan · 1962",
+"Fakir Baykurt romanından köy dramı."
+],
+[
+"Gurbet Kuşları",
+"Halit Refiğ · 1964",
+"İstanbul'a göç eden bir ailenin hikâyesi."
+],
+[
+"Hakkâri'de Bir Mevsim",
+"Erden Kıral · 1983",
+"Uzak bir köye atanan öğretmenin hikâyesi."
+],
+[
+"Ses",
+"Zeki Ökten · 1986",
+"Tarık Akan'lı sert bir dram."
+],
+[
+"Gölgesizler",
+"Ömer Kavur · 2009",
+"Hasan Ali Toptaş romanından gizemli bir köy hikâyesi."
+],
+[
+"Hayat Var",
+"Reha Erdem · 2008",
+"İstanbul Boğazı'nda yalnız bir genç kızın hikâyesi."
+],
+[
+"Kosmos",
+"Reha Erdem · 2010",
+"Bir sınır kasabasına gelen gizemli bir adam."
+],
+[
+"Kaç Para Kaç",
+"Reha Erdem · 1999",
+"Bulduğu parayla değişen bir adamın hikâyesi."
+],
+[
+"Yazı Tura",
+"Uğur Yücel · 2004",
+"Askerden dönen iki gencin hayata tutunma çabası."
+],
+[
+"Pardon",
+"Mert Baykal · 2005",
+"Yanlışlıkla gözaltına alınan bir adamın komedisi."
+],
+[
+"Kutsal Damacana",
+"Kamil Aydın · 2007",
+"Bir damacanayla başlayan korku-komedi."
+],
+[
+"Osmanlı Cumhuriyeti",
+"Gani Müjde · 2008",
+"Cumhuriyet ilan edilmeseydi ne olurdu komedisi."
+],
+[
+"Hacivat Karagöz Neden Öldürüldü?",
+"Ezel Akay · 2006",
+"Gölge oyununun efsane ikilisinin hikâyesi."
+],
+[
+"Neredesin Firuze",
+"Ezel Akay · 2004",
+"Bir pop yıldızının peşindeki müzik komedisi."
+],
+[
+"Romantik Komedi",
+"Ketche · 2010",
+"Aşkın farklı hâllerini anlatan romantik komedi."
+],
+[
+"Aşk Tesadüfleri Sever",
+"Ömer Faruk Sorak · 2011",
+"Yıllar boyunca kesişen iki kişinin hikâyesi."
+],
+[
+"Kocan Kadar Konuş",
+"Kıvanç Baruönü · 2015",
+"Evlenme baskısı altındaki Efsun'un komedisi."
+],
+[
+"Deliha",
+"Gupse Özay · 2014",
+"Babasını hapisten kurtarmaya çalışan genç kadının komedisi."
+],
+[
+"Mucize",
+"Mahsun Kırmızıgül · 2015",
+"Bir köye atanan öğretmen ve engelli bir gencin hikâyesi."
+],
+[
+"Güneşi Gördüm",
+"Mahsun Kırmızıgül · 2009",
+"Göç etmek zorunda kalan bir ailenin dramı."
+],
+[
+"New York'ta Beş Minare",
+"Mahsun Kırmızıgül · 2010",
+"İki Türk polisinin New York'taki görevi."
+],
+[
+"Yozgat Blues",
+"Mahmut Fazıl Coşkun · 2013",
+"Yozgat'a giden iki şarkıcının sakin hikâyesi."
+],
+[
+"Sarmaşık",
+"Tolga Karaçelik · 2015",
+"Bir gemide mahsur kalan mürettebatın gerilimi."
+],
+[
+"Kelebekler",
+"Tolga Karaçelik · 2018",
+"Babalarının köyüne giden üç kardeşin kara komedisi."
+],
+[
+"Babamın Kanatları",
+"Kıvanç Sezer · 2016",
+"İnşaat işçisi bir adamın dokunaklı hikâyesi."
+],
+[
+"Okul",
+"Durul ve Yağmur Taylan · 2004",
+"Bir lisede geçen korku-komedi."
+],
+[
+"Musallat",
+"Alper Mestçi · 2007",
+"Cinlerle ilgili Türk korku filmi."
+],
+[
+"Dabbe",
+"Hasan Karacadağ · 2006",
+"Türk korku sinemasının sevilen serisinin ilk filmi."
+],
+[
+"Siccin",
+"Alper Mestçi · 2014",
+"Büyü ve cinlerle örülü korku serisi."
+],
+[
+"Eltilerin Savaşı",
+"Hakan Algül · 2020",
+"İki eltinin kıyasıya rekabeti."
+],
+[
+"Ailecek Şaşkınız",
+"Kıvanç Baruönü · 2018",
+"Bir ailenin şaşırtıcı sırlarla dolu komedisi."
+],
+[
+"Aile Arasında",
+"Ozan Açıktan · 2017",
+"Sahte bir evlilikle başlayan aile komedisi."
+],
+[
+"Görümce",
+"Kıvanç Baruönü · 2016",
+"Görümce-gelin atışmasıyla dolu komedi."
+],
+[
+"Çakallarla Dans",
+"Murat Şeker · 2010",
+"Dört arkadaşın başı dertten kurtulmayan komedisi."
+],
+[
+"Hep Yek",
+"Altan Dönmez · 2011",
+"Bir taşra polisinin büyük şehir maceraları."
+],
+[
+"Behzat Ç. Seni Kalbime Gömdüm",
+"Serdar Akar · 2011",
+"Behzat Ç.'nin sinema macerası."
+],
+[
+"Takva",
+"Özer Kızıltan · 2006",
+"İnancıyla dünyası arasında kalan bir adam."
+],
+[
+"Uçurtmayı Vurmasınlar",
+"Tunç Başaran · 1989",
+"Cezaevinde büyüyen küçük bir çocuğun hikâyesi."
+],
+[
+"Tarkan",
+"Mehmet Aslan · 1969",
+"Sezgin Burak'ın çizgi kahramanının sinema uyarlaması."
+],
+[
+"Malkoçoğlu",
+"Süreyya Duru · 1966",
+"Cüneyt Arkın'ın akıncı kahramanı."
+],
+[
+"Battal Gazi Destanı",
+"Atıf Yılmaz · 1971",
+"Cüneyt Arkın'lı tarihî macera."
+],
+[
+"Dünyayı Kurtaran Adam",
+"Çetin İnanç · 1982",
+"Kült olmuş Türk bilimkurgusu."
+],
+[
+"Kardeşler",
+"Ömür Atay · 2018",
+"Babalarını hapisten çıkarmaya çalışan iki kardeş."
+]
+]
+}
