@@ -1045,17 +1045,18 @@ function paintRank(t, r, sm) {
     ui.stripHtml = `${ico('pin')}<span class="ms-k">${c ? esc(cityName(c)) : 'Türkiye geneli'}</span>` + (k ? `<i class="ms-c" style="background:${esc(k.color)}"></i><b>${esc(k.title)}</b><span class="ms-p">%${pct(Number(top[1]), n)} · ${n.toLocaleString('tr')} oy</span>` : '<span class="ms-p">Henüz oy yok</span>') + `<span class="ms-go">Harita ↑</span>`;
     const el = $('#mapstrip'); if (el) el.innerHTML = ui.stripHtml; }
   const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < AGE_H * HR;
-  const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
+  const left = my ? Math.max(0, chLim(api.me()) - my.changes) : 0, chOn = my && left > 0 && ui.chg === t.id;
+  const note = my ? (chOn ? `Yeni tercihine dokun. ${left > 1 ? `${left} değiştirme hakkın var.` : 'Bu son hakkın; sonra tercihin kesinleşir.'}` : '') + (young ? ' Yeni hesapların oyu 2 saat sonra sayılmaya başlar.' : '') + (my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '') : !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
     : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 2 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
   const all = [...t.candidates].sort((a, b) => (r[b.id] || 0) - (r[a.id] || 0) || a.sort - b.sort);
   ui.showAll = ui.showAll || {};
   const open = ui.showAll[t.id] || all.length <= 10, myC = my && all.find(k => k.id === my.candidate_id);
   const top = new Set(all.slice(0, 10).concat(myC ? [myC] : []).map(k => k.id));
   const row = k => {
-    const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= chLim(api.me()), conf = ui.confirm === `${t.id}:${k.id}`;
+    const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= chLim(api.me()), conf = ui.confirm === `${t.id}:${k.id}`, hid = my && !mineC && ui.chg !== t.id;
     const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
     return `<li class="cand ${mineC ? 'me' : ''} ${open || top.has(k.id) ? '' : 'xtra'}" data-q="${esc(trq(k.title + ' ' + (k.subtitle || '')))}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
-    <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
+    <button class="vbtn ${mineC ? 'on' : ''}${hid ? ' hid' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
     <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 2 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
   };
   // Uzun listelerde yalnızca görünenler çizilir: ilk 10 (+ senin seçimin), açılınca 150'şer, aramada en fazla 60 sonuç
@@ -1072,8 +1073,8 @@ function paintRank(t, r, sm) {
   // Kapsam seçimi haritanın üstünde; oylama panelinin başlığı kaydırırken üstte sabit kalır,
   // harita ekrandan çıkınca başlığın altında o kapsamdaki birinci görünür (dokununca haritaya döner)
   const cb = $('#cpickbox'); if (cb) cb.innerHTML = `<label class="cpick" for="cpick"><span class="cpl">Kapsam</span><select id="cpick">${cityOpts(c)}</select></label>`;
-  $('#rankp').innerHTML = `<div class="rhead"><p class="rtitle"><b>${esc(t.title)}</b><span>${c ? esc(cityName(c)) + ' · ' : ''}${tot.toLocaleString('tr')} oy</span></p><button type="button" class="mstrip" id="mapstrip" ${ui.stripOn ? '' : 'hidden'}>${ui.stripHtml || ''}</button></div>
-  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands" id="clist">${rows}</ol>${!open ? `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>` : lim < all.length ? `<button class="btn ghost more" type="button" data-more2="${esc(t.id)}">Daha fazla göster (${(all.length - lim).toLocaleString('tr')} kaldı)</button>` : ''}
+  $('#rankp').innerHTML = `<div class="rhead"><div class="rtop"><p class="rtitle"><b>${esc(t.title)}</b><span>${c ? esc(cityName(c)) + ' · ' : ''}${tot.toLocaleString('tr')} oy</span></p>${my ? `<div class="racts">${left > 0 ? `<button type="button" class="rbtn ${chOn ? 'on' : ''}" data-chg="${esc(t.id)}" aria-pressed="${chOn}" title="Tercihini değiştir">${chOn ? 'Vazgeç' : `${ico('pen')}Değiştir${left > 1 ? ` · ${left}` : ''}`}</button>` : `<span class="rbtn off" title="Değiştirme hakkını kullandın">${ico('lock')}Kesin</span>`}<button type="button" class="rbtn ic" data-nshare="${esc(t.id)}" aria-label="Seçimimi paylaş" title="Seçimimi paylaş">${ico('share')}</button></div>` : ''}</div><button type="button" class="mstrip" id="mapstrip" ${ui.stripOn ? '' : 'hidden'}>${ui.stripHtml || ''}</button></div>
+  ${note.trim() || conf2(t) ? `<div class="note">${esc(note.trim())}${conf2(t)}</div>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands" id="clist">${rows}</ol>${!open ? `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>` : lim < all.length ? `<button class="btn ghost more" type="button" data-more2="${esc(t.id)}">Daha fazla göster (${(all.length - lim).toLocaleString('tr')} kaldı)</button>` : ''}
   ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
   if (qv) $('#csq').dispatchEvent(new Event('input', { bubbles: true }));
 }
@@ -1094,7 +1095,7 @@ async function natVote(tid, cid) {
   if (!me.city) { ui.afterCity = () => natVote(tid, cid); openCity(); return; }
   const my = (ui.mineNat || {})[tid], key = `${tid}:${cid}`;
   if (my && ui.confirm !== key) { ui.confirm = key; await rSehirler(); return; }
-  ui.confirm = null;
+  ui.confirm = null; ui.chg = null;
   try { await api.castVote(tid, cid); toast(my ? 'Tercihin değiştirildi. Bu konudaki oyun artık kesin.' : 'Oy verildi.'); } catch (e) { toast(tr(e.message)); }
   C.clear(); await rSehirler(true);
 }
@@ -1272,6 +1273,7 @@ document.addEventListener('click', async e => {
     else if (t.dataset.skip || t.dataset.unskip) { const on = !!t.dataset.skip, el = t.closest('.duel'); setSkip(t.dataset.skip || t.dataset.unskip, on);
       if (on && el) { el.classList.add('gone'); setTimeout(() => { paintKesfet(); toast('Listenin sonuna taşındı. Oyların etkilenmedi.'); }, 220); } else paintKesfet(); }
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
+    else if (t.dataset.chg) { const id = Number(t.dataset.chg) || t.dataset.chg; ui.chg = ui.chg === id ? null : id; ui.confirm = null; await rSehirler(); }
     else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
     else if (t.dataset.why) openWhy(Number(t.dataset.why) || t.dataset.why);
     else if (t.dataset.report) { if (!api.me()) { openAuth('in'); return; } await api.reportReason(Number(t.dataset.report)); toast('Bildirimin alındı. Teşekkürler.'); await loadWhy(Number(t.dataset.d) || t.dataset.d); }
