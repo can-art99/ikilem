@@ -365,7 +365,7 @@ async function sbApi() {
     // Görsel hem düello eserine hem Türkiye adayına (aynı başlık) birlikte yazılır
     setImage: async (t, id, url, src) => { ok(await sb.rpc('admin_set_image', { p_t: t, p_id: id, p_url: url, p_src: src })); },
     uploadImage: async (path, blob) => {
-      ok(await sb.storage.from('gorseller').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' }));
+      ok(await sb.storage.from('gorseller').upload(path, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' }));
       return sb.storage.from('gorseller').getPublicUrl(path).data.publicUrl;
     },
     allImages: async () => {
