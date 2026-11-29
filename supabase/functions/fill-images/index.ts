@@ -103,7 +103,52 @@ async function offProduct(title: string, brand: string | null) {
   return u ? { url: String(u), src: "Fotoğraf: Open Food Facts katkıcıları · CC BY-SA 3.0" } : null;
 }
 
-async function find(kind: string, title: string, sub: string | null) {
+// Yayınevi önceliği: ilk 7'si birinci grup, gerisi yedek; aynı grupta en yeni baskı seçilir
+const PUBS = ["is bankasi", "turkiye is", "can yayin", "can sanat", "yapi kredi", "ithaki", "everest", "ayrinti", "iletisim",
+  "metis", "sel yayin", "kirmizi kedi", "dogan kitap", "alfa", "koridor", "pegasus", "domingo", "altin kitap", "epsilon", "remzi", "timas", "yordam", "kopernik", "jaguar", "siren", "dedalus", "monokl", "turkuvaz", "beyaz baykus", "kolektif"];
+const TOP = 9; // ilk 9 anahtar = ilk 7 yayınevi (İş Bankası ve Can iki yazımla)
+const trn = (t: string) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const tier = (pub: string) => { const pb = trn(pub); const i = PUBS.findIndex((x) => pb.includes(x)); return i < 0 ? 9 : i < TOP ? 1 : 2; };
+const yearOf = (d: any) => Number((String(d || "").match(/(19|20)\d\d/) || [])[0]) || 0;
+async function trBook(title: string, sub: string | null) {
+  const au = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim(), hasAu = au && !/^\d/.test(au);
+  const last = hasAu ? trn(au).split(" ").pop()! : "";
+  const best = (l: any[]) => l.filter((x) => x.t < 9 && x.y >= 1995).sort((a, b) => a.t - b.t || b.y - a.y)[0];
+  const gk = await key("google_books", "GOOGLE_BOOKS_KEY");
+  let quota = false, gFallback: any = null;
+  if (gk) {
+    try {
+      const g = await j(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${title}` + (hasAu ? ` inauthor:${last}` : ""))}&langRestrict=tr&maxResults=40&printType=books&key=${gk}`);
+      const l = (g.items || []).map((i: any) => i.volumeInfo).filter((vi: any) => vi?.imageLinks?.thumbnail && vi.language === "tr" && trn(vi.title).startsWith(trn(title))
+        && (!hasAu || (vi.authors || []).some((a: string) => trn(a).includes(last))))
+        .map((vi: any) => ({ t: tier(vi.publisher), y: yearOf(vi.publishedDate), url: String(vi.imageLinks.thumbnail).replace(/^http:/, "https:").replace("&edge=curl", ""), pub: vi.publisher }));
+      const v = best(l);
+      if (v && v.t === 1) return { url: v.url, src: `Kapak: Google Books · ${v.pub} · ${v.y}` };
+      // birinci grupta yoksa Open Library'de birinci grup aranır; o da yoksa bu yedek kullanılır
+      gFallback = v;
+    } catch (e) { if (/429/.test((e as Error).message)) quota = true; else throw e; }
+  }
+  // Open Library: eserin Türkçe baskıları (anahtarsız)
+  let o: any = null;
+  try {
+    const r = await j(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}${hasAu ? "&author=" + encodeURIComponent(au) : ""}&limit=3&fields=key`);
+    for (const d of (r.docs || []).slice(0, 2)) {
+      const e = await j(`https://openlibrary.org${d.key}/editions.json?limit=300`);
+      const l = (e.entries || []).filter((x: any) => x.covers?.[0] > 0 && (x.languages || []).some((g: any) => g.key === "/languages/tur"))
+        .map((x: any) => ({ t: tier((x.publishers || []).join(" ")), y: yearOf(x.publish_date), url: `https://covers.openlibrary.org/b/id/${x.covers[0]}-L.jpg`, pub: (x.publishers || [])[0] }));
+      const v = best(l); if (v && (!o || v.t < o.t || (v.t === o.t && v.y > o.y))) o = v;
+    }
+  } catch (_) { /* yoksa geç */ }
+  const g2 = gFallback;
+  const pickO = o && (!g2 || o.t < g2.t || (o.t === g2.t && o.y > g2.y));
+  const v = pickO ? o : g2;
+  // Google kotası dolduysa ve birinci grupta baskı bulunmadıysa sonra yeniden denensin (Google'da daha iyisi olabilir)
+  if (quota && (!v || v.t !== 1)) throw new Error("HTTP 429");
+  if (v) return { url: v.url, src: `Kapak: ${pickO ? "Open Library" : "Google Books"} · ${v.pub} · ${v.y}` };
+  return null;
+}
+async function find(kind: string, title: string, sub: string | null, trOnly = false) {
+  if (kind === "book" && trOnly) return await trBook(title, sub);
   if (kind === "book") {
     // Yazar adı alt bilgide ("Orhan Pamuk · 2002"); varsa yazarla birlikte ara, yanlış kitabın kapağı gelmesin
     const au = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
@@ -191,7 +236,7 @@ Deno.serve(async (req) => {
     for (const it of body.items.slice(0, 40)) {
       if (!["works", "candidates"].includes(it.t)) continue;
       try {
-        const r: any = it.kind ? await find(String(it.kind), String(it.q), it.sub ?? null) : await wikiFree(String(it.q), it.lang ? [String(it.lang)] : undefined);
+        const r: any = it.kind ? await find(String(it.kind), String(it.q), it.sub ?? null, !!it.tr) : await wikiFree(String(it.q), it.lang ? [String(it.lang)] : undefined);
         if (r) { await sb.from(it.t).update({ image_url: r.url, image_source: r.src }).eq("id", it.id); res.push("+ " + it.q + " → " + (r.file || r.url)); }
         else res.push("- " + it.q);
       } catch (e) { res.push("! " + it.q + " " + (e as Error).message); }
