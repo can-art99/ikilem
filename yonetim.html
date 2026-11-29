@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="İkilem Yönetim">
 <meta name="theme-color" content="#f6f5f2">
-<link rel="stylesheet" href="style.css?v=d73474e5c8">
+<link rel="stylesheet" href="style.css?v=52e0c3ad97">
 </head>
 <body>
 <section class="intro" id="intro" hidden aria-labelledby="introt">
@@ -212,8 +212,10 @@
           <button class="btn sm" type="button" id="prelease">Paketi yayına al</button>
         </div>
         <div class="prow2">
-          <label for="pdn">Havuzdan rastgele düello<select id="pdn"><option value="5">5 düello</option><option value="10" selected>10 düello</option><option value="20">20 düello</option></select></label>
-          <button class="btn ghost sm" type="button" id="pduels">Hemen oluştur</button>
+          <label for="pdcat">Konu<select id="pdcat"><option value="">Tüm konular (rastgele)</option></select></label>
+          <label for="pdgrp" id="pdgrpl" hidden>Tür<select id="pdgrp"></select></label>
+          <label for="pdn">Adet<select id="pdn"><option value="5">5 düello</option><option value="10" selected>10 düello</option><option value="20">20 düello</option></select></label>
+          <button class="btn ghost sm" type="button" id="pduels">Düelloları oluştur</button>
         </div>
         <p class="help">Her düello aynı kategoriden iki havuz eseriyle açılır (şair ile şair, şarkı ile şarkı); kullanılan eserler yayına geçer.</p>
         <p class="msg" id="pmsg" role="status"></p>
@@ -379,6 +381,6 @@
 <script src="config.js?v=49391aa73e"></script>
 <script src="seed-data.js?v=ab393ab194"></script>
 <script src="tr-map.js?v=26de640abe"></script>
-<script src="app.js?v=65590b3a86"></script>
+<script src="app.js?v=079499d20d"></script>
 </body>
 </html>

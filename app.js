@@ -318,7 +318,7 @@ async function sbApi() {
     releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
     releaseCat: async (c, n) => ok(await sb.rpc('admin_release_category', { p_cat: c, p_count: n })),
     setTarget: async (t, en, rel) => { ok(await sb.rpc('admin_set_target', { p_target: t, p_enabled: en, p_release: rel })); },
-    poolDuels: async n => ok(await sb.rpc('admin_pool_duels', { p_n: n })),
+    poolDuels: async (n, c, g) => ok(await sb.rpc('admin_pool_duels', { p_n: n, p_cat: c || null, p_grp: g || null })),
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
     // Konular adaysız gelir; adaylar konu açılınca yüklenir (binlerce aday olabilir)
     topics: async () => ok(await sb.from('topics').select('id,slug,title,description,status,sort,kind').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: null })),
@@ -813,21 +813,27 @@ async function rPool() {
   const n = x => Number(x || 0), rows = p.rows || [], live = rows.reduce((a, r) => a + n(r.live_n), 0), pend = rows.reduce((a, r) => a + n(r.pending_n), 0), act = rows.reduce((a, r) => a + n(r.active_duels), 0);
   const never = rows.reduce((a, r) => a + n(r.never_n), 0);
   $('#pstat').innerHTML = `<div><b>${act}</b><span>açık düello</span></div><div><b>${live}</b><span>yayında eser</span></div><div><b>${pend}</b><span>havuzda bekleyen</span></div><div><b>${never}</b><span>hiç düelloya girmemiş</span></div>`;
-  $('#ptarget').value = p.cfg?.target_active ?? 100; $('#pauto').checked = p.cfg?.enabled !== false; $('#prel').checked = !!p.cfg?.auto_release; $('#pduels').disabled = !pend;
+  $('#ptarget').value = p.cfg?.target_active ?? 100; $('#pauto').checked = p.cfg?.enabled !== false; $('#prel').checked = !!p.cfg?.auto_release; $('#pduels').disabled = !rows.some(r => n(r.pending_n) + n(r.live_unused) >= 2);
   $('#prelease').disabled = !pend;
   const rc = Math.max(1, Math.min(500, +$('#pcount').value || 20));
+  { const sel = $('#pdcat'), cur = sel.value; sel.innerHTML = '<option value="">Tüm konular (rastgele)</option>' + rows.filter(r => n(r.pending_n) + n(r.live_unused) >= 2).map(r => `<option value="${esc(r.category)}">${esc(CATS[r.category] || r.category)} · ${n(r.pending_n) + n(r.live_unused)} uygun</option>`).join(''); sel.value = [...sel.options].some(o => o.value === cur) ? cur : ''; if (sel.value !== cur) pdGrp(); }
   $('#ptable').innerHTML = `<p class="mut sm0">“Hiç düello” yayındakiler dahil, henüz hiçbir düelloya girmemiş eser sayısıdır. Satırdaki düğme o kategoriden havuzdaki ilk ${rc} eseri (eklenme sırasıyla) yayına alır; adedi yukarıdaki sayı kutusundan değiştirebilirsin.</p>
   <table class="tbl"><thead><tr><th>Kategori</th><th>Yayında</th><th>Hiç düello</th><th>Havuzda</th><th>Açık düello</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(CATS[r.category] || r.category)}</td><td>${n(r.live_n)}</td><td>${n(r.never_n)}${n(r.live_unused) ? ` <span class="mut">(${n(r.live_unused)} yayında)</span>` : ''}</td><td>${n(r.pending_n)}</td><td>${n(r.active_duels)}</td><td>${n(r.pending_n) ? `<button class="btn sm" type="button" data-relcat="${esc(r.category)}">+${Math.min(rc, n(r.pending_n))} yayınla</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#pform').addEventListener('submit', async e => { e.preventDefault(); const t = Math.max(0, Math.min(500, parseInt($('#ptarget').value, 10) || 0));
   try { await api.setTarget(t, $('#pauto').checked, $('#prel').checked); msg($('#pmsg'), `Kaydedildi. Sistem açık düello sayısını ${t} civarında tutacak; eksikler 20 dakikada bir tamamlanır.${$('#prel').checked ? ' Yayındaki eserler tükenirse havuzdan aynı kategoriden eser çekilir.' : ''}`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
 $('#pduels').addEventListener('click', async () => { const b = $('#pduels'), n = +$('#pdn').value; b.disabled = true;
-  try { const k = await api.poolDuels(n); C.clear(); msg($('#pmsg'), k ? `${k} yeni düello havuzdan açıldı; Düello sekmesinde görünüyor.` : 'Havuzda düello açacak kadar eser kalmadı.', k ? 'ok' : 'err'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
+  try { const k = await api.poolDuels(n, $('#pdcat').value, $('#pdgrp').value); C.clear(); msg($('#pmsg'), k ? `${k} yeni düello havuzdan açıldı; Düello sekmesinde görünüyor.` : 'Havuzda düello açacak kadar eser kalmadı.', k ? 'ok' : 'err'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
 $('#ptable').addEventListener('click', async e => { const b = e.target.closest('[data-relcat]'); if (!b) return; const c = b.dataset.relcat, k0 = Math.max(1, Math.min(500, +$('#pcount').value || 20)); b.disabled = true;
   try { const k = await api.releaseCat(c, k0); msg($('#pmsg'), `${CATS[c] || c}: ${k} eser yayına alındı.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
 $('#pcount').addEventListener('change', () => rPool());
 $('#prelease').addEventListener('click', async () => { const b = $('#prelease'), c = +$('#pcount').value; b.disabled = true;
   try { const k = await api.releaseWorks(c); msg($('#pmsg'), `${k} eser yayına alındı. Kategorilere dengeli dağıtıldı; yeni düellolarda görünmeye başlayacaklar.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
+// Yemek ve tatlıda düellolar tür içinde eşleşir; panelde tür seçilebilir
+const GRPS = { yemek: { corba: 'Çorba', kebap: 'Kebap', kofte: 'Köfte', et: 'Et yemeği', sebze: 'Sebze ve zeytinyağlı', hamur: 'Hamur işi', pilav: 'Pilav', meze: 'Meze', kahvalti: 'Kahvaltılık', deniz: 'Deniz ürünü', sokak: 'Sokak lezzeti' },
+  tatli: { serbetli: 'Şerbetli', sutlu: 'Sütlü', pastane: 'Pastane', meyve: 'Meyveli', seker: 'Helva ve şekerleme', dondurma: 'Dondurma' } };
+function pdGrp() { const c = $('#pdcat').value, g = GRPS[c]; $('#pdgrpl').hidden = !g; $('#pdgrp').innerHTML = g ? '<option value="">Tüm türler</option>' + Object.entries(g).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('') : ''; }
+$('#pdcat').addEventListener('change', pdGrp);
 const SKEYS = ['tmdb', 'google_books', 'igdb_secret', 'pexels'];
 async function paintKeys() {
   let st = {}; try { st = await api.keyStatus() || {}; } catch (e) { return; }
