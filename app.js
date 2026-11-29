@@ -1053,8 +1053,9 @@ function paintRank(t, r, sm) {
     const s = sm.find(y => y.topic_id === x.id), k = s && candOf(x, s.candidate_id);
     return `<div class="crow"><span class="k">${esc(SHORT[x.slug] || x.title)}</span><b>${k ? `<i style="background:${esc(k.color)}"></i><span>${esc(k.title)}</span>` : '<span class="mut">Henüz oy yok</span>'}</b><span class="p">${s ? `%${pct(s.votes, s.total)}` : ''}</span></div>`;
   }).join('') : '';
-  $('#rankp').innerHTML = `<label class="cpick" for="cpick">Kapsam<select id="cpick">${cityOpts(c)}</select></label>
-  <h2 class="rt">${c ? esc(cityName(c)) : 'Türkiye geneli'}</h2><p class="mut sm0">${esc(t.title)} · ${tot.toLocaleString('tr')} oy</p>
+  // Kapsam seçimi yukarıda; seçilen yer zaten kutuda yazdığı için ayrıca büyük başlık tekrarlanmaz
+  $('#rankp').innerHTML = `<label class="cpick" for="cpick"><span class="cpl">Kapsam</span><select id="cpick">${cityOpts(c)}</select></label>
+  <p class="mut sm0 rmeta">${esc(t.title)} · <b>${tot.toLocaleString('tr')} oy</b></p>
   <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands" id="clist">${rows}</ol>${!open ? `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>` : lim < all.length ? `<button class="btn ghost more" type="button" data-more2="${esc(t.id)}">Daha fazla göster (${(all.length - lim).toLocaleString('tr')} kaldı)</button>` : ''}
   ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
   if (qv) $('#csq').dispatchEvent(new Event('input', { bubbles: true }));

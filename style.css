@@ -778,3 +778,6 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .cth.ph.lt,.th.ph.lt{display:grid;place-items:center}
 .mini.upl{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .mini.upl.busy{opacity:.5;pointer-events:none}
+.cpick .cpl{font:700 18px "Plus Jakarta Sans",Inter,sans-serif;color:var(--ink)}
+.rmeta{margin:2px 0 12px}
+.rmeta b{color:var(--ink);font-weight:600}
