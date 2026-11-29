@@ -362,7 +362,12 @@ async function sbApi() {
       const c = ok(await sb.from('candidates').select('id,title,subtitle,topics!inner(kind)').is('image_url', null).in('topics.kind', ['movie', 'tv', 'book', 'game', 'food', 'person', 'board']));
       return [...w.map(x => ({ t: 'works', id: x.id, title: x.title, sub: x.subtitle, kind: KIND[x.category] })), ...c.map(x => ({ t: 'candidates', id: x.id, title: x.title, sub: x.subtitle, kind: x.topics.kind }))];
     },
-    setImage: async (t, id, url, src) => { ok(await sb.from(t).update({ image_url: url, image_source: src }).eq('id', id)); },
+    // Görsel hem düello eserine hem Türkiye adayına (aynı başlık) birlikte yazılır
+    setImage: async (t, id, url, src) => { ok(await sb.rpc('admin_set_image', { p_t: t, p_id: id, p_url: url, p_src: src })); },
+    uploadImage: async (path, blob) => {
+      ok(await sb.storage.from('gorseller').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' }));
+      return sb.storage.from('gorseller').getPublicUrl(path).data.publicUrl;
+    },
     allImages: async () => {
       const [w, c] = await Promise.all([sb.from('works').select('id,title,subtitle,category,image_url,image_source').order('category').order('title'), sb.from('candidates').select('id,title,subtitle,image_url,image_source,topic_id,topics(title,kind)').order('topic_id').order('title')]);
       return [...ok(w).map(x => ({ t: 'works', id: x.id, title: x.title, sub: x.subtitle, grp: x.category, kind: KIND[x.category] || '', image_url: x.image_url, image_source: x.image_source })),
@@ -829,8 +834,8 @@ async function rGallery(reload) {
   $('#galgrid').innerHTML = list.map(x => { const k = x.t + ':' + x.id, ed = ui.galEdit === k, im = hasImg(x);
     return `<div class="gi ${im ? '' : 'miss'}">${im ? `<button type="button" class="gth" ${zAttr(x)}><img src="${esc(x.image_url)}" alt="" loading="lazy"></button>` : `<span class="gth ph0">${esc(ini(x.title))}</span>`}
     <div class="gb"><b>${esc(x.title)}</b><span class="mut">${esc(x.grpName || CATS[x.grp] || '')}</span><span class="gs">${im ? esc(x.image_source || '') : x.image_source === 'yok' ? 'Serbest lisanslı görsel bulunamadı' : 'Görsel yok'}</span>
-    ${ed ? `<form class="gform" data-galset="${esc(k)}"><input type="url" inputmode="url" placeholder="https://… görsel adresi" value="${esc(im ? x.image_url : '')}"><button class="btn sm" type="submit">Kaydet</button><button class="btn ghost sm" type="button" data-galcancel>Vazgeç</button></form>`
-      : `<div class="ga"><button type="button" class="mini" data-galedit="${esc(k)}">Değiştir</button>${im ? `<button type="button" class="mini" data-galdel="${esc(k)}">Kaldır</button>` : ''}<button type="button" class="mini" data-galre="${esc(k)}">Yeniden ara</button></div>`}</div></div>`; }).join('') + (full.length > lim ? `<button type="button" class="btn ghost sm galmore" data-galmore>Daha fazla göster (${full.length - lim} kaldı)</button>` : '') || `<p class="empty">${gq ? 'Bu aramayla eşleşen eser yok.' : 'Bu seçimde görsel yok.'}</p>`;
+    ${ed ? `<form class="gform" data-galset="${esc(k)}"><input type="url" inputmode="url" placeholder="https://… görsel adresi" value="${esc(im ? x.image_url : '')}"><button class="btn sm" type="submit">Kaydet</button><button class="btn ghost sm" type="button" data-galcancel>Vazgeç</button></form><label class="mini upl">Fotoğraf yükle<input type="file" accept="image/*" data-galup="${esc(k)}" hidden></label>`
+      : `<div class="ga"><label class="mini upl">Fotoğraf yükle<input type="file" accept="image/*" data-galup="${esc(k)}" hidden></label><button type="button" class="mini" data-galedit="${esc(k)}">Adres gir</button>${im ? `<button type="button" class="mini" data-galdel="${esc(k)}">Kaldır</button>` : ''}<button type="button" class="mini" data-galre="${esc(k)}">Yeniden ara</button></div>`}</div></div>`; }).join('') + (full.length > lim ? `<button type="button" class="btn ghost sm galmore" data-galmore>Daha fazla göster (${full.length - lim} kaldı)</button>` : '') || `<p class="empty">${gq ? 'Bu aramayla eşleşen eser yok.' : 'Bu seçimde görsel yok.'}</p>`;
 }
 const galItem = k => { const [t, id] = k.split(':'); return (ui.gal || []).find(x => x.t === t && String(x.id) === id); };
 async function galRun(limit, retry) {
@@ -1353,6 +1358,28 @@ document.addEventListener('submit', async e => {
   const x = galItem(f.dataset.galset), u = f.querySelector('input').value.trim(); if (!x) return;
   if (!/^https:\/\/\S+$/.test(u)) return toast('Görsel adresi https:// ile başlamalı.');
   try { await api.setImage(x.t, x.id, u, 'Görsel: yönetici tarafından eklendi'); x.image_url = u; x.image_source = 'Görsel: yönetici tarafından eklendi'; ui.galEdit = null; toast('Görsel kaydedildi.'); rGallery(); } catch (er) { toast(tr(er.message)); }
+});
+// Telefondan/bilgisayardan fotoğraf yükleme: en uzun kenar 900 piksele küçültülür, JPEG olarak depoya konur
+async function shrinkImage(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Görsel okunamadı.')); i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+}
+document.addEventListener('change', async e => {
+  const inp = e.target.closest && e.target.closest('input[data-galup]'); if (!inp || !inp.files || !inp.files[0]) return;
+  const x = galItem(inp.dataset.galup); if (!x || !api.uploadImage) return;
+  const lb = inp.closest('label'); if (lb) lb.classList.add('busy');
+  try {
+    toast('Fotoğraf yükleniyor…');
+    const blob = await shrinkImage(inp.files[0]);
+    const url = await api.uploadImage(`${x.t}/${x.id}-${Date.now()}.jpg`, blob), src = 'Fotoğraf: yönetici tarafından yüklendi';
+    await api.setImage(x.t, x.id, url, src);
+    // Sunucu eşini de (düello eseri ↔ Türkiye adayı) güncelledi; galeride aynı adlı ve aynı türdeki kaydı da yenile
+    (ui.gal || []).filter(y => y.kind === x.kind && y.title.toLocaleLowerCase('tr') === x.title.toLocaleLowerCase('tr')).forEach(y => { y.image_url = url; y.image_source = src; });
+    x.image_url = url; x.image_source = src; ui.galEdit = null; toast('Fotoğraf kaydedildi.'); rGallery();
+  } catch (er) { toast(tr(er.message)); } finally { if (lb) lb.classList.remove('busy'); inp.value = ''; }
 });
 $('#galcat').addEventListener('change', e => { ui.galCat = e.target.value; ui.galN = 30; rGallery(); });
 let galT; $('#galq').addEventListener('input', () => { clearTimeout(galT); galT = setTimeout(() => { ui.galN = 30; rGallery(); }, 200); });

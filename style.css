@@ -776,3 +776,5 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 
 .wt.ph.lt{font:700 17px Inter,sans-serif;letter-spacing:.5px;color:var(--ink)}
 .cth.ph.lt,.th.ph.lt{display:grid;place-items:center}
+.mini.upl{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mini.upl.busy{opacity:.5;pointer-events:none}
