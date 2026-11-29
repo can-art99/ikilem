@@ -71,6 +71,7 @@ h2.ph0{margin-top:0}
 .pc small{font-size:13px;font-weight:500;color:var(--mut)}
 .pc .y{color:var(--b)}
 .hint{margin:0;color:var(--mut);font-size:13px;text-align:center}
+.gsub{grid-column:1/-1;margin:8px 0 -4px;font-size:15px;color:var(--mut,#777);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
 .list{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:0 16px}
 .drow,.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}

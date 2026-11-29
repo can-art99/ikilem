@@ -583,13 +583,15 @@ async function rKesfet() {
 function refreshPts() { const k = todayKey(); if (ui.ptsDay === k) return; ui.ptsDay = k; setTimeout(async () => { try { await api.myPoints(); } catch (e) { } renderUser(); }, 400); }
 function paintKesfet() {
   const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
-  const act = ui.active.filter(d => inF(d) && !d.tournament_id), f = act.find(d => d.featured) || act[0];
+  // Oy verilmemiş düellolar önce, oy verilenler en alta (kendi içinde bitiş saatine göre)
+  const act = ui.active.filter(d => inF(d) && !d.tournament_id), f = act.find(d => d.featured && !d.mine) || act.find(d => !d.mine) || act.find(d => d.featured) || act[0];
   $('#chips').innerHTML = filterHtml([{ k: 'all', l: 'Tümü' }, ...GROUPS.filter(g => g.cats.length)], ui.fg || 'all', grp ? grp.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })) : [], ui.f);
   $('#feat').innerHTML = f ? `<h2 class="ph0 fh">${f.featured ? 'Günün düellosu' : 'Öne çıkan düello'}</h2>` + card(f, true) : '<p class="empty">Bu kategoride şu an açık düello yok.</p>';
   $('#forme').innerHTML = ''; // "Senin için" bölümü kaldırıldı
   const cupsVis = !grp || (ui.tours || []).some(t => grp.cats.includes(t.category));
   $('#cups').innerHTML = cupsVis ? cupsHtml() : '';
-  $('#live').innerHTML = act.filter(d => d !== f).map(d => card(d, false)).join('') || '<p class="empty">Başka açık düello yok.</p>';
+  const rest = act.filter(d => d !== f), todo = rest.filter(d => !d.mine), did = rest.filter(d => d.mine);
+  $('#live').innerHTML = (todo.map(d => card(d, false)).join('') + (did.length ? (todo.length ? '' : '<p class="empty gsub">Açık düellolarının hepsine oy verdin. Yenileri geldikçe burada en üstte görünecek.</p>') + `<h3 class="gsub">Oy verdiklerin · ${did.length}</h3>` + did.map(d => card(d, false)).join('') : '')) || '<p class="empty">Başka açık düello yok.</p>';
   $('#done').innerHTML = ui.closed.filter(inF).map(dRow).join('') || '<p class="empty">Henüz sonuçlanan düello yok.</p>';
   cdUpd();
 }
