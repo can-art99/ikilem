@@ -993,8 +993,6 @@ async function rSehirler(force) {
   if (ui.city == null) ui.city = 0;
   const cur = ts.find(x => x.id === ui.st), tg = gOfTopic(cur.slug), tgs = GROUPS.filter(g => ts.some(x => g.tp.includes(x.slug)));
   $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).sort((x, y) => tg.tp.indexOf(x.slug) - tg.tp.indexOf(y.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
-  // Telefonda harita ekrandan çıkınca sabit filtrelerin altında beliren özet şeridi (o kapsamdaki birinci)
-  $('#stabs').insertAdjacentHTML('beforeend', `<button type="button" class="mstrip" id="mapstrip" ${ui.stripOn ? '' : 'hidden'}>${ui.stripHtml || ''}</button>`);
   const t = ts.find(x => x.id === ui.st), kW = 'cw' + t.id;
   await loadCands(t);
   if (C.has(kW) && C.has('mine')) { ui.mineNat = C.get('mine'); paintMap(t, C.get(kW)); }
@@ -1058,9 +1056,10 @@ function paintRank(t, r, sm) {
     const s = sm.find(y => y.topic_id === x.id), k = s && candOf(x, s.candidate_id);
     return `<div class="crow"><span class="k">${esc(SHORT[x.slug] || x.title)}</span><b>${k ? `<i style="background:${esc(k.color)}"></i><span>${esc(k.title)}</span>` : '<span class="mut">Henüz oy yok</span>'}</b><span class="p">${s ? `%${pct(s.votes, s.total)}` : ''}</span></div>`;
   }).join('') : '';
-  // Kapsam seçimi yukarıda; seçilen yer zaten kutuda yazdığı için ayrıca büyük başlık tekrarlanmaz
-  $('#rankp').innerHTML = `<label class="cpick" for="cpick"><span class="cpl">Kapsam</span><select id="cpick">${cityOpts(c)}</select></label>
-  <p class="mut sm0 rmeta">${esc(t.title)} · <b>${tot.toLocaleString('tr')} oy</b></p>
+  // Kapsam seçimi haritanın üstünde; oylama panelinin başlığı kaydırırken üstte sabit kalır,
+  // harita ekrandan çıkınca başlığın altında o kapsamdaki birinci görünür (dokununca haritaya döner)
+  const cb = $('#cpickbox'); if (cb) cb.innerHTML = `<label class="cpick" for="cpick"><span class="cpl">Kapsam</span><select id="cpick">${cityOpts(c)}</select></label>`;
+  $('#rankp').innerHTML = `<div class="rhead"><p class="rtitle"><b>${esc(t.title)}</b><span>${c ? esc(cityName(c)) + ' · ' : ''}${tot.toLocaleString('tr')} oy</span></p><button type="button" class="mstrip" id="mapstrip" ${ui.stripOn ? '' : 'hidden'}>${ui.stripHtml || ''}</button></div>
   <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands" id="clist">${rows}</ol>${!open ? `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>` : lim < all.length ? `<button class="btn ghost more" type="button" data-more2="${esc(t.id)}">Daha fazla göster (${(all.length - lim).toLocaleString('tr')} kaldı)</button>` : ''}
   ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
   if (qv) $('#csq').dispatchEvent(new Event('input', { bubbles: true }));
@@ -1562,6 +1561,13 @@ async function poll() {
   if (fab && mw && 'IntersectionObserver' in window) {
     // "Haritaya dön" düğmesinin yerini sabit filtrelerin altındaki özet şeridi aldı
     fab.hidden = true;
-    new IntersectionObserver(([e]) => { ui.stripOn = !(e.isIntersecting || e.boundingClientRect.top > 0 || matchMedia('(min-width:901px)').matches); const st = document.getElementById('mapstrip'); if (st) st.hidden = !ui.stripOn; }).observe(mw);
+    // Sabit üst alanın (menü + filtreler) altı hesaplanır; harita bu çizginin üstüne çıkınca şerit görünür
+    const upd = () => {
+      const sb = document.getElementById('stabs'), fh = sb ? sb.offsetHeight : 0; document.documentElement.style.setProperty('--fh', fh + 'px');
+      if (document.body.dataset.v !== 'turkiye') return;
+      const line = (sb ? sb.getBoundingClientRect().bottom : 0) + 8, on = !matchMedia('(min-width:901px)').matches && mw.getBoundingClientRect().bottom < line;
+      if (on !== ui.stripOn) { ui.stripOn = on; const st = document.getElementById('mapstrip'); if (st) st.hidden = !on; }
+    };
+    addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setInterval(upd, 1500);
     document.addEventListener('click', ev => { if (!ev.target.closest('#mapstrip')) return; const y = mw.getBoundingClientRect().top + scrollY - (document.getElementById('stabs')?.offsetHeight || 0) - 70; scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   } }
