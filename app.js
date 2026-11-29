@@ -943,7 +943,7 @@ function route() {
   else if (h === 'sehirler') ui.v = 'turkiye';
   else if (h === 'kesfet') ui.v = 'duello';
   else if (h === 'oner') { ui.v = 'profil'; ui.openOner = true; }
-  else ui.v = VIEWS.includes(h) ? h : 'duello';
+  else ui.v = VIEWS.includes(h) ? h : 'turkiye'; // giriş sayfası Türkiye
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + ui.v));
   document.body.dataset.v = ui.v;
   document.body.classList.toggle('adm', ui.v === 'yonetim'); document.title = ui.v === 'yonetim' ? 'İkilem · Yönetim' : 'İkilem';
@@ -1360,7 +1360,7 @@ $('#delform').addEventListener('submit', async e => {
   e.preventDefault(); const me = api.me(), m = $('#delmsg'); if (!me) return;
   if ($('#delconf').value.trim().toLowerCase() !== String(me.username).toLowerCase()) return msg(m, 'Kullanıcı adın eşleşmedi.', 'err');
   const b = e.target.querySelector('button'); b.disabled = true;
-  try { await api.deleteAccount(); $('#delconf').value = ''; $('#delacc').open = false; location.hash = '#duello'; toast('Hesabın ve tüm verilerin silindi.'); await render(); }
+  try { await api.deleteAccount(); $('#delconf').value = ''; $('#delacc').open = false; location.hash = '#turkiye'; toast('Hesabın ve tüm verilerin silindi.'); await render(); }
   catch (er) { msg(m, tr(er.message), 'err'); } finally { b.disabled = false; }
 });
 $('#aform').addEventListener('submit', async e => {
@@ -1506,12 +1506,12 @@ async function poll() {
   api.onAuth(ev => { C.clear(); if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); if (api.me() && !$('#intro').hidden) introDone(); render(); });
   if (RECOVERY && api.me()) setTimeout(() => openAuth('newpw'), 300);
   if (LINKERR) toast(LINKERR[1] === 'otp_expired' ? 'Bağlantının süresi dolmuş. Yeni bir bağlantı iste.' : 'Bağlantı geçersiz. Yeni bir bağlantı iste.');
-  if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#duello');
+  if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#turkiye');
   addEventListener('hashchange', route);
   route();
   if (!api.demo) swReg();
   let seen = true; try { seen = !!localStorage.getItem('ikilem-intro'); } catch (e) { }
-  if (!seen && !api.me() && !RECOVERY && !LINKERR && /^#?(duello)?$/.test(location.hash)) { $('#intro').hidden = false; document.body.classList.add('noscroll'); }
+  if (!seen && !api.me() && !RECOVERY && !LINKERR && /^#?(turkiye|duello)?$/.test(location.hash)) { $('#intro').hidden = false; document.body.classList.add('noscroll'); }
   setInterval(poll, api.demo ? 3500 : 15000);
 })();
 }

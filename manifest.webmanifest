@@ -3,7 +3,7 @@
   "short_name": "İkilem",
   "description": "İki eser, sınırlı süre. Düellolarda seçimini yap, Türkiye'nin en sevilenlerini birlikte seç.",
   "lang": "tr",
-  "start_url": "./#duello",
+  "start_url": "./#turkiye",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f5f2",
