@@ -203,6 +203,7 @@ function demoApi() {
     pushUnsub: async () => { }, pushPrefs: async () => ({ results: true, daily: true, cups: true }), setPushPrefs: async () => { }, pushTest: async () => { throw new Error('Önizlemede bildirim gönderilemez.'); },
     banned: async () => wait(S.bw = S.bw || []), setBanned: async (w, m, add) => { S.bw = (S.bw || []).filter(x => x.word !== w); if (add) S.bw.push({ word: w, mode: m }); },
     keyStatus: async () => wait({ ...(S.keys = S.keys || {}) }),
+    getKeys: async () => wait({}),
     setKey: async (n, v) => { S.keys = S.keys || {}; S.keys[n] = !!v; },
     pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
     releaseCat: async (c, n) => { const p = S.works.filter(w => w.live === false && w.category === c).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
@@ -313,6 +314,7 @@ async function sbApi() {
     banned: async () => ok(await sb.rpc('admin_banned_list')),
     setBanned: async (w, m, add) => { ok(await sb.rpc('admin_banned_set', { p_word: w, p_mode: m, p_add: add })); },
     keyStatus: async () => ok(await sb.rpc('admin_key_status')),
+    getKeys: async () => ok(await sb.rpc('admin_get_keys')),
     setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
     releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
@@ -851,10 +853,14 @@ const SKEYS = ['tmdb', 'google_books', 'igdb_secret', 'pexels', 'brandfetch'];
 async function paintKeys() {
   let st = {}; try { st = await api.keyStatus() || {}; } catch (e) { return; }
   document.querySelectorAll('[data-kst]').forEach(el => { const on = !!st[el.dataset.kst]; el.textContent = on ? 'kayıtlı ✓' : 'kayıtlı değil'; el.className = 'kst ' + (on ? 'on' : ''); });
+  // Kayıtlı anahtarlar kutularda gizli (••••) olarak durur; "Anahtarları göster" ile açılır
+  try { ui.keyVals = await api.getKeys() || {}; } catch (e) { ui.keyVals = {}; }
+  SKEYS.forEach(k => { const el = $('#sk_' + k); if (el) el.value = ui.keyVals[k] || ''; });
 }
+$('#skshow').addEventListener('click', e => { const show = $('#sk_tmdb').type === 'password'; SKEYS.forEach(k => { const el = $('#sk_' + k); if (el) el.type = show ? 'text' : 'password'; }); e.target.textContent = show ? 'Anahtarları gizle' : 'Anahtarları göster'; });
 $('#skform').addEventListener('submit', async e => { e.preventDefault(); const m = $('#skmsg'); let n = 0;
-  try { for (const k of SKEYS) { const el = $('#sk_' + k), v = el.value.trim(); if (v) { await api.setKey(k, v); el.value = ''; n++; } }
-    msg(m, n ? `${n} anahtar sunucuya kaydedildi. Eksik görseller birkaç dakika içinde arka planda aranmaya başlar.` : 'Kaydedilecek yeni anahtar yazmadın.', n ? 'ok' : 'err'); await paintKeys(); } catch (er) { msg(m, tr(er.message), 'err'); } });
+  try { for (const k of SKEYS) { const el = $('#sk_' + k), v = el.value.trim(); if (v && v !== ((ui.keyVals || {})[k] || '')) { await api.setKey(k, v); n++; } }
+    msg(m, n ? `${n} anahtar sunucuya kaydedildi. Eksik görseller birkaç dakika içinde arka planda aranmaya başlar.` : 'Değişen anahtar yok. Silmek için satırdaki Sil düğmesini kullan.', n ? 'ok' : 'err'); await paintKeys(); } catch (er) { msg(m, tr(er.message), 'err'); } });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-skdel]'); if (!b) return;
   try { await api.setKey(b.dataset.skdel, ''); msg($('#skmsg'), 'Anahtar silindi.', 'ok'); await paintKeys(); } catch (er) { msg($('#skmsg'), tr(er.message), 'err'); } });
 const BWM = { exact: 'tam', prefix: 'ekli', compact: 'harf harf' };
