@@ -809,3 +809,5 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
   .rtitle b{font-size:15px}
   .cpick .cpl{font-size:16px}
 }
+/* Sekme açıklama metinleri iki yana yaslı */
+.top .lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
