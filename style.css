@@ -781,3 +781,12 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .cpick .cpl{font:700 18px "Plus Jakarta Sans",Inter,sans-serif;color:var(--ink)}
 .rmeta{margin:2px 0 12px}
 .rmeta b{color:var(--ink);font-weight:600}
+.mstrip{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:8px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--ink);font:500 13px Inter,sans-serif;text-align:left;cursor:pointer;min-height:40px}
+.mstrip[hidden]{display:none}
+.mstrip svg{flex:none;opacity:.7}
+.mstrip .ms-k{color:var(--mut);font-size:12px;white-space:nowrap}
+.mstrip .ms-c{width:10px;height:10px;border-radius:3px;flex:none}
+.mstrip b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mstrip .ms-p{color:var(--mut);font-size:12px;white-space:nowrap}
+.mstrip .ms-go{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap;padding-left:6px}
+@media(min-width:901px){.mstrip{display:none!important}}

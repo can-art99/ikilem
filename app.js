@@ -993,6 +993,8 @@ async function rSehirler(force) {
   if (ui.city == null) ui.city = 0;
   const cur = ts.find(x => x.id === ui.st), tg = gOfTopic(cur.slug), tgs = GROUPS.filter(g => ts.some(x => g.tp.includes(x.slug)));
   $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).sort((x, y) => tg.tp.indexOf(x.slug) - tg.tp.indexOf(y.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
+  // Telefonda harita ekrandan çıkınca sabit filtrelerin altında beliren özet şeridi (o kapsamdaki birinci)
+  $('#stabs').insertAdjacentHTML('beforeend', `<button type="button" class="mstrip" id="mapstrip" ${ui.stripOn ? '' : 'hidden'}>${ui.stripHtml || ''}</button>`);
   const t = ts.find(x => x.id === ui.st), kW = 'cw' + t.id;
   await loadCands(t);
   if (C.has(kW) && C.has('mine')) { ui.mineNat = C.get('mine'); paintMap(t, C.get(kW)); }
@@ -1028,6 +1030,9 @@ function paintRank(t, r, sm) {
   // Konu ya da kapsam değişince arama sıfırlanır
   const qkey = t.id + ':' + (ui.city || 0), qv = ui.qkey === qkey ? ($('#csq')?.value || '') : '';
   ui.qkey = qkey;
+  { const top = Object.entries(r).sort((x, y) => y[1] - x[1])[0], k = top && Number(top[1]) > 0 ? candOf(t, Number(top[0]) || top[0]) : null, n = sum(r);
+    ui.stripHtml = `${ico('pin')}<span class="ms-k">${c ? esc(cityName(c)) : 'Türkiye geneli'}</span>` + (k ? `<i class="ms-c" style="background:${esc(k.color)}"></i><b>${esc(k.title)}</b><span class="ms-p">%${pct(Number(top[1]), n)} · ${n.toLocaleString('tr')} oy</span>` : '<span class="ms-p">Henüz oy yok</span>') + `<span class="ms-go">Harita ↑</span>`;
+    const el = $('#mapstrip'); if (el) el.innerHTML = ui.stripHtml; }
   const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < AGE_H * HR;
   const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
     : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 2 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
@@ -1555,6 +1560,8 @@ async function poll() {
 // Telefonda harita sabitlenmez; harita ekrandan çıkınca "Haritaya dön" düğmesi görünür
 { const fab = document.getElementById('mapfab'), mw = document.querySelector('.mapwrap');
   if (fab && mw && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { fab.hidden = e.isIntersecting || e.boundingClientRect.top > 0 || matchMedia('(min-width:901px)').matches; }).observe(mw);
-    fab.addEventListener('click', () => mw.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+    // "Haritaya dön" düğmesinin yerini sabit filtrelerin altındaki özet şeridi aldı
+    fab.hidden = true;
+    new IntersectionObserver(([e]) => { ui.stripOn = !(e.isIntersecting || e.boundingClientRect.top > 0 || matchMedia('(min-width:901px)').matches); const st = document.getElementById('mapstrip'); if (st) st.hidden = !ui.stripOn; }).observe(mw);
+    document.addEventListener('click', ev => { if (!ev.target.closest('#mapstrip')) return; const y = mw.getBoundingClientRect().top + scrollY - (document.getElementById('stabs')?.offsetHeight || 0) - 70; scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   } }
