@@ -287,10 +287,12 @@ async function sbApi() {
       let q = sb.from('duels').select(SEL).eq('status', st);
       q = st === 'active' ? q.order('ends_at') : q.order('ends_at', { ascending: false }).limit(12);
       const ds = ok(await q), mv = {};
-      if (me && st === 'active' && ds.length) ok(await sb.from('votes').select('duel_id,choice').in('duel_id', ds.map(d => d.id))).forEach(v => { mv[v.duel_id] = v.choice; });
+      // Kendi oyların: yüzlerce düello kimliğini adrese yazmak yerine açık düellolara bağlı oyların doğrudan çekilir (RLS yalnızca kendi oylarını döndürür)
+      if (me && st === 'active' && ds.length) ok(await sb.from('votes').select('duel_id,choice,duels!inner(status)').eq('user_id', me.id).eq('duels.status', 'active').limit(5000)).forEach(v => { mv[v.duel_id] = v.choice; });
       return ds.map(d => ({ ...d, ends_at: Date.parse(d.ends_at), mine: mv[d.id] || null }));
     },
     vote: async (id, c) => { ok(await sb.from('votes').insert({ duel_id: id, user_id: me.id, choice: c })); },
+    myVote: async id => { const r = ok(await sb.from('votes').select('choice').eq('duel_id', id).eq('user_id', me.id).maybeSingle()); return r ? r.choice : null; },
     board: async cat => ok(await sb.from('works').select('*').eq('category', cat).eq('live', true).order('elo', { ascending: false }).order('wins', { ascending: false })),
     works: async cat => ok(await sb.from('works').select('id,title').eq('category', cat).order('title')),
     suggest: async s => { ok(await sb.from('suggestions').insert({ ...s, user_id: me.id })); },
@@ -917,7 +919,11 @@ async function vote(id, c) {
   const d = ui.active.find(x => x.id === id); if (!d || d.mine) return;
   if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
   d.mine = c; d['votes_' + c]++; swap(d, true); if (ui.cupPlay) paintCup();
-  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() });  } catch (e) { d.mine = null; d['votes_' + c]--; swap(d, false); toast(tr(e.message)); }
+  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() });  } catch (e) {
+    d['votes_' + c]--;
+    // Daha önce (ör. başka cihazdan) oy verilmişse: geri alma, kayıtlı oyu ve sonuçları göster
+    if (/votes_pkey|duplicate key/i.test(e.message || '') && api.myVote) { try { const was = await api.myVote(id); if (was) { d.mine = was; swap(d, false); toast('Bu düelloya daha önce oy vermişsin. Sonuçlar açıldı.'); return; } } catch (e2) { } }
+    d.mine = null; swap(d, false); toast(tr(e.message)); }
 }
 function route() {
   const h = location.hash.slice(1); ui.confirm = null;
@@ -970,7 +976,7 @@ async function rSehirler(force) {
   if (!ts.some(t => t.id === ui.st)) ui.st = ts[0].id;
   if (ui.city == null) ui.city = 0;
   const cur = ts.find(x => x.id === ui.st), tg = gOfTopic(cur.slug), tgs = GROUPS.filter(g => ts.some(x => g.tp.includes(x.slug)));
-  $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
+  $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).sort((x, y) => tg.tp.indexOf(x.slug) - tg.tp.indexOf(y.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
   const t = ts.find(x => x.id === ui.st), kW = 'cw' + t.id;
   await loadCands(t);
   if (C.has(kW) && C.has('mine')) { ui.mineNat = C.get('mine'); paintMap(t, C.get(kW)); }
@@ -1208,7 +1214,7 @@ document.addEventListener('click', async e => {
       const box = t.closest('#chips, #tabs, #stabs'), g = t.dataset.g, s = t.dataset.s;
       if (box?.id === 'chips') { if (g) { ui.fg = g; ui.f = 'all'; } else ui.f = ui.f === s ? 'all' : s; paintKesfet(); }
       else if (box?.id === 'tabs') { ui.lb = g ? GROUPS.find(x => x.k === g).cats[0] : s; await rLider(); }
-      else if (box?.id === 'stabs') { const ts = ui.topics || []; if (g) { const gr = GROUPS.find(x => x.k === g), t0 = ts.find(x => gr.tp.includes(x.slug)); if (t0) ui.st = t0.id; } else ui.st = Number(s) || s; ui.confirm = null; await rSehirler(); }
+      else if (box?.id === 'stabs') { const ts = ui.topics || []; if (g) { const gr = GROUPS.find(x => x.k === g), t0 = gr.tp.map(sl => ts.find(x => x.slug === sl)).find(Boolean); if (t0) ui.st = t0.id; } else ui.st = Number(s) || s; ui.confirm = null; await rSehirler(); }
     }
     else if (t.dataset.mode) setMode(t.dataset.mode);
     else if (t.dataset.ok) { t.disabled = true; await api.approve(Number(t.dataset.ok) || t.dataset.ok, 24); toast('Öneri onaylandı, düello yayında.'); await render(); }
