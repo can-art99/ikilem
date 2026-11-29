@@ -970,7 +970,9 @@ async function rankPanel(t, force) {
 }
 function paintRank(t, r, sm) {
   const c = ui.city || 0, me = api.me(), my = (ui.mineNat || {})[t.id];
-  const qv = $('#csq')?.value || '';
+  // Konu ya da kapsam değişince arama sıfırlanır
+  const qkey = t.id + ':' + (ui.city || 0), qv = ui.qkey === qkey ? ($('#csq')?.value || '') : '';
+  ui.qkey = qkey;
   const tot = sum(r), young = me && !api.demo && me.created_at && Date.now() - Date.parse(me.created_at) < AGE_H * HR;
   const note = !me ? 'Oy vermek için üye ol. Her konuda tek oy hakkın var.' : !me.city ? 'Oy vermeden önce şehrini seç. Verdiğin oy o şehre yazılır.'
     : (my ? (my.changes >= chLim(api.me()) ? 'Değiştirme hakkını kullandın, tercihin kesinleşti.' : chLim(api.me()) - my.changes > 1 ? 'Usta seviyesinde olduğun için tercihini iki kez değiştirebilirsin.' : 'Tercihini bir kez daha değiştirebilirsin.') : chLim(api.me()) > 1 ? 'Her konuda tek oy hakkın var; Usta seviyesinde tercihini iki kez değiştirebilirsin.' : 'Her konuda tek oy hakkın var ve tercihini bir kez değiştirebilirsin.') + (young ? ' Yeni hesapların oyu 2 saat sonra sayılmaya başlar.' : '') + (my && my.status === 'quarantine' ? ' Verdiğin oy şu an incelemede.' : '');
