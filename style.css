@@ -795,3 +795,17 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .rtitle{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .rtitle b{font:700 17px "Plus Jakarta Sans",Inter,sans-serif;color:var(--ink)}
 .rtitle span{color:var(--mut);font-size:13px}
+/* Telefonda sekme başlıkları ve filtreler daha küçük: kaydırma alanına yer açılır */
+@media(max-width:600px){
+  h1{font-size:26px}
+  .top{margin-bottom:12px}
+  .lead{font-size:13.5px;line-height:1.45;margin-top:4px}
+  .gchips{gap:5px}
+  .gchip{min-height:34px;font-size:12.5px;gap:5px}
+  .gchip .gd{width:7px;height:7px}
+  .slinks{gap:0 16px;margin-top:2px}
+  .slink{min-height:34px;padding:6px 0;font-size:13px;text-underline-offset:6px}
+  .filters{padding:5px 10px 6px}
+  .rtitle b{font-size:15px}
+  .cpick .cpl{font-size:16px}
+}
