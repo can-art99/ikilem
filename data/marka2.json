@@ -1,0 +1,970 @@
+{
+"otomotiv": [
+[
+"Togg",
+"Türkiye · 2018",
+"Türkiye'nin yerli elektrikli otomobil markası.",
+"Togg"
+],
+[
+"Fiat",
+"İtalya · 1899",
+"Egea ve Şahin'le Türkiye yollarının en tanıdık markası.",
+"Fiat"
+],
+[
+"Renault",
+"Fransa · 1899",
+"Clio ve Megane'ıyla Türkiye'de üretilen yaygın marka.",
+"Renault"
+],
+[
+"Toyota",
+"Japonya · 1937",
+"Dayanıklılığıyla bilinen, Corolla'nın üreticisi Japon dev.",
+"Toyota"
+],
+[
+"Volkswagen",
+"Almanya · 1937",
+"Golf ve Passat'ıyla “halkın arabası”.",
+"Volkswagen"
+],
+[
+"Ford",
+"ABD · 1903",
+"Transit ve Focus'uyla Türkiye'de de üretim yapan Amerikan markası.",
+"Ford Motor Company"
+],
+[
+"Hyundai",
+"Güney Kore · 1967",
+"i20'siyle İzmit'te üretilen Koreli marka.",
+"Hyundai Motor Company"
+],
+[
+"Honda",
+"Japonya · 1948",
+"Civic'iyle sevilen, motor ustası Japon marka.",
+"Honda"
+],
+[
+"BMW",
+"Almanya · 1916",
+"Sürüş keyfiyle özdeşleşen premium Alman markası.",
+"BMW"
+],
+[
+"Mercedes-Benz",
+"Almanya · 1926",
+"Lüks ve konforun simgesi; Türkiye'de otobüs de üretiyor.",
+"Mercedes-Benz"
+],
+[
+"Audi",
+"Almanya · 1909",
+"Dört halkalı logosu ve quattro dört çekeriyle premium marka.",
+"Audi"
+],
+[
+"Peugeot",
+"Fransa · 1810",
+"Aslan logolu, şık tasarımlı Fransız otomobilleri.",
+"Peugeot"
+],
+[
+"Opel",
+"Almanya · 1862",
+"Astra ve Corsa'sıyla Alman mühendisliği.",
+"Opel"
+],
+[
+"Škoda",
+"Çekya · 1895",
+"Geniş ve pratik otomobilleriyle fiyat-performans markası.",
+"Škoda Auto"
+],
+[
+"Dacia",
+"Romanya · 1966",
+"Duster ve Sandero'suyla uygun fiyatlı otomobiller.",
+"Automobile Dacia"
+],
+[
+"Citroën",
+"Fransa · 1919",
+"Konforlu süspansiyonu ve sıra dışı tasarımlarıyla Fransız marka.",
+"Citroën"
+],
+[
+"Kia",
+"Güney Kore · 1944",
+"Uzun garantisi ve modern tasarımlarıyla yükselen marka.",
+"Kia"
+],
+[
+"Nissan",
+"Japonya · 1933",
+"Qashqai ile SUV modasını başlatan Japon marka.",
+"Nissan"
+],
+[
+"Tesla",
+"ABD · 2003",
+"Elektrikli otomobili ana akıma taşıyan marka.",
+"Tesla, Inc."
+],
+[
+"Volvo",
+"İsveç · 1927",
+"Güvenliğin simgesi İsveç otomobilleri.",
+"Volvo Cars"
+],
+[
+"Seat",
+"İspanya · 1950",
+"Sportif ve genç ruhlu İspanyol markası.",
+"SEAT"
+],
+[
+"Chery",
+"Çin · 1997",
+"Türkiye pazarına hızlı giriş yapan Çinli üretici.",
+"Chery"
+],
+[
+"BYD",
+"Çin · 1995",
+"Elektrikli otomobillerde dünyanın en büyüklerinden.",
+"BYD Auto"
+],
+[
+"MG",
+"İngiltere · 1924",
+"İngiliz kökenli, bugün uygun fiyatlı elektrikli modelleriyle bilinen marka.",
+"MG Motor"
+],
+[
+"Porsche",
+"Almanya · 1931",
+"911'iyle spor otomobilin efsanesi.",
+"Porsche"
+]
+],
+"atistirmalik": [
+[
+"Ülker",
+"Türkiye · 1944",
+"Çikolatalı Gofret'ten Biskrem'e Türkiye'nin atıştırmalık devi.",
+"Ülker"
+],
+[
+"Eti",
+"Türkiye · 1962",
+"Eti Cin, Burçak ve Puf'uyla kuşakların bisküvi markası.",
+"Eti (company)"
+],
+[
+"Torku",
+"Türkiye",
+"Banada ve Çikolatalı Gofretiyle Konya'dan çıkan yerli marka.",
+"Torku"
+],
+[
+"Şölen",
+"Türkiye",
+"Ozmo ve Luppo'suyla çocukların gözdesi.",
+"Şölen"
+],
+[
+"Tadım",
+"Türkiye",
+"Kuruyemiş denince akla gelen yerli marka.",
+"Tadım"
+],
+[
+"Bifa",
+"Türkiye",
+"Dido ve Bifa bisküvileriyle tanınan yerli marka.",
+"Bifa"
+],
+[
+"Kent",
+"Türkiye · 1927",
+"Falım sakızı ve Kent şekerlemeleriyle bilinen köklü marka.",
+"Kent Gıda"
+],
+[
+"Nestlé",
+"İsviçre · 1866",
+"Damak ve Nesquik'iyle dünyanın en büyük gıda şirketi.",
+"Nestlé"
+],
+[
+"Milka",
+"İsviçre · 1901",
+"Mor ineğiyle bilinen yumuşak sütlü çikolata.",
+"Milka"
+],
+[
+"Lay's",
+"ABD · 1932",
+"Dünyanın en çok satan patates cipsi.",
+"Lay's"
+],
+[
+"Ruffles",
+"ABD · 1958",
+"Tırtıklı yapısıyla çıtır çıtır cips.",
+"Ruffles"
+],
+[
+"Doritos",
+"ABD · 1966",
+"Üçgen mısır cipsinin en bilinen markası.",
+"Doritos"
+],
+[
+"Pringles",
+"ABD · 1968",
+"Silindir kutusu ve eş dilimleriyle cips.",
+"Pringles"
+],
+[
+"Cheetos",
+"ABD · 1948",
+"Peynirli, turuncu, parmak yalatan atıştırmalık.",
+"Cheetos"
+],
+[
+"Kinder",
+"İtalya · 1968",
+"Sürpriz yumurtası ve Bueno'suyla çocukluk klasiği.",
+"Kinder (brand)"
+],
+[
+"Nutella",
+"İtalya · 1964",
+"Fındıklı kakaolu kremanın dünya markası.",
+"Nutella"
+],
+[
+"Oreo",
+"ABD · 1912",
+"Çevir, yala, batır: kremalı siyah bisküvi.",
+"Oreo"
+],
+[
+"Haribo",
+"Almanya · 1920",
+"Altın ayıcıklarıyla jelibonun kralı.",
+"Haribo"
+],
+[
+"Toblerone",
+"İsviçre · 1908",
+"Üçgen şekilli ballı bademli İsviçre çikolatası.",
+"Toblerone"
+],
+[
+"Snickers",
+"ABD · 1930",
+"Fıstıklı karamelli doyurucu çikolata bar.",
+"Snickers"
+],
+[
+"KitKat",
+"İngiltere · 1935",
+"“Bir mola ver” sloganıyla çıtır gofret.",
+"Kit Kat"
+],
+[
+"Godiva",
+"Belçika · 1926",
+"Ülker'e ait lüks Belçika çikolatası.",
+"Godiva Chocolatier"
+]
+],
+"icecek": [
+[
+"Coca-Cola",
+"ABD · 1886",
+"Dünyanın en tanınan içecek markası.",
+"Coca-Cola"
+],
+[
+"Pepsi",
+"ABD · 1893",
+"Kola savaşlarının diğer yarısı.",
+"Pepsi"
+],
+[
+"Fanta",
+"Almanya · 1940",
+"Portakallı gazlı içeceğin en bilineni.",
+"Fanta"
+],
+[
+"Sprite",
+"ABD · 1961",
+"Limonlu, renksiz gazlı içecek.",
+"Sprite (drink)"
+],
+[
+"Uludağ",
+"Türkiye · 1930",
+"Uludağ Gazoz ve Frutti'siyle yerli içecek markası.",
+"Uludağ İçecek"
+],
+[
+"Çamlıca",
+"Türkiye",
+"Nostaljik gazozun sevilen yerli markası.",
+"Çamlıca Gazoz"
+],
+[
+"Beypazarı",
+"Türkiye",
+"Türkiye'nin en bilinen maden suyu.",
+"Beypazarı (mineral water)"
+],
+[
+"Kızılay",
+"Türkiye · 1926",
+"Kızılay'ın maden suyu; içtikçe iyilik.",
+"Kızılay Maden Suyu"
+],
+[
+"Erikli",
+"Türkiye",
+"Uludağ eteklerinden gelen kaynak suyu.",
+"Erikli"
+],
+[
+"Hayat",
+"Türkiye",
+"Yaygın içme suyu ve damacana markası.",
+"Hayat Su"
+],
+[
+"Lipton",
+"İngiltere · 1890",
+"Dünyaca bilinen çay ve soğuk çay markası.",
+"Lipton"
+],
+[
+"Doğadan",
+"Türkiye",
+"Bitki ve meyve çaylarının yerli markası.",
+"Doğadan"
+],
+[
+"Çaykur",
+"Türkiye · 1971",
+"Rize'nin çayı; Türkiye'nin çay markası.",
+"Çaykur"
+],
+[
+"Fuse Tea",
+"Coca-Cola markası",
+"Coca-Cola'nın soğuk çay markası.",
+"Fuze Tea"
+],
+[
+"Red Bull",
+"Avusturya · 1987",
+"“Kanat verir” sloganıyla enerji içeceği.",
+"Red Bull"
+],
+[
+"Monster Energy",
+"ABD · 2002",
+"Yeşil pençe logolu enerji içeceği.",
+"Monster Energy"
+],
+[
+"Cappy",
+"Coca-Cola markası",
+"Coca-Cola'nın meyve suyu markası.",
+"Cappy"
+],
+[
+"Dimes",
+"Türkiye",
+"Tokat'tan çıkan yerli meyve suyu markası.",
+"Dimes (company)"
+],
+[
+"Pınar",
+"Türkiye · 1975",
+"Süt, ayran ve meyve sularıyla yerli marka.",
+"Pınar"
+],
+[
+"Sütaş",
+"Türkiye · 1975",
+"Ayranı ve sütüyle bilinen yerli süt markası.",
+"Sütaş"
+],
+[
+"Schweppes",
+"İsviçre · 1783",
+"Tonik ve mandalinalı gazozuyla köklü marka.",
+"Schweppes"
+],
+[
+"7Up",
+"ABD · 1929",
+"Limon-misket limonlu gazlı içecek.",
+"7 Up"
+],
+[
+"Nescafé",
+"İsviçre · 1938",
+"Hazır kahvenin dünya markası.",
+"Nescafé"
+],
+[
+"Kurukahveci Mehmet Efendi",
+"Türkiye · 1871",
+"Türk kahvesinin simge markası.",
+"Kurukahveci Mehmet Efendi"
+]
+],
+"fastfood": [
+[
+"McDonald's",
+"ABD · 1940",
+"Big Mac'i ve altın kemerleriyle dünyanın fast food devi.",
+"McDonald's"
+],
+[
+"Burger King",
+"ABD · 1954",
+"Whopper'ı ve ateşte ızgarasıyla burger zinciri.",
+"Burger King"
+],
+[
+"KFC",
+"ABD · 1952",
+"Gizli tarifli kızarmış tavuğun markası.",
+"KFC"
+],
+[
+"Popeyes",
+"ABD · 1972",
+"Baharatlı Louisiana usulü tavuğuyla sevilen zincir.",
+"Popeyes"
+],
+[
+"Domino's Pizza",
+"ABD · 1960",
+"Hızlı teslimatlı pizzanın dünya markası.",
+"Domino's"
+],
+[
+"Little Caesars",
+"ABD · 1959",
+"Uygun fiyatlı pizza zinciri.",
+"Little Caesars"
+],
+[
+"Pizza Hut",
+"ABD · 1958",
+"Kırmızı çatılı pizza restoranı zinciri.",
+"Pizza Hut"
+],
+[
+"Papa John's",
+"ABD · 1984",
+"“Daha iyi malzeme” sloganlı pizza zinciri.",
+"Papa John's"
+],
+[
+"Subway",
+"ABD · 1965",
+"İstediğin gibi hazırlanan sandviç zinciri.",
+"Subway (restaurant)"
+],
+[
+"Arby's",
+"ABD · 1964",
+"Dana sandviçleriyle bilinen fast food zinciri.",
+"Arby's"
+],
+[
+"Sbarro",
+"ABD · 1956",
+"AVM'lerin dilim pizza zinciri.",
+"Sbarro"
+],
+[
+"Carl's Jr.",
+"ABD · 1941",
+"Büyük burgerleriyle bilinen zincir.",
+"Carl's Jr."
+],
+[
+"Shake Shack",
+"ABD · 2004",
+"New York'tan gelen premium burger zinciri.",
+"Shake Shack"
+],
+[
+"Usta Dönerci",
+"Türkiye",
+"Hızla yayılan yerli döner zinciri.",
+"Usta Dönerci"
+],
+[
+"Komagene",
+"Türkiye",
+"Çiğ köftenin en bilinen zinciri.",
+"Komagene"
+],
+[
+"Baydöner",
+"Türkiye",
+"İskender ve dönerin yerli zinciri.",
+"Baydöner"
+],
+[
+"Simit Sarayı",
+"Türkiye · 2002",
+"Simit ve poğaçanın yerli zinciri.",
+"Simit Sarayı"
+],
+[
+"Tavuk Dünyası",
+"Türkiye",
+"Tavuk yemeklerinde uzman yerli zincir.",
+"Tavuk Dünyası"
+],
+[
+"HD İskender",
+"Türkiye",
+"Bursa usulü İskender'in zinciri.",
+"HD İskender"
+],
+[
+"Kasap Döner",
+"Türkiye",
+"Yaprak dönerin yerli zinciri.",
+"Kasap Döner"
+],
+[
+"Pasaport Pizza",
+"Türkiye",
+"Yerli pizza zinciri.",
+"Pasaport Pizza"
+],
+[
+"Midpoint",
+"Türkiye",
+"Burger ve makarnalarıyla yerli kafe-restoran zinciri.",
+"Midpoint"
+]
+],
+"kahve": [
+[
+"Starbucks",
+"ABD · 1971",
+"Deniz kızı logolu, dünyanın en büyük kahve zinciri.",
+"Starbucks"
+],
+[
+"Kahve Dünyası",
+"Türkiye · 2004",
+"Türk kahvesi ve çikolatasıyla yerli zincir.",
+"Kahve Dünyası"
+],
+[
+"Espressolab",
+"Türkiye · 2014",
+"Hızla büyüyen yerli üçüncü dalga kahve zinciri.",
+"Espressolab"
+],
+[
+"Gloria Jean's Coffees",
+"ABD · 1979",
+"Aromalı kahveleriyle bilinen zincir.",
+"Gloria Jean's Coffees"
+],
+[
+"Caribou Coffee",
+"ABD · 1992",
+"Rahat ortamlı Amerikan kahve zinciri.",
+"Caribou Coffee"
+],
+[
+"Costa Coffee",
+"İngiltere · 1971",
+"İngiltere'nin en büyük kahve zinciri.",
+"Costa Coffee"
+],
+[
+"Tchibo",
+"Almanya · 1949",
+"Kahvesiyle olduğu kadar ev ürünleriyle de bilinen marka.",
+"Tchibo"
+],
+[
+"Caffè Nero",
+"İngiltere · 1997",
+"İtalyan usulü espresso zinciri.",
+"Caffè Nero"
+],
+[
+"Coffy",
+"Türkiye",
+"Uygun fiyatlı al-götür kahve zinciri.",
+"Coffy"
+],
+[
+"Mandabatmaz",
+"Türkiye · 1967",
+"Beyoğlu'nun efsanevi Türk kahvecisi.",
+"Mandabatmaz"
+],
+[
+"Kronotrop",
+"Türkiye · 2012",
+"İstanbul'un öncü nitelikli kahve kavurucusu.",
+"Kronotrop"
+],
+[
+"MOC",
+"Türkiye · 2013",
+"Nitelikli kahvenin yerli markalarından.",
+"MOC (coffee)"
+],
+[
+"Walter's Coffee Roastery",
+"Türkiye · 2014",
+"Breaking Bad temalı kahve dükkânı.",
+"Walter's Coffee Roastery"
+],
+[
+"Arabica Coffee House",
+"Türkiye",
+"Yerli kahve zinciri.",
+"Arabica Coffee House"
+],
+[
+"Tim Hortons",
+"Kanada · 1964",
+"Kanada'nın simgesi kahve ve donut zinciri.",
+"Tim Hortons"
+],
+[
+"Dunkin'",
+"ABD · 1950",
+"Donut ve kahvenin Amerikan zinciri.",
+"Dunkin' Donuts"
+],
+[
+"Petra Roasting Co.",
+"Türkiye",
+"İstanbul'un nitelikli kahve kavurucusu.",
+"Petra Roasting Co."
+],
+[
+"Big Chefs",
+"Türkiye · 2007",
+"Kafe-restoran zinciri, kahvaltının adresi.",
+"Big Chefs"
+],
+[
+"Café Crown",
+"Türkiye",
+"Yerli kafe zinciri.",
+"Café Crown"
+],
+[
+"%Arabica",
+"Japonya · 2014",
+"Minimalist tasarımlı Japon kahve markası.",
+"% Arabica"
+]
+],
+"spor": [
+[
+"Nike",
+"ABD · 1964",
+"“Just Do It” sloganıyla dünyanın en büyük spor markası.",
+"Nike, Inc."
+],
+[
+"Adidas",
+"Almanya · 1949",
+"Üç bantlı efsane spor markası.",
+"Adidas"
+],
+[
+"Puma",
+"Almanya · 1948",
+"Zıplayan pumasıyla Adidas'ın kardeş rakibi.",
+"Puma (brand)"
+],
+[
+"New Balance",
+"ABD · 1906",
+"Rahat koşu ve günlük ayakkabılarıyla bilinen marka.",
+"New Balance"
+],
+[
+"Under Armour",
+"ABD · 1996",
+"Performans giyiminde iddialı Amerikan markası.",
+"Under Armour"
+],
+[
+"Reebok",
+"İngiltere · 1958",
+"Fitness ve klasik ayakkabılarıyla bilinen marka.",
+"Reebok"
+],
+[
+"Asics",
+"Japonya · 1949",
+"Koşucuların güvendiği Japon markası.",
+"Asics"
+],
+[
+"Skechers",
+"ABD · 1992",
+"Rahatlığıyla öne çıkan ayakkabı markası.",
+"Skechers"
+],
+[
+"Converse",
+"ABD · 1908",
+"All Star'larıyla zamansız kanvas ayakkabı.",
+"Converse (shoe company)"
+],
+[
+"Vans",
+"ABD · 1966",
+"Kaykay kültürünün ikonik ayakkabıları.",
+"Vans"
+],
+[
+"The North Face",
+"ABD · 1966",
+"Dağcılık ve outdoor giyimin simgesi.",
+"The North Face"
+],
+[
+"Columbia",
+"ABD · 1938",
+"Outdoor ve doğa giyiminde köklü marka.",
+"Columbia Sportswear"
+],
+[
+"Salomon",
+"Fransa · 1947",
+"Patika koşusu ve kayak ekipmanlarıyla bilinen marka.",
+"Salomon Group"
+],
+[
+"Lumberjack",
+"İtalya",
+"Botlarıyla Türkiye'de çok sevilen marka.",
+"Lumberjack (brand)"
+],
+[
+"Kinetix",
+"Türkiye",
+"Uygun fiyatlı yerli spor ayakkabı markası.",
+"Kinetix"
+],
+[
+"Hummel",
+"Danimarka · 1923",
+"Chevron desenli Danimarka spor markası.",
+"Hummel International"
+],
+[
+"Umbro",
+"İngiltere · 1924",
+"Futbol formalarıyla bilinen İngiliz markası.",
+"Umbro"
+],
+[
+"Fila",
+"İtalya · 1911",
+"Retro spor modasının sevilen markası.",
+"Fila (company)"
+],
+[
+"Lescon",
+"Türkiye",
+"Yerli spor giyim ve ayakkabı markası.",
+"Lescon"
+],
+[
+"Decathlon",
+"Fransa · 1976",
+"Her spora uygun fiyatlı ekipman sunan dev mağaza markası.",
+"Decathlon"
+],
+[
+"Jordan",
+"ABD · 1984",
+"Michael Jordan'ın efsanevi basketbol markası.",
+"Air Jordan"
+],
+[
+"Hoka",
+"Fransa · 2009",
+"Kalın tabanlı koşu ayakkabılarıyla yükselen marka.",
+"Hoka (brand)"
+]
+],
+"giyim": [
+[
+"LC Waikiki",
+"Türkiye · 1988",
+"“İyi giyinmek herkesin hakkı” sloganlı yerli dev.",
+"LC Waikiki"
+],
+[
+"Koton",
+"Türkiye · 1988",
+"Genç ve trend yerli moda markası.",
+"Koton (company)"
+],
+[
+"Mavi",
+"Türkiye · 1991",
+"Kot pantolonun yerli markası.",
+"Mavi"
+],
+[
+"DeFacto",
+"Türkiye · 2004",
+"Uygun fiyatlı yerli giyim markası.",
+"DeFacto"
+],
+[
+"Zara",
+"İspanya · 1975",
+"Hızlı modanın dünya lideri.",
+"Zara (retailer)"
+],
+[
+"H&M",
+"İsveç · 1947",
+"Uygun fiyatlı İsveç moda markası.",
+"H&M"
+],
+[
+"Mango",
+"İspanya · 1984",
+"Akdeniz esintili İspanyol moda markası.",
+"Mango (retailer)"
+],
+[
+"Pull&Bear",
+"İspanya · 1991",
+"Gençlere yönelik rahat moda.",
+"Pull&Bear"
+],
+[
+"Bershka",
+"İspanya · 1998",
+"Trend odaklı genç moda markası.",
+"Bershka"
+],
+[
+"Stradivarius",
+"İspanya · 1994",
+"Kadın modasında İspanyol markası.",
+"Stradivarius (retailer)"
+],
+[
+"Massimo Dutti",
+"İspanya · 1985",
+"Şık ve klasik çizgide İspanyol markası.",
+"Massimo Dutti"
+],
+[
+"Uniqlo",
+"Japonya · 1949",
+"Sade, kaliteli temel parçaların Japon markası.",
+"Uniqlo"
+],
+[
+"Colin's",
+"Türkiye · 1983",
+"Kot ve günlük giyimde yerli marka.",
+"Colin's"
+],
+[
+"Network",
+"Türkiye",
+"Şık şehirli giyimin yerli markası.",
+"Network (clothing)"
+],
+[
+"Vakko",
+"Türkiye · 1934",
+"Türk modasının köklü lüks markası.",
+"Vakko"
+],
+[
+"İpekyol",
+"Türkiye",
+"Kadın modasında yerli marka.",
+"İpekyol"
+],
+[
+"Twist",
+"Türkiye",
+"Kadın modasında yerli marka.",
+"Twist (clothing)"
+],
+[
+"Les Benjamins",
+"Türkiye · 2011",
+"Sokak modasının dünyaya açılan yerli markası.",
+"Les Benjamins"
+],
+[
+"Levi's",
+"ABD · 1853",
+"Kot pantolonu icat eden efsane marka.",
+"Levi Strauss & Co."
+],
+[
+"Tommy Hilfiger",
+"ABD · 1985",
+"Kırmızı-beyaz-lacivert logolu Amerikan markası.",
+"Tommy Hilfiger (company)"
+],
+[
+"Lacoste",
+"Fransa · 1933",
+"Timsah logolu polo tişörtün markası.",
+"Lacoste"
+],
+[
+"Gap",
+"ABD · 1969",
+"Amerikan günlük giyiminin klasiği.",
+"Gap Inc."
+],
+[
+"Beymen",
+"Türkiye · 1971",
+"Lüks mağazacılığın yerli markası.",
+"Beymen"
+],
+[
+"U.S. Polo Assn.",
+"ABD · 1890",
+"Türkiye'de çok sevilen polo logolu marka.",
+"U.S. Polo Assn."
+]
+]
+}
