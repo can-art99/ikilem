@@ -89,6 +89,20 @@ async function wdLogo(q: string) {
   return { file: String(file), url: String(ii.thumburl), src: `Logo: Wikimedia Commons · ${lic}`.slice(0, 200) };
 }
 
+// Ürün fotoğrafı: Open Food Facts (gönüllülerin çektiği, CC BY-SA lisanslı paket fotoğrafları).
+// Ürün adı aranır; adı aranan kelimelerin hepsini içeren ve markası tutan ilk ürünün ön yüz fotoğrafı alınır.
+async function offProduct(title: string, brand: string | null) {
+  const n = (t: string) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
+  const words = n(title).split(" ").filter((w) => w.length > 1);
+  const br = n(String(brand || "")).split(" ")[0];
+  const s = await j(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(title + (brand ? " " + brand : ""))}&page_size=10&fields=code,product_name,brands`);
+  const hit = (s.hits || []).find((h: any) => { const pn = n(h.product_name); return words.every((w) => pn.includes(w)) && (!br || n([].concat(h.brands || []).join(" ")).includes(br) || pn.includes(br)); });
+  if (!hit?.code) return null;
+  const p = await j(`https://world.openfoodfacts.org/api/v2/product/${hit.code}?fields=image_front_url`);
+  const u = p.product?.image_front_url;
+  return u ? { url: String(u), src: "Fotoğraf: Open Food Facts katkıcıları · CC BY-SA 3.0" } : null;
+}
+
 async function find(kind: string, title: string, sub: string | null) {
   if (kind === "book") {
     // Yazar adı alt bilgide ("Orhan Pamuk · 2002"); varsa yazarla birlikte ara, yanlış kitabın kapağı gelmesin
@@ -142,6 +156,7 @@ async function find(kind: string, title: string, sub: string | null) {
   if (kind === "board") return (await wikiFree(title + " oyun", ["tr"])) || (await wikiFree(title + " game", ["en"])) || (await igdb(title, sub, true).catch(() => null));
   if (kind === "igdb") return await igdb(title, sub, true);
   if (kind === "brand") return await wdLogo(title);
+  if (kind === "product") return await offProduct(title, sub);
   if (kind === "person") return await wikiFree(title);
   if (kind === "food") {
     const r = await wikiFree(title);

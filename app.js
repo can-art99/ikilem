@@ -374,6 +374,14 @@ let toastT;
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
 
 const hasImg = w => /^https:\/\//.test(w.image_url || '');
+// Yüklenemeyen görsel boş kutu olarak kalmasın: yerine baş harf rozeti koyulur, büyütme kapatılır
+document.addEventListener('error', e => {
+  const im = e.target; if (!im || im.tagName !== 'IMG') return;
+  const box = im.closest('.wt, .cth, .th, .gth'); if (!box) return;
+  const t = box.dataset.zt || im.alt || '';
+  const sp = document.createElement('span'); sp.className = box.className.replace(/\bzb\b/, '') + ' ph lt'; sp.setAttribute('aria-hidden', 'true');
+  if (box.style.cssText) sp.style.cssText = box.style.cssText; sp.textContent = t ? ini(t) : ''; box.replaceWith(sp);
+}, true);
 const zAttr = w => `data-zoom="${esc(w.image_url)}" data-zt="${esc(w.title)}" data-zc="${esc(w.image_source || '')}" aria-label="${esc(w.title)} görselini büyüt"`;
 const thumb = (w, cls) => hasImg(w) ? `<button type="button" class="wt ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"><span class="zi">${ico('zoom')}</span></button>`
   : `<span class="wt ph ${KIND[w.category] === 'brand' ? 'lt' : ''} ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" aria-hidden="true">${KIND[w.category] === 'brand' ? esc(ini(w.title)) : ico(CICON[w.category] || 'other')}</span>`;
