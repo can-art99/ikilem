@@ -99,7 +99,8 @@ Deno.serve(async (req) => {
     if (!list.length) continue;
     for (let i = 0; i < list.length; i += 500) {
       const { error } = await sb.from("works").insert(list.slice(i, i + 500).map((x) => ({ ...x, category: cat, live: false })));
-      if (error) log.push("works hata " + cat + ": " + error.message);
+      // Toplu ekleme bir çakışmada tümden düşer; o zaman satır satır eklenir, yalnızca çakışan atlanır
+      if (error) { for (const x of list.slice(i, i + 500)) { const { error: e2 } = await sb.from("works").insert({ ...x, category: cat, live: false }); if (e2) log.push("eser atlandı: " + x.title); } }
     }
     const { data: tp } = await sb.from("topics").select("id").eq("slug", cat).maybeSingle();
     if (tp) {

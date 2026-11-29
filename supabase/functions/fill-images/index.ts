@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const UA = "IkilemBot/1.0 (https://can-art99.github.io/ikilem/)";
-const KIND: Record<string, string> = { kitap: "book", sair: "person", yazar: "person", sanatci: "person", sarki: "song", siir: "by", oyun: "game", masa: "board", telefon: "brand", bilgisayar: "brand", televizyon: "brand", beyazesya: "brand", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
+const KIND: Record<string, string> = { kitap: "book", ykitap: "book", sair: "person", yazar: "person", sanatci: "person", ysanatci: "person", sarki: "song", ysarki: "song", siir: "by", oyun: "game", moyun: "igdb", masa: "board", telefon: "brand", bilgisayar: "brand", televizyon: "brand", beyazesya: "brand", otomotiv: "brand", atistirmalik: "brand", icecek: "brand", fastfood: "brand", kahve: "brand", spor: "brand", giyim: "brand", yemek: "food", tatli: "food", film: "movie", yfilm: "movie", dizi: "tv", ydizi: "tv" };
 const IGDB_ID = "5p821ei7i0cesqdp4n8cxku1lab1p3";
 let igdbTok = "";
 let sb: any = null;
@@ -24,9 +24,15 @@ async function igdb(title: string, sub: string | null, strict = false) {
     const t = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${IGDB_ID}&client_secret=${encodeURIComponent(sec)}&grant_type=client_credentials`, { method: "POST" });
     if (!t.ok) throw new Error("Twitch token " + t.status); igdbTok = (await t.json()).access_token;
   }
-  const r = await fetch("https://api.igdb.com/v4/games", { method: "POST", headers: { "Client-ID": IGDB_ID, Authorization: "Bearer " + igdbTok, "Content-Type": "text/plain" },
-    body: `search "${title.replace(/"/g, "")}"; fields name,cover.image_id,first_release_date; where cover != null; limit 8;` });
-  if (!r.ok) throw new Error("IGDB " + r.status);
+  // IGDB saniyede 4 istekle sınırlı; 429 gelirse kısa bekleyip yeniden dener
+  let r: Response | null = null;
+  for (let i = 0; i < 3; i++) {
+    r = await fetch("https://api.igdb.com/v4/games", { method: "POST", headers: { "Client-ID": IGDB_ID, Authorization: "Bearer " + igdbTok, "Content-Type": "text/plain" },
+      body: `search "${title.replace(/"/g, "")}"; fields name,cover.image_id,first_release_date; where cover != null; limit 8;` });
+    if (r.status !== 429) break;
+    await new Promise((s) => setTimeout(s, 1200));
+  }
+  if (!r || !r.ok) throw new Error("IGDB " + r?.status);
   const list: any[] = await r.json(); if (!list.length) return null;
   const yr = Number((String(sub || "").match(/(19|20)\d\d/) || [])[0]);
   const norm = (t: string) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -110,7 +116,7 @@ async function find(kind: string, title: string, sub: string | null) {
   if (kind === "song") {
     // Şarkının albüm kapağı (Deezer, anahtarsız); bulunamazsa sanatçı fotoğrafına düşer
     const who = String(sub || "").split("·")[0].replace(/\(.*?\)/g, "").trim();
-    const n = (t: string) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
+    const n = (t: string) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
     if (who && !/^(anonim|halk|geleneksel)/i.test(who)) {
       const d = await j(`https://api.deezer.com/search?q=${encodeURIComponent(`artist:"${who}" track:"${title}"`)}&limit=10`);
       const hit = (d.data || []).find((x: any) => n(x.title).startsWith(n(title)) && n(x.artist?.name).includes(n(who).split(" ")[0])) || null;
