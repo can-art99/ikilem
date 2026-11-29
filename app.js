@@ -392,12 +392,22 @@ function side(w, k, d, big, im) {
   ${w.description ? `<p class="desc">${esc(w.description)}</p>` : '<span></span>'}<div class="body">${hl}${q}</div>
   <button class="pick ${me === k ? 'mine' : ''}" data-v="${k}" ${me || !open ? 'disabled' : ''}>${me === k ? 'Seçimin ✓' : 'Bunu seç'}</button></div>`;
 }
+// "Geç": oy vermeden düelloyu listenin sonuna gönderir. Yalnızca bu cihazda saklanır, oylara etkisi yoktur.
+const SKIPK = 'ikilem_skip';
+const skipSet = () => { if (!ui.skip) { try { ui.skip = new Set(JSON.parse(localStorage.getItem(SKIPK) || '[]')); } catch (e) { ui.skip = new Set(); } } return ui.skip; };
+const isSkip = id => skipSet().has(String(id));
+function setSkip(id, on) {
+  const s = skipSet(); on ? s.add(String(id)) : s.delete(String(id));
+  // Biten düellolar listeden düşsün
+  if (ui.active) { const live = new Set(ui.active.map(d => String(d.id))); [...s].forEach(x => { if (!live.has(x)) s.delete(x); }); }
+  try { localStorage.setItem(SKIPK, JSON.stringify([...s])); } catch (e) { }
+}
 function card(d, big) {
   const t = d.votes_a + d.votes_b, pa = t ? Math.round(d.votes_a * 100 / t) : 50, im = hasImg(d.a) || hasImg(d.b), tr0 = tourOf(d);
   return `<article class="duel ${big ? 'big' : ''}" data-id="${esc(d.id)}"><div class="dh">${tr0 ? `<span class="tag cup">${ico('cup')}${esc(RNAME(tr0.size, d.t_round))}</span>` : ''}<span class="tag">${CATS[d.a.category]}</span><span class="cd" data-end="${+d.ends_at}"></span><span class="cnt">${t.toLocaleString('tr')} oy</span></div>
   <div class="pair">${side(d.a, 'a', d, big, im)}<span class="vs">VS</span>${side(d.b, 'b', d, big, im)}</div>
   ${d.mine ? `<div class="res"><div class="bar"><i style="width:${pa}%"></i></div><div class="pc"><span class="x">%${pa} <small>· ${d.votes_a.toLocaleString('tr')} kişi</small></span><span class="y"><small>${d.votes_b.toLocaleString('tr')} kişi ·</small> %${100 - pa}</span></div></div>
-  <div class="acts2"><button class="mini" type="button" data-share="${esc(d.id)}">${ico('share')}Paylaş</button><button class="mini" type="button" data-why="${esc(d.id)}" aria-haspopup="dialog">${ico('chat')}Neden seçtiler?</button></div>` : '<p class="hint">Oy verince sonuçları görürsün</p>'}</article>`;
+  <div class="acts2"><button class="mini" type="button" data-share="${esc(d.id)}">${ico('share')}Paylaş</button><button class="mini" type="button" data-why="${esc(d.id)}" aria-haspopup="dialog">${ico('chat')}Neden seçtiler?</button></div>` : `<div class="hintrow"><p class="hint">Oy verince sonuçları görürsün</p>${d.tournament_id ? '' : isSkip(d.id) ? `<button class="lnk skipb" type="button" data-unskip="${esc(d.id)}">Geri al</button>` : `<button class="lnk skipb" type="button" data-skip="${esc(d.id)}" title="Oy vermeden listenin sonuna gönder">Geç →</button>`}</div>`}</article>`;
 }
 /* ---------- Kupa (turnuva) ---------- */
 const RNAME = (size, round) => { const left = size / 2 ** (round - 1); return left === 2 ? 'Final' : left === 4 ? 'Yarı final' : left === 8 ? 'Çeyrek final' : `Son ${left}`; };
@@ -584,14 +594,15 @@ function refreshPts() { const k = todayKey(); if (ui.ptsDay === k) return; ui.pt
 function paintKesfet() {
   const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
   // Oy verilmemiş düellolar önce, oy verilenler en alta (kendi içinde bitiş saatine göre)
-  const act = ui.active.filter(d => inF(d) && !d.tournament_id), f = act.find(d => d.featured && !d.mine) || act.find(d => !d.mine) || act.find(d => d.featured) || act[0];
+  const act = ui.active.filter(d => inF(d) && !d.tournament_id), fresh = d => !d.mine && !isSkip(d.id);
+  const f = act.find(d => d.featured && fresh(d)) || act.find(fresh) || act.find(d => !d.mine) || act.find(d => d.featured) || act[0];
   $('#chips').innerHTML = filterHtml([{ k: 'all', l: 'Tümü' }, ...GROUPS.filter(g => g.cats.length)], ui.fg || 'all', grp ? grp.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })) : [], ui.f);
   $('#feat').innerHTML = f ? `<h2 class="ph0 fh">${f.featured ? 'Günün düellosu' : 'Öne çıkan düello'}</h2>` + card(f, true) : '<p class="empty">Bu kategoride şu an açık düello yok.</p>';
   $('#forme').innerHTML = ''; // "Senin için" bölümü kaldırıldı
   const cupsVis = !grp || (ui.tours || []).some(t => grp.cats.includes(t.category));
   $('#cups').innerHTML = cupsVis ? cupsHtml() : '';
-  const rest = act.filter(d => d !== f), todo = rest.filter(d => !d.mine), did = rest.filter(d => d.mine);
-  $('#live').innerHTML = (todo.map(d => card(d, false)).join('') + (did.length ? (todo.length ? '' : '<p class="empty gsub">Açık düellolarının hepsine oy verdin. Yenileri geldikçe burada en üstte görünecek.</p>') + `<h3 class="gsub">Oy verdiklerin · ${did.length}</h3>` + did.map(d => card(d, false)).join('') : '')) || '<p class="empty">Başka açık düello yok.</p>';
+  const rest = act.filter(d => d !== f), todo = rest.filter(fresh), did = rest.filter(d => d.mine), sk = rest.filter(d => !d.mine && isSkip(d.id));
+  $('#live').innerHTML = (todo.map(d => card(d, false)).join('') + (did.length || sk.length ? (todo.length ? '' : '<p class="empty gsub">Açık düellolarının hepsine oy verdin. Yenileri geldikçe burada en üstte görünecek.</p>') + (did.length ? `<h3 class="gsub">Oy verdiklerin · ${did.length}</h3>` : '') + did.map(d => card(d, false)).join('') : '') + (sk.length ? `<h3 class="gsub">Geçtiklerin · ${sk.length}</h3>` + sk.map(d => card(d, false)).join('') : '')) || '<p class="empty">Başka açık düello yok.</p>';
   $('#done').innerHTML = ui.closed.filter(inF).map(dRow).join('') || '<p class="empty">Henüz sonuçlanan düello yok.</p>';
   cdUpd();
 }
@@ -1203,6 +1214,8 @@ document.addEventListener('click', async e => {
     else if (t.dataset.nduel) { closeNotifs(); const id = +t.dataset.nduel; if (ui.v !== 'duello') { location.hash = '#duello'; setTimeout(() => gotoDuel(id), 900); } else gotoDuel(id); }
     else if (t.closest && t.closest('.atabs [data-at]')) { ui.at = t.closest('[data-at]').dataset.at; showAt(); window.scrollTo(0, 0); if (ui.at === 'durum') rStats(); else rTools(); }
     else if (t.id === 'admOut') api.signOut();
+    else if (t.dataset.skip || t.dataset.unskip) { const on = !!t.dataset.skip, el = t.closest('.duel'); setSkip(t.dataset.skip || t.dataset.unskip, on);
+      if (on && el) { el.classList.add('gone'); setTimeout(() => { paintKesfet(); toast('Listenin sonuna taşındı. Oyların etkilenmedi.'); }, 220); } else paintKesfet(); }
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
     else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
     else if (t.dataset.why) openWhy(Number(t.dataset.why) || t.dataset.why);
