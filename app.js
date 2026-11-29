@@ -374,7 +374,7 @@ const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('
 const hasImg = w => /^https:\/\//.test(w.image_url || '');
 const zAttr = w => `data-zoom="${esc(w.image_url)}" data-zt="${esc(w.title)}" data-zc="${esc(w.image_source || '')}" aria-label="${esc(w.title)} görselini büyüt"`;
 const thumb = (w, cls) => hasImg(w) ? `<button type="button" class="wt ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"><span class="zi">${ico('zoom')}</span></button>`
-  : `<span class="wt ph ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" aria-hidden="true">${ico(CICON[w.category] || 'other')}</span>`;
+  : `<span class="wt ph ${KIND[w.category] === 'brand' ? 'lt' : ''} ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" aria-hidden="true">${KIND[w.category] === 'brand' ? esc(ini(w.title)) : ico(CICON[w.category] || 'other')}</span>`;
 const subHtml = s => String(s).split(' · ').map((p, i) => `<span class="nw">${i ? '· ' : ''}${esc(p)}</span>`).join(' ');
 function media(w, cls) {
   const img = hasImg(w) ? `<img src="${esc(w.image_url)}" alt="${esc(w.title)}" loading="lazy">` : '';
@@ -847,7 +847,7 @@ const GRPS = { yemek: { corba: 'Çorba', kebap: 'Kebap', kofte: 'Köfte', et: 'E
   tatli: { serbetli: 'Şerbetli', sutlu: 'Sütlü', pastane: 'Pastane', meyve: 'Meyveli', seker: 'Helva ve şekerleme', dondurma: 'Dondurma' } };
 function pdGrp() { const c = $('#pdcat').value, g = GRPS[c]; $('#pdgrpl').hidden = !g; $('#pdgrp').innerHTML = g ? '<option value="">Tüm türler</option>' + Object.entries(g).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('') : ''; }
 $('#pdcat').addEventListener('change', pdGrp);
-const SKEYS = ['tmdb', 'google_books', 'igdb_secret', 'pexels'];
+const SKEYS = ['tmdb', 'google_books', 'igdb_secret', 'pexels', 'brandfetch'];
 async function paintKeys() {
   let st = {}; try { st = await api.keyStatus() || {}; } catch (e) { return; }
   document.querySelectorAll('[data-kst]').forEach(el => { const on = !!st[el.dataset.kst]; el.textContent = on ? 'kayıtlı ✓' : 'kayıtlı değil'; el.className = 'kst ' + (on ? 'on' : ''); });
