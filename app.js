@@ -421,6 +421,8 @@ document.addEventListener('error', e => {
   const im = e.target; if (!im || im.tagName !== 'IMG') return;
   const box = im.closest('.wt, .cth, .th, .gth'); if (!box) return;
   const t = box.dataset.zt || im.alt || '';
+  // Liderler gibi .media kutularında kutu yerinde kalır, içine baş harf yazılır (yoksa satır düzeni kayar)
+  if (box.classList.contains('media')) { im.remove(); box.removeAttribute('data-zoom'); box.classList.remove('zb'); if (!box.querySelector('.ph')) { const p = document.createElement('span'); p.className = 'ph'; p.setAttribute('aria-hidden', 'true'); p.textContent = ini(t); box.appendChild(p); } return; }
   const sp = document.createElement('span'); sp.className = box.className.replace(/\bzb\b/, '') + ' ph lt'; sp.setAttribute('aria-hidden', 'true');
   if (box.style.cssText) sp.style.cssText = box.style.cssText; sp.textContent = t ? ini(t) : ''; box.replaceWith(sp);
 }, true);
