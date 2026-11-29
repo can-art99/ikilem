@@ -666,7 +666,7 @@ async function rLider() {
     const dd = ui.lbDays ?? 7;
     $('#tabs').innerHTML = `<div class="subs"><button type="button" class="fsub ${dd === 7 ? 'on' : ''}" data-lbd="7">Bu hafta</button><button type="button" class="fsub ${dd === 30 ? 'on' : ''}" data-lbd="30">Bu ay</button><button type="button" class="fsub ${dd === 0 ? 'on' : ''}" data-lbd="0">Tüm zamanlar</button></div>`;
     const us = await cached('pb' + dd, 30000, () => api.pointsBoard(dd)), me = api.me();
-    $('#lb').innerHTML = us.length ? us.map((u, i) => { const L = lvl(u.total); return `<li class="lr ur ${L.i >= 5 ? 'gold' : ''} ${i === 0 ? 'first' : ''} ${me && me.username === u.username ? 'me' : ''}"><span class="rk">${i + 1}</span>${avHtml(u.avatar, u.username, 'lb') || `<span class="lvb l${L.i}">${ico('star')}</span>`}<div><b>@${esc(u.username)}</b><span class="mut">${esc(L.name)}</span></div><div class="elo"><b>${Number(u.pts).toLocaleString('tr')}</b><span class="mut pu">yıldız</span></div></li>`; }).join('')
+    $('#lb').innerHTML = us.length ? us.map((u, i) => { const L = lvl(u.total); return `<li class="lr ur ${L.i >= 5 ? 'gold' : ''} ${i === 0 ? 'first' : ''} ${me && me.username === u.username ? 'me' : ''}"><span class="rk">${i + 1}</span>${avHtml(u.avatar, u.username, 'lbav') || `<span class="lvb l${L.i}">${ico('star')}</span>`}<div><b>@${esc(u.username)}</b><span class="mut">${esc(L.name)}</span></div><div class="elo"><b>${Number(u.pts).toLocaleString('tr')}</b><span class="mut pu">yıldız</span></div></li>`; }).join('')
       : '<li class="empty">Bu dönemde henüz yıldız kazanan yok. Oy ver, ilk sen ol.</li>';
     return;
   }

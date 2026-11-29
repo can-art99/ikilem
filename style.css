@@ -812,7 +812,7 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 /* Sekme açıklama metinleri iki yana yaslı */
 .top .lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 /* Profil simgesi */
-.uav{flex:none;width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--ac) 22%,var(--card));color:var(--ac);font:800 15px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:.3px}
+.uav{flex:none;padding:0;margin:0;border:0;width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--ac) 22%,var(--card));color:var(--ac);font:800 15px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:.3px}
 .uav svg{width:22px;height:22px}
 .uav.pf svg{width:28px;height:28px}
 .uav.big svg{width:34px;height:34px}
@@ -855,3 +855,4 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .pop{animation:ikpop .45s cubic-bezier(.2,.8,.2,1)}
 .cand .cb .mb i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.cand .cb .mb i{transition:none}}
+.uav svg{display:block;margin:auto}
