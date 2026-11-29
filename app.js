@@ -68,7 +68,7 @@ const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'g
 const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
-  { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'sair'] },
+  { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'yazar', 'sair', 'siir'] },
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci', 'sarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun', 'masa'], tp: ['oyun', 'masa'] },
   { k: 'lezzet', l: 'Yiyecek', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] },
@@ -892,7 +892,7 @@ function route() {
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
 const eloTxt = e => { const v = Math.round(+e || 1500) - 1500; return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
-const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
+const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', yazar: 'Yazar', sair: 'Şair', siir: 'Şiir', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
 async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }
