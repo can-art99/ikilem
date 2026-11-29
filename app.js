@@ -1534,6 +1534,14 @@ async function poll() {
   if (RECOVERY && api.me()) setTimeout(() => openAuth('newpw'), 300);
   if (LINKERR) toast(LINKERR[1] === 'otp_expired' ? 'Bağlantının süresi dolmuş. Yeni bir bağlantı iste.' : 'Bağlantı geçersiz. Yeni bir bağlantı iste.');
   if (RECOVERY || LINKERR || /access_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#turkiye');
+  // Ana ekrandan açılışta iPhone son açık sayfanın ya da ekleme anındaki adresin (#duello) üzerinden açabiliyor;
+  // bildirimden gelinmediyse uygulama her soğuk açılışta Türkiye sekmesinden başlar
+  try {
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const fromPush = new URLSearchParams(location.search).get('src') === 'bildirim';
+    if (standalone && !fromPush && /^#?(duello)?$/.test(location.hash)) history.replaceState(null, '', location.pathname + '#turkiye');
+    if (fromPush) history.replaceState(null, '', location.pathname + location.hash);
+  } catch (e) { }
   addEventListener('hashchange', route);
   route();
   if (!api.demo) swReg();
