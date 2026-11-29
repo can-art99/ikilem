@@ -4,8 +4,8 @@
 const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 const SEED = window.IKILEM_SEED;
-const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
-const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand', otomotiv: 'brand', atistirmalik: 'brand', icecek: 'brand', fastfood: 'brand', kahve: 'brand', spor: 'brand', giyim: 'brand' };
+const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', sanatci: 'Yerli sanatçı', ysanatci: 'Yabancı sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
+const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', ysanatci: 'person', sarki: 'song', ysarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand', otomotiv: 'brand', atistirmalik: 'brand', icecek: 'brand', fastfood: 'brand', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
 const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
 const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
@@ -64,12 +64,12 @@ const IP = {
   mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
-const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', masa: 'dice', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic', yemek: 'food', tatli: 'food', telefon: 'phone', bilgisayar: 'laptop', televizyon: 'tv', beyazesya: 'washer', otomotiv: 'car', atistirmalik: 'food', icecek: 'brand', fastfood: 'food', kahve: 'brand', spor: 'brand', giyim: 'brand' };
+const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', masa: 'dice', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', ysarki: 'song', sanatci: 'mic', ysanatci: 'mic', yemek: 'food', tatli: 'food', telefon: 'phone', bilgisayar: 'laptop', televizyon: 'tv', beyazesya: 'washer', otomotiv: 'car', atistirmalik: 'food', icecek: 'brand', fastfood: 'food', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
   { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'yazar', 'sair', 'siir'] },
-  { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci', 'sarki'] },
+  { k: 'muzik', l: 'Müzik', cats: ['sarki', 'ysarki', 'sanatci', 'ysanatci'], tp: ['sanatci', 'ysanatci', 'sarki', 'ysarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun', 'masa'], tp: ['oyun', 'masa'] },
   { k: 'lezzet', l: 'Yiyecek', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] },
   { k: 'marka', l: 'Marka', cats: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'atistirmalik', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'], tp: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'atistirmalik', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'] }
@@ -192,6 +192,8 @@ function demoApi() {
     closeDuel: async id => { const d = S.duels.find(x => x.id === id); if (d) close(d); },
     expire: async () => { S.duels.forEach(d => { if (d.status === 'active' && d.ends_at <= Date.now()) close(d); }); },
     topics: async () => SN,
+    cands: async tid => SN.find(t => t.id === tid)?.candidates || [],
+    candsByIds: async ids => SN.flatMap(t => t.candidates).filter(c => ids.includes(c.id)),
     myCupPredictions: async () => S.me ? Object.entries(S.cupPreds).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, v]) => ({ tournament_id: +k.split('|')[1], work_id: v.work_id, points: v.points })) : [],
     predictCup: async (tid, wid) => { const t = S.tours.find(x => x.id === tid); if (!t || t.status !== 'active' || t.round !== 1) throw new Error('Şampiyon tahmini yalnızca ilk turda yapılabilir'); S.cupPreds[S.me.id + '|' + tid] = { work_id: wid, points: null }; return wait(); },
     myPoints: async () => { if (!S.me) return null; const L = S.log.filter(l => l.uid === S.me.id), mv = Object.entries(S.votes).filter(([k]) => k.startsWith(S.me.id + '|')).map(([k, c]) => ({ c, d: S.duels.find(x => x.id === +k.split('|')[1]) })).filter(x => x.d && x.d.status === 'closed'); const all = Object.values(S.users).map(u => +u.points || 0); return { points: +S.me.points || 0, rank: all.filter(x => x > (+S.me.points || 0)).length + 1, correct: mv.filter(x => x.d.winner === (x.c === 'a' ? x.d.work_a : x.d.work_b)).length, settled: mv.length, log: L.slice(0, 30) }; },
@@ -318,7 +320,10 @@ async function sbApi() {
     setTarget: async (t, en, rel) => { ok(await sb.rpc('admin_set_target', { p_target: t, p_enabled: en, p_release: rel })); },
     poolDuels: async n => ok(await sb.rpc('admin_pool_duels', { p_n: n })),
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
-    topics: async () => ok(await sb.from('topics').select('*,candidates(*)').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: t.candidates.sort((a, b) => a.sort - b.sort) })),
+    // Konular adaysız gelir; adaylar konu açılınca yüklenir (binlerce aday olabilir)
+    topics: async () => ok(await sb.from('topics').select('id,slug,title,description,status,sort,kind').eq('status', 'active').order('sort')).map(t => ({ ...t, candidates: null })),
+    cands: async tid => { const out = []; for (let f = 0; ; f += 1000) { const d = ok(await sb.from('candidates').select('*').eq('topic_id', tid).order('sort').range(f, f + 999)); out.push(...d); if (d.length < 1000) break; } return out; },
+    candsByIds: async ids => ok(await sb.from('candidates').select('id,topic_id,title,color').in('id', ids)),
     results: async (tid, city) => Object.fromEntries(ok(await sb.rpc('topic_results', { p_topic: tid, p_city: city || null })).map(r => [r.candidate_id, r.votes])),
     cityWinners: async tid => ok(await sb.rpc('city_winners', { p_topic: tid })),
     citySummary: async city => ok(await sb.rpc('city_summary', { p_city: city })),
@@ -543,6 +548,7 @@ function shareDuel(id) {
 }
 async function shareNat(tid) {
   const t = (ui.topics || []).find(x => x.id === tid), my = (ui.mineNat || {})[tid]; if (!t || !my) return;
+  await loadCands(t);
   const k = t.candidates.find(c => c.id === my.candidate_id), r = await api.results(t.id), tot = sum(r);
   const order = [...t.candidates].sort((a, b) => (r[b.id] || 0) - (r[a.id] || 0)), rank = order.findIndex(c => c.id === k.id) + 1;
   openShare({ kicker: t.title, choice: k.title, other: null, bar: null, stat: tot ? `Türkiye genelinde ${rank}. sırada · %${pct(r[k.id] || 0, tot)}` : 'İlk oylardan biri benden', sub: api.me()?.city ? `${cityName(api.me().city)} adına oy verdim` : '', url: siteUrl(), text: `${t.title}: benim seçimim ${k.title}. Seninki ne?` });
@@ -721,8 +727,9 @@ async function rProfil() {
   const nCount = Object.keys(mine).length;
   $('#plead').textContent = `${me.city ? cityName(me.city) : 'Şehir seçilmedi'} · ${dv.length} düello oyu · ${nCount}/${ts.length} Türkiye oyu`;
   const voted = ts.filter(t => mine[t.id]), todo = ts.filter(t => !mine[t.id]);
+  await needCands(voted.map(t => mine[t.id].candidate_id));
   $('#pnat').innerHTML = (voted.map(t => {
-    const v = mine[t.id], k = t.candidates.find(c => c.id === v.candidate_id);
+    const v = mine[t.id], k = candOf(t, v.candidate_id);
     const st = v.status === 'quarantine' ? 'İncelemede' : v.changes >= chLim(me) ? 'Kesin' : 'Değiştirilebilir';
     return `<a class="nrow" href="#turkiye" data-goto="${esc(t.slug)}"><span class="tag">${esc(SHORT[t.slug] || t.title)}</span><b class="pick2"><i style="background:${esc(k?.color || '#888')}"></i>${esc(k?.title || '')}</b><span class="st ${v.changes ? 'st-approved' : 'st-pending'}">${st}</span></a>`;
   }).join('') || '<p class="empty">Henüz hiçbir konuda oy vermedin.</p>')
@@ -900,10 +907,14 @@ function route() {
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
 const eloTxt = e => { const v = Math.round(+e || 1500) - 1500; return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
-const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', yazar: 'Yazar', sair: 'Şair', siir: 'Şiir', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
+const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', yazar: 'Yazar', sair: 'Şair', siir: 'Şiir', sanatci: 'Yerli müzisyen', ysanatci: 'Yabancı müzisyen', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
 async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }
+async function loadCands(t) { if (t && !t.candidates) t.candidates = await api.cands(t.id); return t?.candidates || []; }
+const CBY = {};
+async function needCands(ids) { const miss = [...new Set(ids)].filter(id => id != null && !CBY[id]); if (miss.length) (await api.candsByIds(miss)).forEach(c => { CBY[c.id] = c; }); }
+const candOf = (t, cid) => (t?.candidates || []).find(c => c.id === cid) || CBY[cid];
 function mapSvg(win, byId, sel) {
   const ent = Object.entries(MAP.paths).sort((x, y) => (+x[0] === sel) - (+y[0] === sel));
   return `<svg viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="Türkiye il haritası">${ent.map(([c, d]) => {
@@ -928,6 +939,7 @@ async function rSehirler(force) {
   const cur = ts.find(x => x.id === ui.st), tg = gOfTopic(cur.slug), tgs = GROUPS.filter(g => ts.some(x => g.tp.includes(x.slug)));
   $('#stabs').innerHTML = filterHtml(tgs, tg.k, ts.filter(x => tg.tp.includes(x.slug)).map(x => ({ k: x.id, l: SHORT[x.slug] || x.title, ic: x.kind })), ui.st);
   const t = ts.find(x => x.id === ui.st), kW = 'cw' + t.id;
+  await loadCands(t);
   if (C.has(kW) && C.has('mine')) { ui.mineNat = C.get('mine'); paintMap(t, C.get(kW)); }
   const need = force || !C.fresh(kW) || !C.fresh('mine');
   await Promise.all([rankPanel(t, force), need && Promise.all([api.cityWinners(t.id), api.myNational()]).then(([win, mine]) => {
@@ -945,12 +957,15 @@ function paintMap(t, win) {
   $('#smapnote').textContent = win.length ? `${win.length} ilde sayılan oy var. Bir ile dokununca o ilin sıralaması açılır.` : 'Bu konuda henüz sayılan oy yok. Oylar geldikçe iller birincinin rengine boyanır.';
 }
 async function rankPanel(t, force) {
+  await loadCands(t);
   const c = ui.city || 0, kR = `rs${t.id}|${c}`, kS = 'cs' + c, cur = () => ui.v === 'turkiye' && ui.st === t.id && (ui.city || 0) === c;
   const have = C.has(kR) && (!c || C.has(kS));
+  if (have && c) await needCands(C.get(kS).map(s => s.candidate_id));
   if (have) paintRank(t, C.get(kR), c ? C.get(kS) : null);
   if (have && !force && C.fresh(kR) && (!c || C.fresh(kS))) return;
   const [r, sm] = await Promise.all([api.results(t.id, c || null), c ? api.citySummary(c) : Promise.resolve(null)]);
   const ch = C.set(kR, r) | (c ? C.set(kS, sm) : 0);
+  if (sm) await needCands(sm.map(s => s.candidate_id));
   if ((ch || !have) && cur()) paintRank(t, r, sm);
 }
 function paintRank(t, r, sm) {
@@ -963,30 +978,39 @@ function paintRank(t, r, sm) {
   ui.showAll = ui.showAll || {};
   const open = ui.showAll[t.id] || all.length <= 10, myC = my && all.find(k => k.id === my.candidate_id);
   const top = new Set(all.slice(0, 10).concat(myC ? [myC] : []).map(k => k.id));
-  const rows = all.map(k => {
+  const row = k => {
     const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= chLim(api.me()), conf = ui.confirm === `${t.id}:${k.id}`;
     const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
     return `<li class="cand ${mineC ? 'me' : ''} ${open || top.has(k.id) ? '' : 'xtra'}" data-q="${esc(trq(k.title + ' ' + (k.subtitle || '')))}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
     <button class="vbtn ${mineC ? 'on' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
     <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 2 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
-  }).join('');
+  };
+  // Uzun listelerde yalnızca görünenler çizilir: ilk 10 (+ senin seçimin), açılınca 150'şer, aramada en fazla 60 sonuç
+  ui.showN = ui.showN || {};
+  const lim = ui.showN[t.id] || 150;
+  const pick = q => q ? all.filter(k => trq(k.title + ' ' + (k.subtitle || '')).includes(q)).slice(0, 60)
+    : open ? all.slice(0, lim).concat(myC && all.indexOf(myC) >= lim ? [myC] : []) : all.filter(k => top.has(k.id));
+  ui.rankList = q => { const l = pick(q); return { html: l.map(row).join(''), n: l.length }; };
+  const rows = ui.rankList(trq(qv.trim())).html;
   const others = sm ? (ui.topics || []).filter(x => x.id !== t.id).map(x => {
-    const s = sm.find(y => y.topic_id === x.id), k = s && x.candidates.find(y => y.id === s.candidate_id);
+    const s = sm.find(y => y.topic_id === x.id), k = s && candOf(x, s.candidate_id);
     return `<div class="crow"><span class="k">${esc(SHORT[x.slug] || x.title)}</span><b>${k ? `<i style="background:${esc(k.color)}"></i><span>${esc(k.title)}</span>` : '<span class="mut">Henüz oy yok</span>'}</b><span class="p">${s ? `%${pct(s.votes, s.total)}` : ''}</span></div>`;
   }).join('') : '';
   $('#rankp').innerHTML = `<label class="cpick" for="cpick">Kapsam<select id="cpick">${cityOpts(c)}</select></label>
   <h2 class="rt">${c ? esc(cityName(c)) : 'Türkiye geneli'}</h2><p class="mut sm0">${esc(t.title)} · ${tot.toLocaleString('tr')} oy</p>
-  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands">${rows}</ol>${open ? '' : `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>`}
+  <div class="note">${esc(note)}${conf2(t)}</div>${my ? `<button class="mini wide" type="button" data-nshare="${esc(t.id)}">${ico('share')}Seçimimi paylaş</button>` : ''}${all.length > 10 ? `<label class="csearch"><span class="vh">Adaylarda ara</span><input type="search" id="csq" placeholder="${all.length} aday içinde ara" autocomplete="off" value="${esc(qv)}"></label><p class="mut sm0" id="csnone" hidden>Bu aramayla eşleşen aday yok.</p>` : ''}<ol class="cands" id="clist">${rows}</ol>${!open ? `<button class="btn ghost more" type="button" data-more="${esc(t.id)}">Tüm adayları göster (${all.length})</button>` : lim < all.length ? `<button class="btn ghost more" type="button" data-more2="${esc(t.id)}">Daha fazla göster (${(all.length - lim).toLocaleString('tr')} kaldı)</button>` : ''}
   ${sm ? `<h3 class="rt2">Bu ildeki diğer birinciler</h3>${others}` : ''}`;
   if (qv) $('#csq').dispatchEvent(new Event('input', { bubbles: true }));
 }
 const trq = x => String(x).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 document.addEventListener('input', e => {
   if (e.target.id !== 'csq') return;
-  const q = trq(e.target.value.trim()), box = $('#rankp'); let n = 0;
+  const q = trq(e.target.value.trim()), box = $('#rankp');
   box.classList.toggle('srch', !!q);
-  box.querySelectorAll('li.cand').forEach(li => { const hit = !q || li.dataset.q.includes(q); li.hidden = !hit; if (hit) n++; });
-  $('#csnone').hidden = !q || n > 0;
+  if (!ui.rankList) return;
+  const res = ui.rankList(q); $('#clist').innerHTML = res.html;
+  box.querySelectorAll('.more').forEach(b => { b.hidden = !!q; });
+  $('#csnone').hidden = !q || res.n > 0;
 });
 const conf2 = t => ui.confirm && ui.confirm.startsWith(t.id + ':') ? ' Değiştirmek için aynı butona bir kez daha bas; bu son hakkın.' : '';
 async function natVote(tid, cid) {
@@ -1007,7 +1031,8 @@ function openCity() {
 function closeCity() { $('#cov').classList.remove('on'); ui.afterCity = null; }
 async function rQuar() {
   const [qs, ts] = await Promise.all([api.quarantineGroups(), getTopics()]);
-  const tn = id => { const t = ts.find(x => x.id === id); return t ? SHORT[t.slug] || t.title : 'Konu'; }, cn = (tid, cid) => ts.find(x => x.id === tid)?.candidates.find(c => c.id === cid)?.title || '';
+  const tn = id => { const t = ts.find(x => x.id === id); return t ? SHORT[t.slug] || t.title : 'Konu'; }, cn = (tid, cid) => candOf(ts.find(x => x.id === tid), cid)?.title || '';
+  await needCands(qs.map(q => q.top_candidate));
   const tm = d => new Date(d).toLocaleString('tr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $('#quar').innerHTML = qs.map(q => `<div class="qrow"><div><b>${esc(tn(q.topic_id))}</b> · ${esc(q.votes)} oy · ağ ${esc(String(q.ip_hash || 'bilinmiyor').slice(0, 6))}<br><span class="mut">${tm(q.first_at)} – ${tm(q.last_at)} · çoğunluğu ${esc(cn(q.topic_id, q.top_candidate))}</span></div>
   <div class="acts"><button class="btn sm" data-qok="${esc(q.topic_id)}" data-qh="${esc(q.ip_hash ?? '')}">Say</button><button class="btn ghost sm" data-qno="${esc(q.topic_id)}" data-qh="${esc(q.ip_hash ?? '')}">İptal et</button></div></div>`).join('') || '<p class="empty">Karantinada oy yok.</p>';
@@ -1193,6 +1218,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'cupx' || t.id === 'cupx2') closeCup();
     else if (t.id === 'shgo') { ui.shareCanvas.toBlob(async b => { try { await navigator.share({ files: [new File([b], 'ikilem.png', { type: 'image/png' })], text: ui.shareText }); } catch (err) { } }, 'image/png'); }
     else if (t.id === 'tautopick') { const n = +$('#tsize').value; document.querySelectorAll('#tlist input').forEach((x, i) => { x.checked = i < n; }); updTCount(); }
+    else if (t.dataset.more2) { const id = Number(t.dataset.more2) || t.dataset.more2; ui.showN = ui.showN || {}; ui.showN[id] = (ui.showN[id] || 150) + 150; const tp = (ui.topics || []).find(x => String(x.id) === t.dataset.more2); if (tp) await rankPanel(tp); }
     else if (t.dataset.more) { ui.showAll = ui.showAll || {}; ui.showAll[Number(t.dataset.more) || t.dataset.more] = true; const tp = (ui.topics || []).find(x => String(x.id) === t.dataset.more); if (tp) await rankPanel(tp); }
     else if (t.id === 'themeBtn') { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('ikilem-theme', r.dataset.theme); } catch (err) { } renderUser(); }
     else if (t.id === 'wfind') {
