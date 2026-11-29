@@ -385,6 +385,7 @@ async function sbApi() {
 /* ---------- Arayüz ---------- */
 let api;
 const ui = { v: 'duello', f: 'all', lb: 'film', mode: 'up', after: null, active: [], closed: [] };
+window.IKUI = ui; // dosyanın sonundaki blok dışı kod (harita şeridi) aynı duruma buradan erişir
 const msg = (el, t, k) => { el.textContent = t; el.className = 'msg ' + (k || ''); };
 let toastT;
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
@@ -1566,7 +1567,7 @@ async function poll() {
       const sb = document.getElementById('stabs'), fh = sb ? sb.offsetHeight : 0; document.documentElement.style.setProperty('--fh', fh + 'px');
       if (document.body.dataset.v !== 'turkiye') return;
       const line = (sb ? sb.getBoundingClientRect().bottom : 0) + 8, on = !matchMedia('(min-width:901px)').matches && mw.getBoundingClientRect().bottom < line;
-      if (on !== ui.stripOn) { ui.stripOn = on; const st = document.getElementById('mapstrip'); if (st) st.hidden = !on; }
+      const U = window.IKUI || {}; if (on !== U.stripOn) { U.stripOn = on; const st = document.getElementById('mapstrip'); if (st) st.hidden = !on; }
     };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setInterval(upd, 1500);
     document.addEventListener('click', ev => { if (!ev.target.closest('#mapstrip')) return; const y = mw.getBoundingClientRect().top + scrollY - (document.getElementById('stabs')?.offsetHeight || 0) - 70; scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
