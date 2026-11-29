@@ -813,7 +813,9 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .top .lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 /* Profil simgesi */
 .uav{flex:none;width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--ac) 22%,var(--card));color:var(--ac);font:800 15px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:.3px}
-.uav svg{width:52%;height:52%}
+.uav svg{width:22px;height:22px}
+.uav.pf svg{width:28px;height:28px}
+.uav.big svg{width:34px;height:34px}
 .uav.pf{width:52px;height:52px;border-radius:15px;font-size:19px}
 .uav.big{width:64px;height:64px;border-radius:18px;font-size:24px}
 .uav.none{--ac:var(--mut);border:1.5px dashed var(--ln);background:transparent}
@@ -848,3 +850,8 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .rbtn.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .rbtn.off{color:var(--mut);cursor:default}
 .vbtn.hid{display:none}
+
+@keyframes ikpop{0%{transform:scale(.97)}45%{transform:scale(1.025)}100%{transform:none}}
+.pop{animation:ikpop .45s cubic-bezier(.2,.8,.2,1)}
+.cand .cb .mb i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.cand .cb .mb i{transition:none}}

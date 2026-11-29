@@ -398,6 +398,17 @@ let toastT;
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
 
 /* ---------- Profil simgesi ---------- */
+// İsteğe bağlı sesler: dosya yok, tarayıcı üretir; varsayılan kapalı
+const SND = { on: () => { try { return localStorage.getItem('ikilem_snd') === '1'; } catch (e) { return false; } },
+  set(v) { try { localStorage.setItem('ikilem_snd', v ? '1' : '0'); } catch (e) { } },
+  ctx: null,
+  tone(f, t0, dur, vol, type) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, c.currentTime + t0);
+    g.gain.setValueAtTime(0.0001, c.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol, c.currentTime + t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+    o.connect(g).connect(c.destination); o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.02); },
+  play(k, force) { if (!force && !this.on()) return; try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; this.ctx = this.ctx || new A(); if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (k === 'tick') { this.tone(880, 0, 0.08, 0.12, 'triangle'); this.tone(1320, 0.03, 0.07, 0.06, 'sine'); }
+    else if (k === 'ding') { this.tone(784, 0, 0.35, 0.12); this.tone(1175, 0.09, 0.45, 0.09); }
+    else if (k === 'swoosh') this.tone(520, 0, 0.09, 0.05, 'sine'); } catch (e) { } } };
 const AV_ICONS = { star: 'star', movie: 'movie', book: 'book', music: 'song', gamepad: 'game', pizza: 'pizza', coffee: 'coffee', heart: 'heart', flame: 'flame', crown: 'crown', rocket: 'rocket', moon: 'moon' };
 const AV_COLORS = ['#e0533f', '#e9a23b', '#2a9d8f', '#4a63e7', '#9b59b6', '#d35d8a', '#6b7280', '#16a34a'];
 const avParse = v => { const m = /^(i|l):([^:]+):(#[0-9a-f]{6})$/.exec(v || ''); return m ? { m: m[1], v: m[2], c: m[3] } : null; };
@@ -724,6 +735,11 @@ const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator
 const swReg = () => PUSH_OK ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 async function pushSubNow() { const reg = await swReg(); return reg ? reg.pushManager.getSubscription() : null; }
+function paintSnd() {
+  const el = $('#psnd'); if (!el) return;
+  el.innerHTML = `<h2 class="ph0">${ico('song')}Sesler</h2><label class="ntog"><input type="checkbox" id="sndon" ${SND.on() ? 'checked' : ''}><span><b>Oy seslerini aç</b><small class="mut">Düelloda seçim yapınca kısa bir tık, Türkiye oylamasında bir çan sesi. Telefon sessizdeyse duyulmayabilir.</small></span></label>`;
+}
+document.addEventListener('change', e => { if (e.target.id === 'sndon') { SND.set(e.target.checked); if (e.target.checked) SND.play('ding', true); toast(e.target.checked ? 'Sesler açıldı.' : 'Sesler kapatıldı.'); } });
 async function paintNotif() {
   const el = $('#pnotif'), me = api.me(); el.hidden = !me; if (!me) return;
   const head = `<h2 class="ph0" id="pnt">${ico('bell')}Bildirimler</h2>`;
@@ -766,7 +782,7 @@ async function rProfil() {
     : '<button class="btn ghost sm" type="button" id="loginBtn2">Giriş yap</button><button class="btn sm" type="button" data-act="signup">Üye ol</button>';
   $('#ptitle').innerHTML = me ? `<button type="button" class="avbtn" id="avbtn" aria-label="Profil simgeni değiştir">${avHtml(me.avatar, me.username, 'pf') || `<span class="uav pf none" aria-hidden="true">${ico('plus')}</span>`}<span class="avedit">${ico('pen')}</span></button><span>@${esc(me.username)}</span>` : 'Profil';
   $('#pmail').hidden = !me?.email; if (me?.email) $('#pmail').innerHTML = `${ico('mail')}<span>${esc(me.email)}</span><span class="mut">· yalnızca sen görürsün</span>`;
-  $('#delacc').hidden = !me; if (!me) $('#delacc').open = false; paintNotif();
+  $('#delacc').hidden = !me; if (!me) $('#delacc').open = false; paintNotif(); paintSnd();
   if (!me) {
     $('#plead').textContent = 'Oylarını takip etmek ve düello önermek için giriş yap.';
     ['#pnat', '#pduel', '#mine'].forEach(s => { $(s).innerHTML = '<p class="empty">Giriş yaptığında burada görünecek.</p>'; });
@@ -947,7 +963,8 @@ function swap(d, anim) {
 async function vote(id, c) {
   const d = ui.active.find(x => x.id === id); if (!d || d.mine) return;
   if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
-  d.mine = c; d['votes_' + c]++; swap(d, true); if (ui.cupPlay) paintCup();
+  d.mine = c; d['votes_' + c]++; swap(d, true); if (ui.cupPlay) paintCup(); SND.play('tick');
+  document.querySelectorAll(`.duel[data-id="${d.id}"] .side.s${c}`).forEach(e => e.classList.add('pop'));
   try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() });  } catch (e) {
     d['votes_' + c]--;
     // Daha önce (ör. başka cihazdan) oy verilmişse: geri alma, kayıtlı oyu ve sonuçları göster
@@ -1096,8 +1113,10 @@ async function natVote(tid, cid) {
   const my = (ui.mineNat || {})[tid], key = `${tid}:${cid}`;
   if (my && ui.confirm !== key) { ui.confirm = key; await rSehirler(); return; }
   ui.confirm = null; ui.chg = null;
-  try { await api.castVote(tid, cid); toast(my ? 'Tercihin değiştirildi. Bu konudaki oyun artık kesin.' : 'Oy verildi.'); } catch (e) { toast(tr(e.message)); }
+  let ok = false;
+  try { await api.castVote(tid, cid); ok = true; SND.play('ding'); toast(my ? 'Tercihin değiştirildi. Bu konudaki oyun artık kesin.' : 'Oy verildi.'); } catch (e) { toast(tr(e.message)); }
   C.clear(); await rSehirler(true);
+  if (ok) { const el = document.querySelector('#clist .cand.me'); if (el) { el.classList.add('pop'); const b = el.querySelector('.mb i'); if (b) { const w = b.style.width; b.style.width = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = w; })); } } }
 }
 function openCity() {
   const me = api.me(), o = MAP.names.map((n, i) => [n, i + 1]).sort((a, b) => a[0].localeCompare(b[0], 'tr'));
@@ -1271,7 +1290,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'admOut') api.signOut();
     else if (t.dataset.livemore !== undefined) { ui.liveN = (ui.liveN || 20) + 20; paintKesfet(); }
     else if (t.dataset.skip || t.dataset.unskip) { const on = !!t.dataset.skip, el = t.closest('.duel'); setSkip(t.dataset.skip || t.dataset.unskip, on);
-      if (on && el) { el.classList.add('gone'); setTimeout(() => { paintKesfet(); toast('Listenin sonuna taşındı. Oyların etkilenmedi.'); }, 220); } else paintKesfet(); }
+      if (on && el) { SND.play('swoosh'); el.classList.add('gone'); setTimeout(() => { paintKesfet(); toast('Listenin sonuna taşındı. Oyların etkilenmedi.'); }, 220); } else paintKesfet(); }
     else if (t.dataset.share) shareDuel(Number(t.dataset.share) || t.dataset.share);
     else if (t.dataset.chg) { const id = Number(t.dataset.chg) || t.dataset.chg; ui.chg = ui.chg === id ? null : id; ui.confirm = null; await rSehirler(); }
     else if (t.dataset.nshare) await shareNat(Number(t.dataset.nshare) || t.dataset.nshare);
