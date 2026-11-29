@@ -858,3 +858,4 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .uav svg{display:block;margin:auto}
 
 .ot{font-weight:500;color:var(--mut);font-size:.82em}
+.pdn{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.pdn legend{font-size:13px;color:var(--mut);padding:0;margin-bottom:4px;width:100%}.pdhint{flex-basis:100%}

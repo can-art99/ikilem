@@ -215,6 +215,7 @@ function demoApi() {
     pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
     releaseCat: async (c, n) => { const p = S.works.filter(w => w.live === false && w.category === c).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
     releaseWorks: async n => { const p = S.works.filter(w => w.live === false).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
+    setDurations: async (pc, sh, nh) => { S.autoCfg = { ...(S.autoCfg || {}), short_pct: pc, short_hours: sh, normal_hours: nh }; },
     setTarget: async (t, en, rel) => { S.autoCfg = { enabled: en, target_active: t, auto_release: rel }; },
     poolDuels: async () => { throw new Error('Önizlemede havuzdan düello açılamaz.'); },
     adminStats: async () => {
@@ -331,6 +332,7 @@ async function sbApi() {
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
     releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
     releaseCat: async (c, n) => ok(await sb.rpc('admin_release_category', { p_cat: c, p_count: n })),
+    setDurations: async (pc, sh, nh) => { ok(await sb.rpc('admin_set_durations', { p_short_pct: pc, p_short_hours: sh, p_normal: nh })); },
     setTarget: async (t, en, rel) => { ok(await sb.rpc('admin_set_target', { p_target: t, p_enabled: en, p_release: rel })); },
     poolDuels: async (n, c, g) => ok(await sb.rpc('admin_pool_duels', { p_n: n, p_cat: c || null, p_grp: g || null })),
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
@@ -887,6 +889,8 @@ async function rPool() {
   $('#pstat').innerHTML = `<div><b>${act}</b><span>açık düello</span></div><div><b>${live}</b><span>yayında eser</span></div><div><b>${pend}</b><span>havuzda bekleyen</span></div><div><b>${never}</b><span>hiç düelloya girmemiş</span></div>`;
   $('#ptarget').value = p.cfg?.target_active ?? 100; $('#pauto').checked = p.cfg?.enabled !== false; $('#prel').checked = !!p.cfg?.auto_release; $('#pduels').disabled = !rows.some(r => n(r.pending_n) + n(r.live_unused) >= 2);
   $('#prelease').disabled = !pend;
+  { const c = p.cfg || {}, nh = c.normal_hours || [24, 48]; $('#pdpct').value = String(c.short_pct ?? 30); $('#pdsh').value = String(c.short_hours ?? 6);
+    $('#pdnorm').innerHTML = [12, 24, 36, 48, 72].map(h => `<label class="chk"><input type="checkbox" value="${h}" ${nh.includes(h) ? 'checked' : ''}>${h} saat</label>`).join(''); }
   const rc = Math.max(1, Math.min(500, +$('#pcount').value || 20));
   { const sel = $('#pdcat'), cur = sel.value; sel.innerHTML = '<option value="">Tüm konular (rastgele)</option>' + rows.filter(r => n(r.pending_n) + n(r.live_unused) >= 2).map(r => `<option value="${esc(r.category)}">${esc(CATS[r.category] || r.category)} · ${n(r.pending_n) + n(r.live_unused)} uygun</option>`).join(''); sel.value = [...sel.options].some(o => o.value === cur) ? cur : ''; if (sel.value !== cur) pdGrp(); }
   $('#ptable').innerHTML = `<p class="mut sm0">“Hiç düello” yayındakiler dahil, henüz hiçbir düelloya girmemiş eser sayısıdır. Satırdaki düğme o kategoriden havuzdaki ilk ${rc} eseri (eklenme sırasıyla) yayına alır; adedi yukarıdaki sayı kutusundan değiştirebilirsin.</p>
@@ -894,6 +898,9 @@ async function rPool() {
 }
 $('#pform').addEventListener('submit', async e => { e.preventDefault(); const t = Math.max(0, Math.min(500, parseInt($('#ptarget').value, 10) || 0));
   try { await api.setTarget(t, $('#pauto').checked, $('#prel').checked); msg($('#pmsg'), `Kaydedildi. Sistem açık düello sayısını ${t} civarında tutacak; eksikler 20 dakikada bir tamamlanır.${$('#prel').checked ? ' Yayındaki eserler tükenirse havuzdan aynı kategoriden eser çekilir.' : ''}`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
+$('#pdur').addEventListener('submit', async e => { e.preventDefault(); const nh = [...document.querySelectorAll('#pdnorm input:checked')].map(i => +i.value);
+  if (!nh.length) { msg($('#pmsg'), 'En az bir normal süre işaretle.', 'err'); return; }
+  try { await api.setDurations(+$('#pdpct').value, +$('#pdsh').value, nh); msg($('#pmsg'), `Kaydedildi. Yeni düelloların %${$('#pdpct').value}'i ${$('#pdsh').value} saat, kalanı ${nh.join(' / ')} saat sürecek.`, 'ok'); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
 $('#pduels').addEventListener('click', async () => { const b = $('#pduels'), n = +$('#pdn').value; b.disabled = true;
   try { const k = await api.poolDuels(n, $('#pdcat').value, $('#pdgrp').value); C.clear(); msg($('#pmsg'), k ? `${k} yeni düello havuzdan açıldı; Düello sekmesinde görünüyor.` : 'Havuzda düello açacak kadar eser kalmadı.', k ? 'ok' : 'err'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
 $('#ptable').addEventListener('click', async e => { const b = e.target.closest('[data-relcat]'); if (!b) return; const c = b.dataset.relcat, k0 = Math.max(1, Math.min(500, +$('#pcount').value || 20)); b.disabled = true;

@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="İkilem Yönetim">
 <meta name="theme-color" content="#f6f5f2">
-<link rel="stylesheet" href="style.css?v=133546260b">
+<link rel="stylesheet" href="style.css?v=4fb19f68f1">
 </head>
 <body>
 <section class="intro" id="intro" hidden aria-labelledby="introt">
@@ -207,6 +207,13 @@
           <label class="chk" for="pauto"><input type="checkbox" id="pauto">Otomatik düello açık</label>
           <label class="chk" for="prel"><input type="checkbox" id="prel">Yayındakiler tükenince havuzdan otomatik çek</label>
           <button class="btn ghost sm" type="submit">Kaydet</button>
+        </form>
+        <form class="prow2" id="pdur" novalidate>
+          <label for="pdpct">Kısa düello oranı<select id="pdpct"><option value="0">Yok</option><option value="10">%10</option><option value="20">%20</option><option value="30">%30</option><option value="40">%40</option><option value="50">%50</option><option value="70">%70</option><option value="100">Hepsi</option></select></label>
+          <label for="pdsh">Kısa süre<select id="pdsh"><option value="2">2 saat</option><option value="3">3 saat</option><option value="4">4 saat</option><option value="6">6 saat</option><option value="8">8 saat</option><option value="12">12 saat</option></select></label>
+          <fieldset class="pdn"><legend>Normal süreler</legend><span id="pdnorm"></span></fieldset>
+          <button class="btn ghost sm" type="submit">Süreleri kaydet</button>
+          <p class="mut sm0 pdhint">Yeni açılan her düello için süre rastgele seçilir: belirtilen oranda kısa süre, kalanında işaretli normal sürelerden biri. Açık düellolar etkilenmez.</p>
         </form>
         <div class="prow2">
           <label for="pcount">Paket boyutu<select id="pcount"><option value="20">20 eser</option><option value="50">50 eser</option><option value="100">100 eser</option><option value="150" selected>150 eser</option><option value="300">300 eser</option></select></label>
@@ -396,6 +403,6 @@
 <script src="config.js?v=49391aa73e"></script>
 <script>/* Önizleme verisi yalnızca demo modunda yüklenir */ if (!window.IKILEM_CFG || window.IKILEM_CFG.demo) document.write('<script src="seed-data.js?v=ab393ab194"><\/script>');</script>
 <script src="tr-map.js?v=26de640abe"></script>
-<script src="app.js?v=0ee63ea736"></script>
+<script src="app.js?v=da711e4426"></script>
 </body>
 </html>
