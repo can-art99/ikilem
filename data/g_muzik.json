@@ -1,0 +1,936 @@
+{
+"sanatci": [
+[
+"Mustafa Ceceli",
+"1980 doğumlu",
+"Duygusal pop şarkılarıyla listelerin sevilen ismi."
+],
+[
+"Aleyna Tilki",
+"2000 doğumlu",
+"Genç yaşta “Cevapsız Çınlama” ile parlayan pop yıldızı."
+],
+[
+"Bengü",
+"1979 doğumlu",
+"Enerjik pop şarkılarıyla tanınan şarkıcı."
+],
+[
+"Ebru Yaşar",
+"1977 doğumlu",
+"Güçlü sesiyle sevilen pop-arabesk yorumcusu."
+],
+[
+"Halil Sezai",
+"1978 doğumlu",
+"“İsyan” ile tanınan duygulu sesin sahibi."
+],
+[
+"Emre Aydın",
+"1981 doğumlu",
+"Rock baladlarıyla bir kuşağın sesi."
+],
+[
+"Yalın",
+"1980 doğumlu",
+"Akustik pop şarkılarıyla sevilen söz yazarı ve şarkıcı."
+],
+[
+"Sinan Akçıl",
+"1982 doğumlu",
+"Pop besteci ve şarkıcı."
+],
+[
+"Kıraç",
+"1973 doğumlu",
+"Rock ve halk ezgilerini buluşturan şarkıcı."
+],
+[
+"Yeni Türkü",
+"Grup · 1978",
+"Türk pop-folk müziğinin öncü topluluğu."
+],
+[
+"Kardeş Türküler",
+"Grup · 1993",
+"Anadolu'nun farklı dillerinden türküleri yorumlayan topluluk."
+],
+[
+"Bulutsuzluk Özlemi",
+"Grup · 1986",
+"Türkçe rock'ın köklü gruplarından."
+],
+[
+"Gönül Yazar",
+"1936 doğumlu",
+"Sinema ve müziğin unutulmaz sesi."
+],
+[
+"Neşe Karaböcek",
+"1947 doğumlu",
+"Türk sanat müziği ve arabesk yorumcusu."
+],
+[
+"Seyyal Taner",
+"1952 doğumlu",
+"Eurovision'da Türkiye'yi temsil eden pop şarkıcısı."
+],
+[
+"Zerrin Özer",
+"1957 doğumlu",
+"Güçlü yorumuyla Türk popunun sevilen sesi."
+],
+[
+"Nazan Öncel",
+"1956 doğumlu",
+"Kendi şarkılarını yazan sıra dışı pop yıldızı."
+],
+[
+"Yeşim Salkım",
+"1968 doğumlu",
+"1990'ların enerjik pop şarkıcısı."
+],
+[
+"Linet",
+"1975 doğumlu",
+"Sevilen pop şarkıcısı."
+],
+[
+"Asya",
+"1964 doğumlu",
+"1990'ların sevilen pop şarkıcısı."
+],
+[
+"Harun Kolçak",
+"1955–2017",
+"“Gir Kanıma” ile hafızalara kazınan şarkıcı."
+],
+[
+"Erol Büyükburç",
+"1936–2015",
+"Türk popunun öncülerinden."
+],
+[
+"Coşkun Sabah",
+"1952 doğumlu",
+"Sanat müziğinin sevilen besteci ve yorumcusu."
+],
+[
+"Ferdi Özbeğen",
+"1941–2013",
+"Piyanosu ve sıcak sesiyle gazinoların efsanesi."
+],
+[
+"Ahmet Özhan",
+"1950 doğumlu",
+"Tasavvuf ve sanat müziği yorumcusu."
+],
+[
+"Muazzez Ersoy",
+"1958 doğumlu",
+"Nostalji albümleriyle sevilen sanat müziği sesi."
+],
+[
+"Hümeyra",
+"1947 doğumlu",
+"Şarkıcı ve oyuncu; kendine has yorumuyla bilinir."
+],
+[
+"Kurtalan Ekspres",
+"Grup · 1972",
+"Barış Manço ile özdeşleşen efsane topluluk."
+],
+[
+"Esin Afşar",
+"1936–2011",
+"Halk müziği ve şiirleri seslendiren sanatçı."
+],
+[
+"Timur Selçuk",
+"1946–2020",
+"Besteci, piyanist ve şarkıcı; Türk müziğinin usta ismi."
+],
+[
+"Yaşar Kurt",
+"1968 doğumlu",
+"Rock ve halk ezgilerini buluşturan şarkıcı."
+],
+[
+"Gripin",
+"Grup · 2003",
+"Pop-rock şarkılarıyla 2000'lerin sevilen grubu."
+],
+[
+"Kurban",
+"Grup · 1994",
+"Türkçe alternatif rock'ın güçlü grubu."
+],
+[
+"Redd",
+"Grup · 1996",
+"Melodik rock şarkılarıyla tanınan grup."
+],
+[
+"Badem",
+"Grup · 1996",
+"Türkçe rock'ın sevilen gruplarından."
+],
+[
+"Hayko Cepkin",
+"1978 doğumlu",
+"Sert rock ve gösterişli sahne performansının sahibi."
+],
+[
+"Aylin Aslım",
+"1976 doğumlu",
+"Alternatif pop-rock'ın güçlü kadın sesi."
+],
+[
+"Ogün Sanlısoy",
+"1971 doğumlu",
+"Rock'ın sevilen vokali."
+],
+[
+"Dolu Kadehi Ters Tut",
+"Grup · 2014",
+"Yeni kuşak Türkçe indie-rock grubu."
+],
+[
+"Yüzyüzeyken Konuşuruz",
+"Grup · 2013",
+"Sade sözleriyle sevilen indie grup."
+],
+[
+"Kalben",
+"1984 doğumlu",
+"Gitarı ve yumuşak sesiyle sevilen söz yazarı."
+],
+[
+"Sena Şener",
+"1993 doğumlu",
+"Kendine has yorumuyla öne çıkan genç şarkıcı."
+],
+[
+"Buray",
+"1989 doğumlu",
+"Pop şarkılarıyla listelerin sevilen ismi."
+],
+[
+"Murat Dalkılıç",
+"1983 doğumlu",
+"Romantik pop şarkılarıyla tanınan şarkıcı."
+],
+[
+"Ece Seçkin",
+"1991 doğumlu",
+"Hareketli pop şarkılarıyla bilinen şarkıcı."
+],
+[
+"İrem Derici",
+"1987 doğumlu",
+"Pop şarkıcısı ve söz yazarı."
+],
+[
+"Merve Özbey",
+"1988 doğumlu",
+"Güçlü sesiyle sevilen pop yorumcusu."
+],
+[
+"Hakan Altun",
+"1971 doğumlu",
+"Sanat ve pop müziğini buluşturan şarkıcı."
+],
+[
+"Alişan",
+"1977 doğumlu",
+"Pop-arabesk şarkılarıyla tanınan şarkıcı."
+],
+[
+"Mustafa Yıldızdoğan",
+"1966 doğumlu",
+"Türküleri ve marşlarıyla bilinen sanatçı."
+],
+[
+"İsmail YK",
+"1978 doğumlu",
+"Hareketli pop şarkılarıyla tanınan şarkıcı."
+],
+[
+"Cengiz Kurtoğlu",
+"1957 doğumlu",
+"“Hasretinle Yandı Gönlüm” ile bilinen şarkıcı."
+],
+[
+"Azer Bülbül",
+"1967–2012",
+"Arabeskin dokunaklı sesi."
+],
+[
+"Hakkı Bulut",
+"1945 doğumlu",
+"Arabesk ve fantezi müziğin sevilen yorumcusu."
+],
+[
+"Kibariye",
+"1961 doğumlu",
+"Arabesk ve fantezi müziğin güçlü sesi."
+],
+[
+"Âşık Mahzuni Şerif",
+"1940–2002",
+"Halk ozanı; toplumsal deyişleriyle bilinir."
+],
+[
+"Ali Ekber Çiçek",
+"1935–2006",
+"Bağlamanın ve deyişlerin usta ismi."
+],
+[
+"Tanju Okan",
+"1938–1996",
+"Türk hafif müziğinin efsane sesi."
+],
+[
+"Fazıl Say",
+"1970 doğumlu",
+"Dünyaca ünlü piyanist ve besteci."
+],
+[
+"İdil Biret",
+"1941 doğumlu",
+"Dünya çapında tanınan piyanist."
+],
+[
+"Norm Ender",
+"1984 doğumlu",
+"Eleştirel sözleriyle tanınan rap sanatçısı."
+],
+[
+"Gazapizm",
+"1985 doğumlu",
+"Duygusal ve sert rap şarkılarıyla bilinir."
+],
+[
+"Killa Hakan",
+"1973 doğumlu",
+"Türkçe rap'in öncü isimlerinden."
+],
+[
+"Zara",
+"1979 doğumlu",
+"Türkü ve pop yorumcusu."
+],
+[
+"İlhan İrem",
+"1955 doğumlu",
+"Mistik pop şarkılarıyla bilinen sanatçı."
+],
+[
+"Özay Gönlüm",
+"1940–2000",
+"Türk halk müziğinin sevilen sesi."
+],
+[
+"Nida Tüfekçi",
+"1929–1993",
+"Türk halk müziğinin derleyici ve yorumcusu."
+],
+[
+"Muharrem Ertaş",
+"1913–1984",
+"Bozkırın tezenesi; Neşet Ertaş'ın babası."
+],
+[
+"Bedia Akartürk",
+"1942 doğumlu",
+"Türkülerin sevilen kadın sesi."
+],
+[
+"Sabahat Akkiraz",
+"1955 doğumlu",
+"Halk müziği ve deyişlerin güçlü yorumcusu."
+],
+[
+"Ali Kınık",
+"1963 doğumlu",
+"Türküleriyle sevilen halk müziği sanatçısı."
+],
+[
+"Ahmet Aslan",
+"1971 doğumlu",
+"Deyiş ve türküleri kendine has yorumlayan sanatçı."
+],
+[
+"Alaeddin Yavaşça",
+"1926–2021",
+"Türk sanat müziğinin usta bestecisi."
+],
+[
+"Itrî",
+"1640–1712",
+"Klasik Türk musikisinin büyük bestecisi."
+],
+[
+"Hammâmîzâde İsmail Dede Efendi",
+"1778–1846",
+"Klasik Türk musikisinin usta bestecisi."
+]
+],
+"sarki": [
+[
+"Unutmamalı",
+"Tarkan",
+"Tarkan'ın hüzünlü aşk şarkısı."
+],
+[
+"Bu Gece",
+"Tarkan",
+"Tarkan'ın dans ettiren hiti."
+],
+[
+"Verme",
+"Tarkan",
+"Tarkan'ın sevilen pop şarkısı."
+],
+[
+"Geççek",
+"Tarkan",
+"Umut dolu bir Tarkan şarkısı."
+],
+[
+"Yolla",
+"Tarkan",
+"Tarkan'ın yıllar sonra gelen hiti."
+],
+[
+"Kutlama",
+"Sezen Aksu",
+"Sezen Aksu'nun buruk bir veda şarkısı."
+],
+[
+"Git",
+"Sezen Aksu",
+"Ayrılığın en yalın hâli."
+],
+[
+"Sarı Odalar",
+"Sezen Aksu",
+"Hüzünlü ve şiirsel bir Sezen Aksu şarkısı."
+],
+[
+"Şarkı Söylemek Lazım",
+"Sezen Aksu",
+"Hayata dair umut dolu bir şarkı."
+],
+[
+"Tükeneceğiz",
+"Sezen Aksu",
+"Sezen Aksu'nun dramatik şarkısı."
+],
+[
+"Bir Günah Gibi",
+"Ajda Pekkan",
+"Ajda Pekkan'ın klasikleşmiş şarkısı."
+],
+[
+"Yakar Geçerim",
+"Ajda Pekkan",
+"Ajda Pekkan'ın güçlü pop şarkısı."
+],
+[
+"Gibi Gibi",
+"Barış Manço",
+"Barış Manço'nun eğlenceli şarkısı."
+],
+[
+"Dağlar Dağlar",
+"Barış Manço",
+"Barış Manço'nun en sevilen şarkılarından."
+],
+[
+"Nane Limon Kabuğu",
+"Barış Manço",
+"Barış Manço'nun neşeli klasiği."
+],
+[
+"Unutamadım",
+"Barış Manço",
+"Barış Manço'nun hüzünlü aşk şarkısı."
+],
+[
+"Alla Beni Pulla Beni",
+"Barış Manço",
+"Anadolu rock tadında bir Barış Manço klasiği."
+],
+[
+"Islak Islak",
+"Cem Karaca",
+"Cem Karaca'nın efsane şarkısı."
+],
+[
+"Bu Son Olsun",
+"Cem Karaca",
+"Cem Karaca'nın sevilen yorumu."
+],
+[
+"Namus Belası",
+"Cem Karaca",
+"Cem Karaca'nın güçlü anlatısı."
+],
+[
+"Raptiye Rap Rap",
+"Cem Karaca",
+"Cem Karaca'nın enerjik şarkısı."
+],
+[
+"Cemalim",
+"Erkin Koray",
+"Erkin Koray'ın psikedelik klasiği."
+],
+[
+"Estarabim",
+"Erkin Koray",
+"Anadolu rock'ın unutulmaz şarkılarından."
+],
+[
+"Hangimiz Sevmedik",
+"Müslüm Gürses",
+"Müslüm Gürses'in yürek yakan şarkısı."
+],
+[
+"Affet",
+"Müslüm Gürses",
+"Müslüm Gürses'in sevilen yorumu."
+],
+[
+"Huzurum Kalmadı",
+"Ferdi Tayfur",
+"Ferdi Tayfur'un arabesk klasiği."
+],
+[
+"Emmoğlu",
+"Ferdi Tayfur",
+"Ferdi Tayfur'un sevilen şarkısı."
+],
+[
+"Dil Yarası",
+"Orhan Gencebay",
+"Orhan Gencebay'ın arabesk klasiği."
+],
+[
+"Kaderimin Oyunu",
+"Orhan Gencebay",
+"Orhan Gencebay'ın unutulmaz şarkısı."
+],
+[
+"Mavi Mavi",
+"İbrahim Tatlıses",
+"İbrahim Tatlıses'in hareketli hiti."
+],
+[
+"Bebeğim",
+"İbrahim Tatlıses",
+"İbrahim Tatlıses'in sevilen şarkısı."
+],
+[
+"Haydi Söyle",
+"İbrahim Tatlıses",
+"İbrahim Tatlıses'in klasikleşmiş şarkısı."
+],
+[
+"Aramam",
+"İbrahim Tatlıses",
+"İbrahim Tatlıses'in hüzünlü şarkısı."
+],
+[
+"Şimdi Uzaklardasın",
+"Zeki Müren",
+"Zeki Müren'in unutulmaz yorumu."
+],
+[
+"Gözlerinin İçine Başka Hayal Girmesin",
+"Zeki Müren",
+"Zeki Müren'in aşk şarkısı."
+],
+[
+"Geceler Kara Tren",
+"Bülent Ersoy",
+"Bülent Ersoy'un sevilen yorumu."
+],
+[
+"Odalarda Işıksızım",
+"Kayahan",
+"Kayahan'ın hüzünlü klasiği."
+],
+[
+"Yemin Ettim",
+"Kayahan",
+"Kayahan'ın sevilen şarkısı."
+],
+[
+"Söyle",
+"Ahmet Kaya",
+"Ahmet Kaya'nın dokunaklı şarkısı."
+],
+[
+"Ağladıkça",
+"Ahmet Kaya",
+"Ahmet Kaya'nın sevilen yorumu."
+],
+[
+"Renkli Rüyalar Oteli",
+"Teoman",
+"Teoman'ın şiirsel şarkısı."
+],
+[
+"Gemiler",
+"Teoman",
+"Teoman'ın sevilen şarkısı."
+],
+[
+"Kupa Kızı ve Sinek Valesi",
+"Teoman",
+"Teoman'ın hikâye anlatan şarkısı."
+],
+[
+"Serseri",
+"Teoman",
+"Teoman'ın rock klasiği."
+],
+[
+"Vazgeç Gönlüm",
+"Şebnem Ferah",
+"Şebnem Ferah'ın güçlü rock baladı."
+],
+[
+"Mayın Tarlası",
+"Şebnem Ferah",
+"Şebnem Ferah'ın sevilen şarkısı."
+],
+[
+"Çakıl Taşları",
+"Şebnem Ferah",
+"Şebnem Ferah'ın klasikleşmiş şarkısı."
+],
+[
+"Elleri Ellerime",
+"Duman",
+"Duman'ın sevilen şarkısı."
+],
+[
+"Haberin Yok Ölüyorum",
+"Duman",
+"Duman'ın en bilinen şarkılarından."
+],
+[
+"Köprüaltı",
+"Duman",
+"Duman'ın enerjik rock şarkısı."
+],
+[
+"Beni Benimle Bırak",
+"maNga",
+"maNga'nın sevilen şarkısı."
+],
+[
+"Fly to Stay Alive",
+"maNga",
+"maNga'nın İngilizce hiti."
+],
+[
+"Holigan",
+"Athena",
+"Athena'nın ska enerjisiyle dolu şarkısı."
+],
+[
+"Dön Bak Dünyaya",
+"Pinhani",
+"Pinhani'nin sevilen şarkısı."
+],
+[
+"Beni Al",
+"Pinhani",
+"Pinhani'nin aşk şarkısı."
+],
+[
+"Durma Yağmur Durma",
+"Gripin",
+"Gripin'in sevilen şarkısı."
+],
+[
+"Aşk Nereden Nereye",
+"Gripin",
+"Gripin'in hüzünlü şarkısı."
+],
+[
+"Elfida",
+"Haluk Levent",
+"Haluk Levent'in efsane şarkısı."
+],
+[
+"Anlasana",
+"Haluk Levent",
+"Haluk Levent'in sevilen rock şarkısı."
+],
+[
+"Çakkıdı",
+"Kenan Doğulu",
+"Kenan Doğulu'nun dans ettiren hiti."
+],
+[
+"Gelinim Ol",
+"Kenan Doğulu",
+"Kenan Doğulu'nun sevilen şarkısı."
+],
+[
+"Araba",
+"Mustafa Sandal",
+"Mustafa Sandal'ın 90'lar hiti."
+],
+[
+"Aya Benzer",
+"Mustafa Sandal",
+"Mustafa Sandal'ın sevilen şarkısı."
+],
+[
+"Jest Oldu",
+"Mustafa Sandal",
+"Mustafa Sandal'ın eğlenceli hiti."
+],
+[
+"Rengarenk",
+"Sertab Erener",
+"Sertab Erener'in sevilen şarkısı."
+],
+[
+"Lal",
+"Sertab Erener",
+"Sertab Erener'in güçlü yorumu."
+],
+[
+"Kelepçe",
+"Hande Yener",
+"Hande Yener'in hareketli hiti."
+],
+[
+"Acele Etme",
+"Hande Yener",
+"Hande Yener'in sevilen şarkısı."
+],
+[
+"Of Of",
+"Gülşen",
+"Gülşen'in hareketli hiti."
+],
+[
+"Yatcaz Kalkcaz",
+"Gülşen",
+"Gülşen'in eğlenceli pop şarkısı."
+],
+[
+"Afedersin",
+"Demet Akalın",
+"Demet Akalın'ın sevilen şarkısı."
+],
+[
+"Prenses",
+"Hadise",
+"Hadise'nin hiti."
+],
+[
+"Düm Tek Tek",
+"Hadise",
+"Eurovision'da Türkiye'yi temsil eden şarkı."
+],
+[
+"Aşkı Bulamam Ben",
+"Murat Boz",
+"Murat Boz'un sevilen hiti."
+],
+[
+"Janti",
+"Murat Boz",
+"Murat Boz'un hareketli şarkısı."
+],
+[
+"Kenar Süsü",
+"Sıla",
+"Sıla'nın sevilen şarkısı."
+],
+[
+"Vaziyetler",
+"Sıla",
+"Sıla'nın hüzünlü şarkısı."
+],
+[
+"Afitap",
+"Sıla",
+"Sıla'nın şiirsel şarkısı."
+],
+[
+"Çok Çok",
+"Edis",
+"Edis'in hareketli hiti."
+],
+[
+"Martılar",
+"Edis",
+"Edis'in sevilen şarkısı."
+],
+[
+"Öyle Kolaysa",
+"Mabel Matiz",
+"Mabel Matiz'in en sevilen şarkılarından."
+],
+[
+"Antidepresan",
+"Mabel Matiz",
+"Mabel Matiz'in hareketli şarkısı."
+],
+[
+"Lan",
+"Zeynep Bastık",
+"Zeynep Bastık'ın sevilen şarkısı."
+],
+[
+"Felaket",
+"Ezhel",
+"Ezhel'in sevilen şarkısı."
+],
+[
+"Suspus",
+"Ceza",
+"Ceza'nın hızlı rap klasiği."
+],
+[
+"Med Cezir",
+"Ceza",
+"Ceza'nın sevilen rap şarkısı."
+],
+[
+"Bir Pesimistin Gözyaşları",
+"Sagopa Kajmer",
+"Sagopa Kajmer'in melankolik rap klasiği."
+],
+[
+"Belki",
+"Dedublüman",
+"Dedublüman'ın sevilen şarkısı."
+],
+[
+"Gamzelim",
+"Dedublüman",
+"Dedublüman'ın hiti."
+],
+[
+"Bodrum Bodrum",
+"MFÖ",
+"MFÖ'nün yaz klasiği."
+],
+[
+"Peki Peki Anladık",
+"MFÖ",
+"MFÖ'nün eğlenceli şarkısı."
+],
+[
+"Sufi",
+"MFÖ",
+"MFÖ'nün sevilen şarkısı."
+],
+[
+"Medcezir",
+"Levent Yüksel",
+"Levent Yüksel'in sevilen şarkısı."
+],
+[
+"Zalim",
+"Levent Yüksel",
+"Levent Yüksel'in hiti."
+],
+[
+"Delikanlım",
+"Yıldız Tilbe",
+"Yıldız Tilbe'nin sevilen şarkısı."
+],
+[
+"Karabiberim",
+"Serdar Ortaç",
+"Serdar Ortaç'ın hiti."
+],
+[
+"Poşet",
+"Serdar Ortaç",
+"Serdar Ortaç'ın sevilen şarkısı."
+],
+[
+"Benimle Oynar mısın",
+"Bülent Ortaçgil",
+"Bülent Ortaçgil'in klasikleşmiş şarkısı."
+],
+[
+"Aşk Yeniden",
+"Yeni Türkü",
+"Yeni Türkü'nün sevilen şarkısı."
+],
+[
+"Yuh Yuh",
+"Selda Bağcan",
+"Selda Bağcan'ın güçlü yorumu."
+],
+[
+"Zahidem",
+"Neşet Ertaş",
+"Neşet Ertaş'ın sevilen türküsü."
+],
+[
+"Neredesin Sen",
+"Neşet Ertaş",
+"Neşet Ertaş'ın hasret dolu türküsü."
+],
+[
+"Çarşamba'yı Sel Aldı",
+"Anonim · Karadeniz türküsü",
+"Karadeniz'in en bilinen türkülerinden."
+],
+[
+"Hey Onbeşli",
+"Anonim · türkü",
+"Savaşa giden gençlerin ağıtı."
+],
+[
+"Entarisi Ala Benziyor",
+"Anonim · Ege türküsü",
+"Ege'nin sevilen türküsü."
+],
+[
+"Erzurum Çarşı Pazar",
+"Anonim · Erzurum türküsü",
+"Erzurum'un en bilinen türkülerinden."
+],
+[
+"Silifke'nin Yoğurdu",
+"Anonim · Silifke türküsü",
+"Akdeniz'in neşeli türküsü."
+],
+[
+"Çökertme",
+"Anonim · Bodrum zeybeği",
+"Ege'nin efe zeybeği."
+],
+[
+"Ötme Bülbül",
+"Anonim · türkü",
+"Hüzünlü ve sevilen bir türkü."
+],
+[
+"Dere Geliyor Dere",
+"Anonim · türkü",
+"Sevilen bir Anadolu türküsü."
+],
+[
+"Yüksek Yüksek Tepelere",
+"Anonim · Rumeli türküsü",
+"Uzaklara gelin giden bir kızın ağıtı."
+]
+]
+}
