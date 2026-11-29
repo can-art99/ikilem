@@ -71,7 +71,7 @@ const GROUPS = [
   { k: 'edebiyat', l: 'Edebiyat', cats: ['kitap', 'ykitap', 'yazar', 'siir', 'sair'], tp: ['kitap', 'ykitap', 'yazar', 'sair', 'siir'] },
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'ysarki', 'sanatci', 'ysanatci'], tp: ['sanatci', 'ysanatci', 'sarki', 'ysarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun', 'moyun', 'masa'], tp: ['oyun', 'moyun', 'masa'] },
-  { k: 'lezzet', l: 'Yeme-İçme', cats: ['yemek', 'tatli', 'atistirmalik', 'mesrubat'], tp: ['yemek', 'tatli', 'atistirmalik', 'mesrubat'] },
+  { k: 'lezzet', l: 'Yeme/İçme', cats: ['yemek', 'tatli', 'atistirmalik', 'mesrubat'], tp: ['yemek', 'tatli', 'atistirmalik', 'mesrubat'] },
   { k: 'marka', l: 'Marka', cats: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'], tp: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'] }
 ];
 const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
