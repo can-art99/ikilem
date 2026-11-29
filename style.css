@@ -859,3 +859,4 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 
 .ot{font-weight:500;color:var(--mut);font-size:.82em}
 .pdn{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.pdn legend{font-size:13px;color:var(--mut);padding:0;margin-bottom:4px;width:100%}.pdhint{flex-basis:100%}
+#pdur .pdn{flex:1 1 100%;order:3}#pdur .pdn #pdnorm{display:flex;flex-wrap:wrap;gap:4px 18px}#pdur .pdn label.chk{flex:none;min-height:36px}#pdur>button{order:4}#pdur .pdhint{order:5}
