@@ -856,3 +856,5 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .cand .cb .mb i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.cand .cb .mb i{transition:none}}
 .uav svg{display:block;margin:auto}
+
+.ot{font-weight:500;color:var(--mut);font-size:.82em}

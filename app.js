@@ -422,6 +422,8 @@ document.addEventListener('error', e => {
   const sp = document.createElement('span'); sp.className = box.className.replace(/\bzb\b/, '') + ' ph lt'; sp.setAttribute('aria-hidden', 'true');
   if (box.style.cssText) sp.style.cssText = box.style.cssText; sp.textContent = t ? ini(t) : ''; box.replaceWith(sp);
 }, true);
+// Yabancı filmlerde uluslararası ad parantez içinde (aramada da kullanılır)
+const otH = x => x && x.orig_title ? ` <span class="ot">(${esc(x.orig_title)})</span>` : '';
 const zAttr = w => `data-zoom="${esc(w.image_url)}" data-zt="${esc(w.title)}" data-zc="${esc(w.image_source || '')}" aria-label="${esc(w.title)} görselini büyüt"`;
 const thumb = (w, cls) => hasImg(w) ? `<button type="button" class="wt ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"><span class="zi">${ico('zoom')}</span></button>`
   : `<span class="wt ph ${KIND[w.category] === 'brand' ? 'lt' : ''} ${cls || ''} ${TALL[w.category] ? 'tall' : ''}" aria-hidden="true">${KIND[w.category] === 'brand' ? esc(ini(w.title)) : ico(CICON[w.category] || 'other')}</span>`;
@@ -438,7 +440,7 @@ function side(w, k, d, big, im) {
   const lab = w.quote_label || (w.category === 'sarki' ? 'Nakarat' : 'Dize'), song = w.category === 'sarki' || /nakarat/i.test(lab);
   const hl = w.highlights ? `<div class="blk"><span class="bl">${w.category === 'sanatci' ? 'Öne çıkan şarkıları' : 'Öne çıkan eserleri'}</span><ul class="hl">${String(w.highlights).split(' · ').map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
   const q = w.quote ? `<figure class="blk q"><figcaption class="bl">${song ? ICO_NOTE : ICO_QUOTE}${esc(lab)}</figcaption><blockquote>${verse(w.quote)}</blockquote></figure>` : '';
-  return `<div class="side s${k}"><div class="tt">${im ? thumb(w) : ''}<div class="ttx"><h3>${esc(w.title)}</h3>${w.subtitle ? `<p class="sub">${subHtml(w.subtitle)}</p>` : ''}</div></div>
+  return `<div class="side s${k}"><div class="tt">${im ? thumb(w) : ''}<div class="ttx"><h3>${esc(w.title)}${otH(w)}</h3>${w.subtitle ? `<p class="sub">${subHtml(w.subtitle)}</p>` : ''}</div></div>
   ${w.description ? `<p class="desc">${esc(w.description)}</p>` : '<span></span>'}<div class="body">${hl}${q}</div>
   <button class="pick ${me === k ? 'mine' : ''}" data-v="${k}" ${me || !open ? 'disabled' : ''}>${me === k ? 'Seçimin ✓' : 'Bunu seç'}</button></div>`;
 }
@@ -675,7 +677,7 @@ async function rLider() {
   const ws = await cached('lb' + ui.lb, 30000, () => api.board(ui.lb));
   if (!ws.length) { $('#lb').innerHTML = '<li class="empty">Bu kategoride henüz eser yok.</li>'; return; }
   const mx = ws[0].elo, mn = ws[ws.length - 1].elo;
-  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${hasImg(w) ? `<button type="button" class="media th zb" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"></button>` : media(w, 'th')}<div><b>${esc(w.title)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b class="${w.elo > 1500 ? 'pos' : w.elo < 1500 ? 'neg' : ''}">${eloTxt(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
+  $('#lb').innerHTML = ws.map((w, i) => `<li class="lr ${i === 0 ? 'first' : ''}"><span class="rk">${i + 1}</span>${hasImg(w) ? `<button type="button" class="media th zb" ${zAttr(w)}><img src="${esc(w.image_url)}" alt="" loading="lazy"></button>` : media(w, 'th')}<div><b>${esc(w.title)}${otH(w)}</b><span class="mut">${esc(w.subtitle || '')}</span></div><span class="rec">${w.wins} galibiyet · ${w.losses} mağlubiyet</span><div class="elo"><span class="eb"><i style="width:${Math.round(25 + 75 * (w.elo - mn) / ((mx - mn) || 1))}%"></i></span><b class="${w.elo > 1500 ? 'pos' : w.elo < 1500 ? 'neg' : ''}">${eloTxt(w.elo)}</b><span class="mut pu">puan</span></div></li>`).join('');
 }
 /* ---------- Yıldızlar ---------- */
 const RSN = { win: 'Seçtiğin kazandı', draw: 'Berabere biten düello', daily: 'Günün ilk oyu', streak: '7 günlük seri', cup: 'Kupa şampiyonu tahmini' };
@@ -1072,14 +1074,14 @@ function paintRank(t, r, sm) {
   const row = k => {
     const n = r[k.id] || 0, p = pct(n, tot), mineC = my && my.candidate_id === k.id, locked = my && my.changes >= chLim(api.me()), conf = ui.confirm === `${t.id}:${k.id}`, hid = my && !mineC && ui.chg !== t.id;
     const vis = hasImg(k) ? `<button type="button" class="cth" style="--k:${esc(k.color)}" ${zAttr(k)}><img src="${esc(k.image_url)}" alt="" loading="lazy"></button>` : `<span class="cth ph" style="--k:${esc(k.color)}" aria-hidden="true">${esc(ini(k.title))}</span>`;
-    return `<li class="cand ${mineC ? 'me' : ''} ${open || top.has(k.id) ? '' : 'xtra'}" data-q="${esc(trq(k.title + ' ' + (k.subtitle || '')))}">${vis}<div class="nm"><b>${esc(k.title)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
+    return `<li class="cand ${mineC ? 'me' : ''} ${open || top.has(k.id) ? '' : 'xtra'}" data-q="${esc(trq(k.title + ' ' + (k.orig_title || '') + ' ' + (k.subtitle || '')))}">${vis}<div class="nm"><b>${esc(k.title)}${otH(k)}</b>${k.subtitle ? `<span>${subHtml(k.subtitle)}</span>` : ''}${k.description ? `<p class="cdesc">${esc(k.description)}</p>` : ''}</div>
     <button class="vbtn ${mineC ? 'on' : ''}${hid ? ' hid' : ''}" type="button" data-tp="${esc(t.id)}" data-cv="${esc(k.id)}" ${mineC || locked ? 'disabled' : ''}>${mineC ? 'Seçimin ✓' : conf ? 'Emin misin?' : my ? 'Buna geç' : 'Oyla'}</button>
     <div class="cb"><span class="mb"><i style="width:${p}%;background:${esc(k.color)}"></i></span><span class="nw">${n.toLocaleString('tr')} oy</span><b>%${p}</b></div>${mineC && young ? `<p class="pend">${ico('lock')}Oyun alındı. Yeni hesaplarda oylar 2 saat sonra sayılır. Senin oyunun sayılmaya başlayacağı zaman: ${countAt(me.created_at)}.</p>` : mineC && my.status === 'quarantine' ? `<p class="pend">${ico('lock')}Oyun incelemede; onaylanınca sayılacak.</p>` : ''}</li>`;
   };
   // Uzun listelerde yalnızca görünenler çizilir: ilk 10 (+ senin seçimin), açılınca 150'şer, aramada en fazla 60 sonuç
   ui.showN = ui.showN || {};
   const lim = ui.showN[t.id] || 150;
-  const pick = q => q ? all.filter(k => trq(k.title + ' ' + (k.subtitle || '')).includes(q)).slice(0, 60)
+  const pick = q => q ? all.filter(k => trq(k.title + ' ' + (k.orig_title || '') + ' ' + (k.subtitle || '')).includes(q)).slice(0, 60)
     : open ? all.slice(0, lim).concat(myC && all.indexOf(myC) >= lim ? [myC] : []) : all.filter(k => top.has(k.id));
   ui.rankList = q => { const l = pick(q); return { html: l.map(row).join(''), n: l.length }; };
   const rows = ui.rankList(trq(qv.trim())).html;
