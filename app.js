@@ -4,8 +4,8 @@
 const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 const SEED = window.IKILEM_SEED;
-const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya' };
-const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand' };
+const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Kitap', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Şarkı', sanatci: 'Sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
+const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', oyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', sarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand', otomotiv: 'brand', atistirmalik: 'brand', icecek: 'brand', fastfood: 'brand', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, sair: 1, yazar: 1, sanatci: 1 };
 const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
 const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
@@ -32,6 +32,7 @@ const IP = {
   movie: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M7 6l3 2-3 2z"/>',
   tv: '<rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><path d="M5.5 1.8L8 4.3l2.5-2.5"/>',
   book: '<path d="M2.5 3.5H6A2 2 0 0 1 8 5.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5H10A2 2 0 0 0 8 5.5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
+  car: '<path d="M2.5 10.5V8.3l1.4-3.4A1.5 1.5 0 0 1 5.3 4h5.4a1.5 1.5 0 0 1 1.4.9l1.4 3.4v2.2zM2.5 10.5v1.5M13.5 10.5v1.5"/><circle cx="5" cy="10.5" r=".6"/><circle cx="11" cy="10.5" r=".6"/>',
   phone: '<rect x="4.5" y="1.5" width="7" height="13" rx="1.8"/><path d="M7 12.3h2"/>',
   laptop: '<rect x="3" y="3" width="10" height="7" rx="1"/><path d="M1.5 12.5h13"/>',
   washer: '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5"/><circle cx="8" cy="9" r="3"/><path d="M4.5 4h1.5"/>',
@@ -63,7 +64,7 @@ const IP = {
   mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
-const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', masa: 'dice', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic', yemek: 'food', tatli: 'food', telefon: 'phone', bilgisayar: 'laptop', televizyon: 'tv', beyazesya: 'washer' };
+const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', masa: 'dice', kitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', sanatci: 'mic', yemek: 'food', tatli: 'food', telefon: 'phone', bilgisayar: 'laptop', televizyon: 'tv', beyazesya: 'washer', otomotiv: 'car', atistirmalik: 'food', icecek: 'brand', fastfood: 'food', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
@@ -71,7 +72,7 @@ const GROUPS = [
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'sanatci'], tp: ['sanatci', 'sarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun', 'masa'], tp: ['oyun', 'masa'] },
   { k: 'lezzet', l: 'Yiyecek', cats: ['yemek', 'tatli'], tp: ['yemek', 'tatli'] },
-  { k: 'marka', l: 'Marka', cats: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya'], tp: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya'] }
+  { k: 'marka', l: 'Marka', cats: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'atistirmalik', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'], tp: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'atistirmalik', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'] }
 ];
 const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
 const gOfTopic = s => GROUPS.find(g => g.tp.includes(s)) || GROUPS[0];
@@ -891,7 +892,7 @@ function route() {
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
 const eloTxt = e => { const v = Math.round(+e || 1500) - 1500; return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
-const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya' };
+const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'Dijital oyun', masa: 'Masa oyunu', kitap: 'Roman', sair: 'Şair', sanatci: 'Müzisyen', sarki: 'Şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Atıştırmalık', icecek: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
 async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }

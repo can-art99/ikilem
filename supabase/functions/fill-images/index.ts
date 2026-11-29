@@ -65,8 +65,9 @@ async function wdLogo(q: string) {
   const enc = encodeURIComponent;
   let r = await j(`https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageprops&ppprop=wikibase_item&titles=${enc(q)}`);
   let qid: string | undefined = (Object.values(r.query?.pages || {})[0] as any)?.pageprops?.wikibase_item;
+  // Tam sayfa yoksa Türkçe Vikipedi'de aynı adla dene; arama yapılmaz (yanlış şirketin logosu gelmesin)
   if (!qid) {
-    r = await j(`https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${enc(q + " company brand")}&gsrlimit=1&prop=pageprops&ppprop=wikibase_item`);
+    r = await j(`https://tr.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageprops&ppprop=wikibase_item&titles=${enc(q)}`);
     qid = (Object.values(r.query?.pages || {})[0] as any)?.pageprops?.wikibase_item;
   }
   if (!qid) return null;
