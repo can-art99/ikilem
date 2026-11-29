@@ -425,7 +425,7 @@ button.cth{cursor:zoom-in;background:var(--bg)}
 @media(max-width:600px){.tt{flex-direction:column;gap:6px}.wt{width:40px;height:40px}.wt.tall{width:38px;height:52px}}
 #v-yonetim .top>.btn{display:inline-flex;align-items:center;align-self:flex-start;height:auto;min-height:36px;padding-block:0}
 /* Yönetim: sitenin geri kalanından ayrı */
-body.adm .tabbar,body.adm header nav,body.adm footer,body.adm #ubox .who,body.adm #ubox #signupBtn,body.adm #ubox #loginBtn{display:none!important}
+body.adm .tabbar,body.adm header nav,body.adm footer,body.adm #ubox .who,body.adm #ubox #signupBtn,body.adm #ubox #loginBtn,body.adm #notifBtn,body.adm #npanel{display:none!important}
 body.adm main{padding-bottom:32px}
 .tools{margin:8px 0 32px;border:1px solid var(--ln);border-radius:16px;background:var(--card);padding:0 16px}
 .tools>summary{cursor:pointer;padding:16px 0;font:700 17px "Plus Jakarta Sans",Inter,sans-serif;list-style-position:inside}
