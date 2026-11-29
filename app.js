@@ -655,8 +655,16 @@ function paintKesfet() {
   $('#chips').innerHTML = filterHtml([{ k: 'all', l: 'Tümü' }, ...GROUPS.filter(g => g.cats.length)], ui.fg || 'all', grp ? grp.cats.map(c => ({ k: c, l: CATS[c], ic: CICON[c] })) : [], ui.f);
   $('#feat').innerHTML = f ? `<h2 class="ph0 fh">${f.featured ? 'Günün düellosu' : 'Öne çıkan düello'}</h2>` + card(f, true) : '<p class="empty">Bu kategoride şu an açık düello yok.</p>';
   $('#forme').innerHTML = ''; // "Senin için" bölümü kaldırıldı
-  const cupsVis = !grp || (ui.tours || []).some(t => grp.cats.includes(t.category));
-  $('#cups').innerHTML = cupsVis ? cupsHtml() : '';
+  // Kupalar ayrı alt sekmede; düello listesinde yalnızca açık kupalar için tek satırlık şerit
+  const tours = ui.tours || [], openT = tours.filter(t => t.status !== 'done' && cupRound(t).length);
+  if (!tours.length) ui.dtab = 'duel';
+  const cupMode = ui.dtab === 'cup';
+  $('#dseg').innerHTML = tours.length ? `<div class="seg2 dsegb" role="tablist"><button type="button" role="tab" data-dtab="duel" aria-selected="${!cupMode}" class="${cupMode ? '' : 'on'}">Düellolar</button><button type="button" role="tab" data-dtab="cup" aria-selected="${cupMode}" class="${cupMode ? 'on' : ''}">Kupalar${openT.length ? ` <i class="segn">${openT.length}</i>` : ''}</button></div>` : '';
+  $('#v-duello').classList.toggle('cupmode', cupMode);
+  if (cupMode) { $('#cups').innerHTML = `<div class="cups">${tours.map(cupCard).join('')}</div>`; cdUpd(); return; }
+  const stripT = openT.filter(t => !grp || grp.cats.includes(t.category));
+  $('#cups').innerHTML = stripT.map(t => { const cur = cupRound(t), v = cur.filter(d => d.mine).length, end = Math.max(...cur.map(d => +d.ends_at));
+    return `<button type="button" class="cupstrip" data-cupplay="${esc(t.id)}">${ico('cup')}<span class="cs-t"><b>${esc(t.title)}</b><span class="mut">${RNAME(t.size, t.round)} · ${v ? `${v}/${cur.length} oyladın` : `${cur.length} eşleşme`} · <span class="cd" data-end="${end}"></span></span></span><span class="cs-go">${v === cur.length ? 'Gör' : 'Oyla'} →</span></button>`; }).join('');
   const rest = act.filter(d => d !== f), todo = rest.filter(fresh), did = rest.filter(d => d.mine), sk = rest.filter(d => !d.mine && isSkip(d.id));
   // Yüzlerce kartı birden çizmemek için oy verilmemişler 20'şer gösterilir
   const LN = ui.liveN || 20, more = todo.length > LN ? `<button class="btn ghost gsub" type="button" data-livemore>${todo.length - LN} düello daha göster</button>` : '';
@@ -1293,6 +1301,7 @@ document.addEventListener('click', async e => {
     else if (t.id === 'ccancel') closeCity();
     else if (t.id === 'loginBtn2' || t.dataset.act === 'login') openAuth('in');
     else if (t.id === 'stRef') rStats();
+    else if (t.dataset.dtab) { ui.dtab = t.dataset.dtab; paintKesfet(); window.scrollTo({ top: 0 }); }
     else if (t.dataset.lbm) { ui.lbMode = t.dataset.lbm; await rLider(); }
     else if (t.dataset.lbd !== undefined) { ui.lbDays = +t.dataset.lbd; await rLider(); }
     else if (t.id === 'notifBtn') { if ($('#npanel').hidden) { await loadNotifs(true); openNotifs(); } else closeNotifs(); }
