@@ -203,6 +203,7 @@ function demoApi() {
     keyStatus: async () => wait({ ...(S.keys = S.keys || {}) }),
     setKey: async (n, v) => { S.keys = S.keys || {}; S.keys[n] = !!v; },
     pool: async () => { const m = {}; S.works.forEach(w => { const r = m[w.category] = m[w.category] || { category: w.category, live_n: 0, pending_n: 0, active_duels: 0 }; w.live === false ? r.pending_n++ : r.live_n++; }); S.duels.filter(d => d.status === 'active').forEach(d => { const w = S.works.find(x => x.id === d.work_a); if (w && m[w.category]) m[w.category].active_duels++; }); return wait({ rows: Object.values(m), cfg: S.autoCfg = S.autoCfg || { enabled: true, target_active: 100 } }); },
+    releaseCat: async (c, n) => { const p = S.works.filter(w => w.live === false && w.category === c).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
     releaseWorks: async n => { const p = S.works.filter(w => w.live === false).slice(0, n); p.forEach(w => { w.live = true; }); return wait(p.length); },
     setTarget: async (t, en, rel) => { S.autoCfg = { enabled: en, target_active: t, auto_release: rel }; },
     poolDuels: async () => { throw new Error('Önizlemede havuzdan düello açılamaz.'); },
@@ -313,6 +314,7 @@ async function sbApi() {
     setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
     releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
+    releaseCat: async (c, n) => ok(await sb.rpc('admin_release_category', { p_cat: c, p_count: n })),
     setTarget: async (t, en, rel) => { ok(await sb.rpc('admin_set_target', { p_target: t, p_enabled: en, p_release: rel })); },
     poolDuels: async n => ok(await sb.rpc('admin_pool_duels', { p_n: n })),
     adminStats: async () => { const r = ok(await sb.rpc('admin_stats')); return { ...r, top_duels: (r.top_duels || []).map(d => ({ ...d, ends_at: Date.parse(d.ends_at) })) }; },
@@ -802,15 +804,21 @@ async function galRun(limit, retry) {
 async function rPool() {
   let p; try { p = await api.pool(); } catch (e) { $('#pstat').innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; }
   const n = x => Number(x || 0), rows = p.rows || [], live = rows.reduce((a, r) => a + n(r.live_n), 0), pend = rows.reduce((a, r) => a + n(r.pending_n), 0), act = rows.reduce((a, r) => a + n(r.active_duels), 0);
-  $('#pstat').innerHTML = `<div><b>${act}</b><span>açık düello</span></div><div><b>${live}</b><span>yayında eser</span></div><div><b>${pend}</b><span>havuzda bekleyen</span></div>`;
+  const never = rows.reduce((a, r) => a + n(r.never_n), 0);
+  $('#pstat').innerHTML = `<div><b>${act}</b><span>açık düello</span></div><div><b>${live}</b><span>yayında eser</span></div><div><b>${pend}</b><span>havuzda bekleyen</span></div><div><b>${never}</b><span>hiç düelloya girmemiş</span></div>`;
   $('#ptarget').value = p.cfg?.target_active ?? 100; $('#pauto').checked = p.cfg?.enabled !== false; $('#prel').checked = !!p.cfg?.auto_release; $('#pduels').disabled = !pend;
   $('#prelease').disabled = !pend;
-  $('#ptable').innerHTML = `<table class="tbl"><thead><tr><th>Kategori</th><th>Yayında</th><th>Havuzda</th><th>Açık düello</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(CATS[r.category] || r.category)}</td><td>${n(r.live_n)}</td><td>${n(r.pending_n)}</td><td>${n(r.active_duels)}</td></tr>`).join('')}</tbody></table>`;
+  const rc = Math.max(1, Math.min(500, +$('#pcount').value || 20));
+  $('#ptable').innerHTML = `<p class="mut sm0">“Hiç düello” yayındakiler dahil, henüz hiçbir düelloya girmemiş eser sayısıdır. Satırdaki düğme o kategoriden havuzdaki ilk ${rc} eseri (eklenme sırasıyla) yayına alır; adedi yukarıdaki sayı kutusundan değiştirebilirsin.</p>
+  <table class="tbl"><thead><tr><th>Kategori</th><th>Yayında</th><th>Hiç düello</th><th>Havuzda</th><th>Açık düello</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(CATS[r.category] || r.category)}</td><td>${n(r.live_n)}</td><td>${n(r.never_n)}${n(r.live_unused) ? ` <span class="mut">(${n(r.live_unused)} yayında)</span>` : ''}</td><td>${n(r.pending_n)}</td><td>${n(r.active_duels)}</td><td>${n(r.pending_n) ? `<button class="btn sm" type="button" data-relcat="${esc(r.category)}">+${Math.min(rc, n(r.pending_n))} yayınla</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#pform').addEventListener('submit', async e => { e.preventDefault(); const t = Math.max(0, Math.min(500, parseInt($('#ptarget').value, 10) || 0));
   try { await api.setTarget(t, $('#pauto').checked, $('#prel').checked); msg($('#pmsg'), `Kaydedildi. Sistem açık düello sayısını ${t} civarında tutacak; eksikler 20 dakikada bir tamamlanır.${$('#prel').checked ? ' Yayındaki eserler tükenirse havuzdan aynı kategoriden eser çekilir.' : ''}`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); } });
 $('#pduels').addEventListener('click', async () => { const b = $('#pduels'), n = +$('#pdn').value; b.disabled = true;
   try { const k = await api.poolDuels(n); C.clear(); msg($('#pmsg'), k ? `${k} yeni düello havuzdan açıldı; Düello sekmesinde görünüyor.` : 'Havuzda düello açacak kadar eser kalmadı.', k ? 'ok' : 'err'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
+$('#ptable').addEventListener('click', async e => { const b = e.target.closest('[data-relcat]'); if (!b) return; const c = b.dataset.relcat, k0 = Math.max(1, Math.min(500, +$('#pcount').value || 20)); b.disabled = true;
+  try { const k = await api.releaseCat(c, k0); msg($('#pmsg'), `${CATS[c] || c}: ${k} eser yayına alındı.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
+$('#pcount').addEventListener('change', () => rPool());
 $('#prelease').addEventListener('click', async () => { const b = $('#prelease'), c = +$('#pcount').value; b.disabled = true;
   try { const k = await api.releaseWorks(c); msg($('#pmsg'), `${k} eser yayına alındı. Kategorilere dengeli dağıtıldı; yeni düellolarda görünmeye başlayacaklar.`, 'ok'); await rPool(); } catch (er) { msg($('#pmsg'), tr(er.message), 'err'); b.disabled = false; } });
 const SKEYS = ['tmdb', 'google_books', 'igdb_secret', 'pexels'];

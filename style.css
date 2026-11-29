@@ -600,7 +600,7 @@ li.cand.xtra{display:none}
 #rankp.srch .more{display:none}
 /* Yönetim: arşiv ve otomatik düello */
 .pool{margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
-.pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .pstat div{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
 .pstat b{font:800 22px "Plus Jakarta Sans",Inter,sans-serif}
 .pstat span{color:var(--mut);font-size:13px}
