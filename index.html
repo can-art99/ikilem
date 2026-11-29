@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="İkilem">
 <meta name="theme-color" content="#f6f5f2">
-<link rel="stylesheet" href="style.css?v=e19711456c">
+<link rel="stylesheet" href="style.css?v=37dd9cefee">
 </head>
 <body>
 <section class="intro" id="intro" hidden aria-labelledby="introt">
@@ -344,6 +344,19 @@
     <div class="row"><button class="btn" type="submit" id="asub">Üye ol</button><button class="btn ghost" type="button" id="acancel">Vazgeç</button></div>
   </form>
 </div>
+<div class="ov" id="avov">
+  <form class="mod avmod" id="avform" novalidate>
+    <h2>Profil simgen</h2>
+    <p class="mut sm0">Liderler tablosunda ve profilinde görünür.</p>
+    <div class="avtop"><span id="avprev"></span><div class="seg2 avseg" role="tablist"><button type="button" data-avm="i">Simge</button><button type="button" data-avm="l">Harf</button></div></div>
+    <div class="avicons" id="avicons"></div>
+    <label class="avlt" id="avltl" hidden>1–2 harf<input id="avlt" maxlength="2" autocomplete="off" autocapitalize="characters" placeholder="EC"></label>
+    <p class="mut sm0 avcl">Renk</p>
+    <div class="avcols" id="avcols"></div>
+    <p class="msg" id="avmsg" role="status"></p>
+    <div class="row"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="avcancel">Vazgeç</button><button class="lnk" type="button" id="avclear">Simgeyi kaldır</button></div>
+  </form>
+</div>
 <div class="ov" id="cov">
   <form class="mod" id="cform" novalidate>
     <h2>Şehrini seç</h2>
@@ -381,6 +394,6 @@
 <script src="config.js?v=49391aa73e"></script>
 <script>/* Önizleme verisi yalnızca demo modunda yüklenir */ if (!window.IKILEM_CFG || window.IKILEM_CFG.demo) document.write('<script src="seed-data.js?v=ab393ab194"><\/script>');</script>
 <script src="tr-map.js?v=26de640abe"></script>
-<script src="app.js?v=8817a10272"></script>
+<script src="app.js?v=ffae70bac8"></script>
 </body>
 </html>

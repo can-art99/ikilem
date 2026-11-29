@@ -811,3 +811,31 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 }
 /* Sekme açıklama metinleri iki yana yaslı */
 .top .lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+/* Profil simgesi */
+.uav{flex:none;width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--ac) 22%,var(--card));color:var(--ac);font:800 15px "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:.3px}
+.uav svg{width:52%;height:52%}
+.uav.pf{width:52px;height:52px;border-radius:15px;font-size:19px}
+.uav.big{width:64px;height:64px;border-radius:18px;font-size:24px}
+.uav.none{--ac:var(--mut);border:1.5px dashed var(--ln);background:transparent}
+#ptitle{display:flex;align-items:center;gap:12px}
+.avbtn{position:relative;border:0;padding:0;background:none;cursor:pointer;display:inline-flex}
+.avedit{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:99px;display:grid;place-items:center;background:var(--ink);color:var(--bg);border:2px solid var(--bg)}
+.avedit svg{width:12px;height:12px}
+.avmod .avtop{display:flex;align-items:center;gap:14px;margin:12px 0}
+.avmod .avseg{flex:1}
+.avicons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.avicons[hidden]{display:none}
+.avo{aspect-ratio:1;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.avo svg{width:50%;height:50%}
+.avo.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--card));color:var(--ac)}
+.avlt input{text-transform:uppercase;font-weight:700;letter-spacing:1px}
+.avcl{margin:4px 0 6px}
+.avcols{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.avc{width:32px;height:32px;border-radius:99px;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px var(--card)}
+.avc.on{border-color:var(--ink)}
+/* Şehir kutusu */
+.mycity{display:flex;align-items:center;gap:10px;font-weight:600}
+.mycity select{min-width:180px;width:auto}
+/* Eserler / Kullanıcılar düğmeleri içerikle aynı genişlikte */
+.lbm{max-width:none;width:100%;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:601px){.lbm{max-width:420px}}

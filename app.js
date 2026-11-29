@@ -53,6 +53,12 @@ const IP = {
   sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
   moon: '<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/>',
   eye: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+  heart: '<path d="M8 13.5S2.5 10.2 2.5 6.3A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.3C13.5 10.2 8 13.5 8 13.5z"/>',
+  crown: '<path d="M2.5 5l2.8 2.6L8 3.5l2.7 4.1L13.5 5l-1.2 7H3.7z"/><path d="M4 13.5h8"/>',
+  rocket: '<path d="M9.5 2.5c2.5.3 3.7 1.5 4 4L9 11 5 7z"/><path d="M5 7L3 7.5 2 10l2.5-.5M9 11l-.5 2-2.5 1 .5-2.5"/><circle cx="10" cy="6" r="1"/>',
+  coffee: '<path d="M3 6h8v3.5A3.5 3.5 0 0 1 7.5 13h-1A3.5 3.5 0 0 1 3 9.5z"/><path d="M11 7h1a1.5 1.5 0 0 1 0 3h-1M5.5 2.5v1.5M8 2.5v1.5"/>',
+  pizza: '<path d="M8 14L2.5 4a10 10 0 0 1 11 0z"/><circle cx="7" cy="6.5" r=".8"/><circle cx="9.5" cy="8.5" r=".8"/>',
+  plus: '<path d="M8 3.5v9M3.5 8h9"/>',
   pin: '<path d="M8 14.5s-4.5-4-4.5-7.5a4.5 4.5 0 0 1 9 0c0 3.5-4.5 7.5-4.5 7.5z"/><circle cx="8" cy="7" r="1.6"/>',
   zoom: '<path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/>',
   bell: '<path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1.2 1.5H2.8z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/>',
@@ -267,7 +273,7 @@ async function sbApi() {
   const loadMe = async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { me = null; return null; }
-    const { data: rows } = await sb.rpc('my_profile'); const data = (rows || [])[0] || null;
+    let { data: rows, error: pe } = await sb.rpc('my_profile2'); if (pe) ({ data: rows } = await sb.rpc('my_profile')); const data = (rows || [])[0] || null;
     me = data || { id: session.user.id, username: session.user.email.split('@')[0], is_admin: false }; me.email = session.user.email;
     return me;
   };
@@ -309,7 +315,8 @@ async function sbApi() {
     myCupPredictions: async () => me ? ok(await sb.rpc('my_cup_predictions')) || [] : [],
     predictCup: async (tid, wid) => { ok(await sb.rpc('predict_cup', { p_tour: tid, p_work: wid })); },
     myPoints: async () => { if (!me) return null; const r = ok(await sb.rpc('my_points')); if (r && me) me.points = r.points; return r; },
-    pointsBoard: async days => ok(await sb.rpc('points_leaderboard', { p_days: days })) || [],
+    pointsBoard: async days => ok(await sb.rpc('points_board', { p_days: days })) || [],
+    setAvatar: async v => { ok(await sb.rpc('set_avatar', { p_value: v })); if (me) me.avatar = v; },
     track: async vid => { try { await sb.rpc('track_visit', { p_vid: vid }); } catch (e) { } },
     pushSub: async j => { ok(await sb.rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth })); },
     pushUnsub: async ep => { ok(await sb.from('push_subs').delete().eq('endpoint', ep)); },
@@ -390,6 +397,11 @@ const msg = (el, t, k) => { el.textContent = t; el.className = 'msg ' + (k || ''
 let toastT;
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
 
+/* ---------- Profil simgesi ---------- */
+const AV_ICONS = { star: 'star', movie: 'movie', book: 'book', music: 'song', gamepad: 'game', pizza: 'pizza', coffee: 'coffee', heart: 'heart', flame: 'flame', crown: 'crown', rocket: 'rocket', moon: 'moon' };
+const AV_COLORS = ['#e0533f', '#e9a23b', '#2a9d8f', '#4a63e7', '#9b59b6', '#d35d8a', '#6b7280', '#16a34a'];
+const avParse = v => { const m = /^(i|l):([^:]+):(#[0-9a-f]{6})$/.exec(v || ''); return m ? { m: m[1], v: m[2], c: m[3] } : null; };
+const avHtml = (v, uname, cls) => { const a = avParse(v); if (!a) return ''; return `<span class="uav ${cls || ''}" style="--ac:${a.c}" aria-hidden="true">${a.m === 'i' ? ico(AV_ICONS[a.v] || 'star') : esc(a.v)}</span>`; };
 const hasImg = w => /^https:\/\//.test(w.image_url || '');
 // Yüklenemeyen görsel boş kutu olarak kalmasın: yerine baş harf rozeti koyulur, büyütme kapatılır
 document.addEventListener('error', e => {
@@ -643,7 +655,7 @@ async function rLider() {
     const dd = ui.lbDays ?? 7;
     $('#tabs').innerHTML = `<div class="subs"><button type="button" class="fsub ${dd === 7 ? 'on' : ''}" data-lbd="7">Bu hafta</button><button type="button" class="fsub ${dd === 30 ? 'on' : ''}" data-lbd="30">Bu ay</button><button type="button" class="fsub ${dd === 0 ? 'on' : ''}" data-lbd="0">Tüm zamanlar</button></div>`;
     const us = await cached('pb' + dd, 30000, () => api.pointsBoard(dd)), me = api.me();
-    $('#lb').innerHTML = us.length ? us.map((u, i) => { const L = lvl(u.total); return `<li class="lr ur ${L.i >= 5 ? 'gold' : ''} ${i === 0 ? 'first' : ''} ${me && me.username === u.username ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="lvb l${L.i}">${ico('star')}</span><div><b>@${esc(u.username)}</b><span class="mut">${esc(L.name)}</span></div><div class="elo"><b>${Number(u.pts).toLocaleString('tr')}</b><span class="mut pu">yıldız</span></div></li>`; }).join('')
+    $('#lb').innerHTML = us.length ? us.map((u, i) => { const L = lvl(u.total); return `<li class="lr ur ${L.i >= 5 ? 'gold' : ''} ${i === 0 ? 'first' : ''} ${me && me.username === u.username ? 'me' : ''}"><span class="rk">${i + 1}</span>${avHtml(u.avatar, u.username, 'lb') || `<span class="lvb l${L.i}">${ico('star')}</span>`}<div><b>@${esc(u.username)}</b><span class="mut">${esc(L.name)}</span></div><div class="elo"><b>${Number(u.pts).toLocaleString('tr')}</b><span class="mut pu">yıldız</span></div></li>`; }).join('')
       : '<li class="empty">Bu dönemde henüz yıldız kazanan yok. Oy ver, ilk sen ol.</li>';
     return;
   }
@@ -752,7 +764,7 @@ async function rProfil() {
   const me = api.me();
   $('#pacts').innerHTML = me ? `<button class="btn ghost sm" type="button" data-act="city">${me.city ? 'Şehrini değiştir' : 'Şehrini seç'}</button><button class="btn ghost sm" type="button" id="pwchange">Şifreni değiştir</button><button class="btn ghost sm" type="button" id="logout">Çıkış yap</button>`
     : '<button class="btn ghost sm" type="button" id="loginBtn2">Giriş yap</button><button class="btn sm" type="button" data-act="signup">Üye ol</button>';
-  $('#ptitle').textContent = me ? '@' + me.username : 'Profil';
+  $('#ptitle').innerHTML = me ? `<button type="button" class="avbtn" id="avbtn" aria-label="Profil simgeni değiştir">${avHtml(me.avatar, me.username, 'pf') || `<span class="uav pf none" aria-hidden="true">${ico('plus')}</span>`}<span class="avedit">${ico('pen')}</span></button><span>@${esc(me.username)}</span>` : 'Profil';
   $('#pmail').hidden = !me?.email; if (me?.email) $('#pmail').innerHTML = `${ico('mail')}<span>${esc(me.email)}</span><span class="mut">· yalnızca sen görürsün</span>`;
   $('#delacc').hidden = !me; if (!me) $('#delacc').open = false; paintNotif();
   if (!me) {
@@ -982,8 +994,8 @@ function mapSvg(win, byId, sel) {
 function cityBar(sel) {
   const me = api.me(), el = $(sel); if (!el) return;
   el.hidden = !me; el.innerHTML = !me ? ''
-    : me.city ? `<span>Şehrin: <b>${esc(cityName(me.city))}</b></span><button class="btn ghost sm" type="button" data-act="city">Değiştir</button>`
-    : '<button class="btn sm" type="button" data-act="city">Şehrini seç</button>';
+    // Şehir kutudan seçilir; seçim yılda bir değiştirilebildiği için kaydetmeden önce onay penceresi açılır
+    : `<label class="mycity" for="mycity"><span>Şehrin</span><select id="mycity">${me.city ? '' : '<option value="" selected>Şehrini seç…</option>'}${MAP.names.map((n, i) => [n, i + 1]).sort((x, y) => x[0].localeCompare(y[0], 'tr')).map(([n, i]) => `<option value="${i}" ${i === me.city ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
 }
 const cityOpts = sel => '<option value="0">Türkiye geneli</option>' + MAP.names.map((n, i) => [n, i + 1]).sort((x, y) => x[0].localeCompare(y[0], 'tr')).map(([n, i]) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
 async function rSehirler(force) {
@@ -1091,7 +1103,7 @@ function openCity() {
   $('#csel').innerHTML = '<option value="">Seç…</option>' + o.map(([n, i]) => `<option value="${i}">${esc(n)}</option>`).join('');
   $('#csel').value = me?.city || ''; msg($('#cmsg'), ''); $('#cov').classList.add('on'); setTimeout(() => $('#csel').focus(), 30);
 }
-function closeCity() { $('#cov').classList.remove('on'); ui.afterCity = null; }
+function closeCity() { $('#cov').classList.remove('on'); ui.afterCity = null; cityBar('#citybar'); }
 async function rQuar() {
   const [qs, ts] = await Promise.all([api.quarantineGroups(), getTopics()]);
   const tn = id => { const t = ts.find(x => x.id === id); return t ? SHORT[t.slug] || t.title : 'Konu'; }, cn = (tid, cid) => candOf(ts.find(x => x.id === tid), cid)?.title || '';
@@ -1484,8 +1496,41 @@ document.addEventListener('mousemove', e => {
   tip.textContent = p.dataset.t; tip.hidden = false;
   tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
 });
-document.addEventListener('change', e => { if (e.target.id === 'cpick') setScope(Number(e.target.value)); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'cpick') setScope(Number(e.target.value));
+  if (e.target.id === 'mycity') { const v = Number(e.target.value); if (!v || v === api.me()?.city) return; openCity(); $('#csel').value = String(v); }
+});
 $('#cov').addEventListener('click', e => { if (e.target.id === 'cov') closeCity(); });
+/* Profil simgesi seçici */
+function avPaint() {
+  const st = ui.av, cur = `${st.m}:${st.m === 'i' ? st.ic : (st.l || '?')}:${st.c}`;
+  $('#avprev').innerHTML = avHtml(st.m === 'l' && !st.l ? `l:?:${st.c}` : cur, '', 'pf big') || '';
+  document.querySelectorAll('[data-avm]').forEach(b => b.classList.toggle('on', b.dataset.avm === st.m));
+  $('#avicons').hidden = st.m !== 'i'; $('#avltl').hidden = st.m !== 'l';
+  $('#avicons').innerHTML = Object.keys(AV_ICONS).map(k => `<button type="button" class="avo ${st.ic === k ? 'on' : ''}" data-avi="${k}" aria-label="${k}" style="--ac:${st.c}">${ico(AV_ICONS[k])}</button>`).join('');
+  $('#avcols').innerHTML = AV_COLORS.map(c => `<button type="button" class="avc ${st.c === c ? 'on' : ''}" data-avc="${c}" style="background:${c}" aria-label="Renk"></button>`).join('');
+}
+function openAvatar() {
+  const me = api.me(); if (!me) return; if (!api.setAvatar) return toast('Önizleme modunda kullanılamaz.');
+  const a = avParse(me.avatar) || { m: 'i', v: 'star', c: AV_COLORS[0] };
+  ui.av = { m: a.m, ic: a.m === 'i' ? a.v : 'star', l: a.m === 'l' ? a.v : (me.username || '').slice(0, 2).toLocaleUpperCase('tr').replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, ''), c: a.c };
+  $('#avlt').value = ui.av.l; msg($('#avmsg'), ''); avPaint(); $('#avov').classList.add('on');
+}
+const closeAvatar = () => $('#avov').classList.remove('on');
+document.addEventListener('click', e => {
+  if (e.target.closest('#avbtn')) return openAvatar();
+  if (!ui.av || !$('#avov').classList.contains('on')) return;
+  const b = e.target.closest('[data-avm],[data-avi],[data-avc]');
+  if (b) { if (b.dataset.avm) ui.av.m = b.dataset.avm; if (b.dataset.avi) ui.av.ic = b.dataset.avi; if (b.dataset.avc) ui.av.c = b.dataset.avc; avPaint(); return; }
+  if (e.target.id === 'avov' || e.target.id === 'avcancel') return closeAvatar();
+});
+$('#avlt').addEventListener('input', e => { const v = e.target.value.toLocaleUpperCase('tr').replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, '').slice(0, 2); e.target.value = v; ui.av.l = v; avPaint(); });
+$('#avclear').addEventListener('click', async () => { try { await api.setAvatar(null); closeAvatar(); C.clear(); toast('Profil simgen kaldırıldı.'); await render(); } catch (er) { msg($('#avmsg'), tr(er.message), 'err'); } });
+$('#avform').addEventListener('submit', async e => {
+  e.preventDefault(); const st = ui.av;
+  if (st.m === 'l' && !st.l) return msg($('#avmsg'), 'En az bir harf yaz.', 'err');
+  try { await api.setAvatar(`${st.m}:${st.m === 'i' ? st.ic : st.l}:${st.c}`); closeAvatar(); C.clear(); toast('Profil simgen kaydedildi.'); await render(); } catch (er) { msg($('#avmsg'), tr(er.message), 'err'); }
+});
 $('#cform').addEventListener('submit', async e => {
   e.preventDefault(); const v = Number($('#csel').value), m = $('#cmsg');
   if (!v) return msg(m, 'Bir şehir seç.', 'err');
