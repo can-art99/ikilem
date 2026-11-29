@@ -381,7 +381,7 @@ button.wt{cursor:zoom-in}
 .wt .zi svg{width:10px;height:10px}
 .cth{flex:none;position:relative;width:44px;height:44px;border-radius:12px;overflow:hidden;border:0;padding:0;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--k);margin:4px}
 button.cth{cursor:zoom-in;background:var(--bg)}
-.cth img{width:100%;height:100%;object-fit:cover}
+.cth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cth.ph{background:color-mix(in srgb,var(--k) 22%,var(--card));color:color-mix(in srgb,var(--k) 70%,var(--ink));font:700 15px "Plus Jakarta Sans",Inter,sans-serif;box-shadow:none;margin:0;width:40px;height:40px;border:2px solid var(--k)}
 .ov{display:none;overflow-y:auto;overscroll-behavior:contain;place-items:initial;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .ov.on{display:flex}
@@ -581,8 +581,8 @@ body:not([data-v=profil]) #ubox .who{display:none}
 .galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px}
 .gi{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--ln);border-radius:14px;background:var(--bg)}
 .gi.miss{border-style:dashed}
-.gth{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;border:0;padding:0;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;cursor:zoom-in}
-.gth img{width:100%;height:100%;object-fit:cover}
+.gth{flex:none;position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:0;padding:0;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;cursor:zoom-in}
+.gth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gth.ph0{cursor:default;font:700 18px "Plus Jakarta Sans",Inter,sans-serif;color:var(--mut)}
 .gb{flex:1;min-width:0;display:grid;gap:2px}
 .gb b{font-size:14.5px}
@@ -767,4 +767,4 @@ button.media.zb:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 @media(min-width:901px){.mapfab{display:none}}
 
 /* Marka logoları (Wikimedia'daki çizim dosyaları): kırpılmadan, beyaz zemin üstünde */
-img[src*=".svg/"]{object-fit:contain!important;background:#fff!important;padding:10%;box-sizing:border-box}
+img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;background:#fff!important;padding:12%;box-sizing:border-box}
