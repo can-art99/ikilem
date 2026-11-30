@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="İkilem">
 <meta name="theme-color" content="#f6f5f2">
-<link rel="stylesheet" href="style.css?v=a2b708398b">
+<link rel="stylesheet" href="style.css?v=499a387070">
 </head>
 <body>
 <section class="intro" id="intro" hidden aria-labelledby="introt">
@@ -73,6 +73,7 @@
 </div><div class="npanel" id="npanel" role="region" aria-label="Bildirimler" hidden></div></header>
 
 <main>
+<div class="sitebar" id="sitebar" role="status" hidden></div>
 <section class="view on" id="v-duello">
   <div class="top">
     <div><h1>Hangisi daha iyi?</h1><p class="lead">İki eser, sınırlı süre. Oy ver, toplulukla karşılaştır, yeni bir şey keşfet. Düello sonuçları Liderler tablosunu belirler.</p></div>
@@ -260,7 +261,13 @@
             <p class="msg" id="tmsg" role="status"></p>
           </form>
         </div></div><div><div class="panel"><h2 class="ph0">Açık düellolar</h2><div class="list" id="act"></div></div></div></div></div>
-    <div class="atab" data-at="denetim" hidden><div class="cols"><div class="panel"><h2 class="ph0">Karantinadaki oylar</h2>
+    <div class="atab" data-at="denetim" hidden><div class="panel" id="sitep"><h2 class="ph0">Site kontrolü</h2>
+        <p class="mut sm0">Her işlemden önce onay istenir. Durdurulan oylama sunucuda da kapanır; kullanıcılar oy veremez, sitede bilgi şeridi görür.</p>
+        <div class="sctl" id="sctl"></div>
+        <div class="srst"><h3 class="ph0">Türkiye oylarını sıfırla</h3><p class="mut sm0">Seçilen konudaki bütün oylar ve değiştirme hakları silinir; geri alınamaz.</p>
+          <div class="prow2"><label for="srtopic">Konu<select id="srtopic"><option value="">Bütün konular</option></select></label><button class="btn danger sm" type="button" id="srbtn">Oyları sıfırla</button></div></div>
+        <p class="msg" id="smsg" role="status"></p></div>
+      <div class="cols"><div class="panel"><h2 class="ph0">Karantinadaki oylar</h2>
         <p class="mut sm0">Aynı ağdan kısa sürede yığılan oylar otomatik olarak buraya düşer ve sayılmaz. İnceleyip onayla ya da iptal et.</p>
         <div class="list" id="quar"></div></div><div class="panel"><h2 class="ph0">Onay bekleyen öneriler</h2><div class="list" id="pend"></div></div></div>
       <div class="panel bwp" id="bwp">
@@ -366,6 +373,16 @@
     <div class="row"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="avcancel">Vazgeç</button><button class="lnk" type="button" id="avclear">Simgeyi kaldır</button></div>
   </form>
 </div>
+<div class="ov" id="cfov">
+  <form class="mod" id="cfform" novalidate>
+    <h2 id="cft">Emin misin?</h2>
+    <p class="mut sm0" id="cfx"></p>
+    <label for="cfw" id="cfwl" hidden><span id="cfwt"></span><input id="cfw" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <p class="msg" id="cfmsg" role="status"></p>
+    <div class="row"><button class="btn" type="submit" id="cfok">Evet, uygula</button><button class="btn ghost" type="button" id="cfno">Vazgeç</button></div>
+  </form>
+</div>
+<div class="maint" id="maint" hidden><div><span class="maint-i" aria-hidden="true">🛠</span><h1>Kısa bir bakımdayız</h1><p id="maintx">İkilem'i iyileştiriyoruz. Birazdan tekrar burada olacağız.</p><button class="btn" type="button" id="maintr">Yeniden dene</button></div></div>
 <div class="ov" id="cov">
   <form class="mod" id="cform" novalidate>
     <h2>Şehrini seç</h2>
@@ -403,6 +420,6 @@
 <script src="config.js?v=49391aa73e"></script>
 <script>/* Önizleme verisi yalnızca demo modunda yüklenir */ if (!window.IKILEM_CFG || window.IKILEM_CFG.demo) document.write('<script src="seed-data.js?v=ab393ab194"><\/script>');</script>
 <script src="tr-map.js?v=26de640abe"></script>
-<script src="app.js?v=e09784b39d"></script>
+<script src="app.js?v=088ddd8c99"></script>
 </body>
 </html>

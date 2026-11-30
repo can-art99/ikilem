@@ -871,3 +871,15 @@ img[src*=".svg/"]{object-fit:contain!important;object-position:center!important;
 .cupstrip .cs-t b{font-size:14.5px}.cupstrip .cs-t .mut{font-size:12.5px}
 .cupstrip .cs-go{font-weight:600;font-size:13px;color:var(--a);white-space:nowrap}
 .cpred label{display:block;line-height:1.5}
+
+.sitebar{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#e9a23b 18%,var(--card));border:1px solid color-mix(in srgb,#e9a23b 45%,var(--ln));font-size:14px;font-weight:500}
+body.duelpause #v-duello .pick,body.natpause #v-turkiye .vbtn{pointer-events:none;opacity:.45}
+.maint{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);padding:24px;text-align:center}
+.maint[hidden]{display:none}.maint>div{max-width:420px}.maint-i{font-size:44px}.maint h1{font-size:26px;margin:10px 0 8px}.maint p{color:var(--mut);margin:0 0 18px}
+.sctl{display:grid;gap:10px;margin:12px 0 18px}
+.sitem{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border:1px solid var(--ln);border-radius:12px}
+.sitem.warn{border-color:color-mix(in srgb,#e9a23b 60%,var(--ln));background:color-mix(in srgb,#e9a23b 10%,var(--card))}
+.sitem b{font-size:15px}.sst{margin-left:8px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg)}
+.sitem.warn .sst{background:#e9a23b;color:#121214}.sitem p{margin:4px 0 0}.sitem .btn{flex:none}
+.smtx{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13px;font-weight:600}.smtx input{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:14px Inter,sans-serif}
+.srst{border-top:1px solid var(--ln);padding-top:14px}

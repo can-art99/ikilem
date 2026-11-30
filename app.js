@@ -200,6 +200,9 @@ function demoApi() {
     addDuel: async (a, b, h, f) => { if (f) S.duels.forEach(d => { d.featured = false; }); mk(a, b, h, f); },
     closeDuel: async id => { const d = S.duels.find(x => x.id === id); if (d) close(d); },
     expire: async () => { S.duels.forEach(d => { if (d.status === 'active' && d.ends_at <= Date.now()) close(d); }); },
+    siteStatus: async () => S.site || (S.site = { maintenance: false, duels_paused: false, national_paused: false }),
+    siteSet: async (k, on, m) => { const x = S.site || (S.site = {}); if (k === 'maintenance') { x.maintenance = on; x.maintenance_msg = m || null; } else x[k === 'duels' ? 'duels_paused' : 'national_paused'] = on; return { ...x }; },
+    resetNational: async () => 0,
     topics: async () => SN,
     cands: async tid => SN.find(t => t.id === tid)?.candidates || [],
     candsByIds: async ids => SN.flatMap(t => t.candidates).filter(c => ids.includes(c.id)),
@@ -331,6 +334,9 @@ async function sbApi() {
     keyStatus: async () => ok(await sb.rpc('admin_key_status')),
     getKeys: async () => ok(await sb.rpc('admin_get_keys')),
     setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
+    siteStatus: async () => ok(await sb.rpc('site_status')),
+    siteSet: async (k, on, m) => ok(await sb.rpc('admin_site_set', { p_key: k, p_on: on, p_msg: m || null })),
+    resetNational: async tid => ok(await sb.rpc('admin_reset_national', { p_topic: tid || null })),
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
     releaseWorks: async n => ok(await sb.rpc('admin_release_works', { p_count: n })),
     releaseCat: async (c, n) => ok(await sb.rpc('admin_release_category', { p_cat: c, p_count: n })),
@@ -951,7 +957,7 @@ $('#bwform').addEventListener('submit', async e => { e.preventDefault(); const w
 document.addEventListener('click', async e => { const b = e.target.closest('[data-bwdel]'); if (!b) return;
   try { await api.setBanned(b.dataset.bwdel, null, false); msg($('#bwmsg'), `"${b.dataset.bwdel}" listeden çıkarıldı.`, 'ok'); await rBanned(); } catch (er) { msg($('#bwmsg'), tr(er.message), 'err'); } });
 async function rTools() {
-  if (ui.at === 'denetim') rBanned();
+  if (ui.at === 'denetim') { rBanned(); rSite(); }
   if (ui.at === 'icerik') rGallery();
   if (ui.at === 'duello') rPool();
   await fillDuelSel();
@@ -962,12 +968,68 @@ async function rTools() {
   $('#pend').innerHTML = pend.map(p => pRow(p, true)).join('') || '<p class="empty">Onay bekleyen öneri yok.</p>';
   $('#act').innerHTML = act.map(d => `<div class="prow"><span class="tag">${CATS[d.a.category]}</span><div><b>${esc(d.a.title)}</b> <span class="mut">vs</span> <b>${esc(d.b.title)}</b> <span class="mut">· ${d.votes_a + d.votes_b} oy · <span data-end="${+d.ends_at}"></span></span></div><button class="btn ghost sm" data-endnow="${esc(d.id)}">Şimdi bitir</button></div>`).join('') || '<p class="empty">Açık düello yok.</p>';
 }
+/* ---------- Site durumu: bakım, durdurulan oylamalar ---------- */
+async function loadSite() { try { ui.site = await api.siteStatus() || {}; } catch (e) { ui.site = ui.site || {}; } applySite(); }
+function applySite() {
+  const s = ui.site || {}, adm = !!api.me()?.is_admin, b = document.body;
+  b.classList.toggle('duelpause', !!s.duels_paused || !!s.maintenance); b.classList.toggle('natpause', !!s.national_paused || !!s.maintenance);
+  const m = $('#maint'); if (m) { m.hidden = !(s.maintenance && !adm && ui.v !== 'yonetim'); $('#maintx').textContent = s.maintenance_msg || "İkilem'i iyileştiriyoruz. Birazdan tekrar burada olacağız."; }
+  const bar = $('#sitebar'); if (!bar) return;
+  const t = ui.v === 'yonetim' ? (s.maintenance ? 'Site bakım modunda: kullanıcılar bakım ekranını görüyor.' : '')
+    : s.maintenance && adm ? 'Bakım modu açık. Sen yönetici olduğun için siteyi görüyorsun.'
+    : ui.v === 'duello' && s.duels_paused ? 'Düello oylaması kısa süreliğine durduruldu. Süreler işlemiyor, kimse hak kaybetmiyor.'
+    : ui.v === 'turkiye' && s.national_paused ? 'Türkiye oylaması kısa süreliğine durduruldu. Sonuçları görebilirsin; oy verme birazdan açılacak.' : '';
+  bar.textContent = t; bar.hidden = !t;
+}
+setInterval(() => { if (document.visibilityState === 'visible') loadSite(); }, 60000);
+document.addEventListener('click', e => { if (e.target.id === 'maintr') loadSite(); });
+// Onay penceresi: confirmBox({ title, text, word, ok }) → true/false
+function confirmBox(o) {
+  return new Promise(res => {
+    const ov = $('#cfov'), f = $('#cfform'), w = $('#cfw'); $('#cft').textContent = o.title || 'Emin misin?'; $('#cfx').textContent = o.text || '';
+    $('#cfwl').hidden = !o.word; $('#cfwt').textContent = o.word ? `Onaylamak için ${o.word} yaz` : ''; w.value = ''; $('#cfok').textContent = o.ok || 'Evet, uygula';
+    $('#cfok').classList.toggle('danger', !!o.danger); msg($('#cfmsg'), ''); ov.classList.add('on');
+    setTimeout(() => (o.word ? w : $('#cfno')).focus(), 30);
+    const done = v => { ov.classList.remove('on'); f.onsubmit = null; $('#cfno').onclick = null; res(v); };
+    f.onsubmit = e => { e.preventDefault(); if (o.word && w.value.trim().toLocaleUpperCase('tr') !== o.word) { msg($('#cfmsg'), `Tam olarak ${o.word} yazmalısın.`, 'err'); return; } done(true); };
+    $('#cfno').onclick = () => done(false);
+  });
+}
+const SITEK = [
+  { k: 'maintenance', f: 'maintenance', l: 'Bakım modu', on: 'Site bakımda', off: 'Site açık', d: 'Açıkken yöneticiler dışında herkes bakım ekranını görür, hiçbir oy verilemez.' },
+  { k: 'duels', f: 'duels_paused', l: 'Düello oylaması', on: 'Durduruldu', off: 'Açık', d: 'Durdurunca oy verilemez, yeni düello açılmaz ve süreler işlemez; açınca kalan süreler kaldığı yerden devam eder.', inv: true },
+  { k: 'national', f: 'national_paused', l: 'Türkiye oylaması', on: 'Durduruldu', off: 'Açık', d: 'Durdurunca oy verilemez ve tercih değiştirilemez; sonuçlar görünmeye devam eder.', inv: true },
+];
+async function rSite() {
+  await loadSite(); const s = ui.site || {};
+  $('#sctl').innerHTML = SITEK.map(x => { const st = !!s[x.f];
+    return `<div class="sitem ${st ? 'warn' : ''}"><div><b>${x.l}</b><span class="sst">${st ? x.on : x.off}</span><p class="mut sm0">${x.d}</p>${x.k === 'maintenance' ? `<label for="smtx" class="smtx">Bakım ekranındaki mesaj (isteğe bağlı)<input id="smtx" maxlength="160" placeholder="Birazdan döneceğiz." value="${esc(s.maintenance_msg || '')}"></label>` : ''}</div>
+      <button type="button" class="btn sm ${st ? '' : 'ghost'}" data-sset="${x.k}" data-son="${st ? 0 : 1}">${x.k === 'maintenance' ? (st ? 'Bakımı bitir' : 'Bakıma al') : st ? 'Yeniden aç' : 'Durdur'}</button></div>`; }).join('');
+  const sel = $('#srtopic'); if (sel.options.length < 2) { try { (ui.topics || await api.topics()).forEach(t => sel.insertAdjacentHTML('beforeend', `<option value="${esc(t.id)}">${esc(SHORT[t.slug] || t.title)}</option>`)); } catch (e) { } }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-sset]'); if (!b) return;
+  const x = SITEK.find(y => y.k === b.dataset.sset), on = b.dataset.son === '1';
+  const txt = { maintenance: on ? 'Site bakıma alınacak. Yöneticiler dışında kimse siteyi kullanamaz, bütün oylamalar kapanır.' : 'Bakım bitecek ve site herkese açılacak.',
+    duels: on ? 'Düello oylaması durdurulacak. Kimse oy veremez, yeni düello açılmaz, süreler durur.' : 'Düello oylaması yeniden açılacak. Açık düelloların süresi durdurulduğu kadar uzatılır.',
+    national: on ? 'Türkiye oylaması durdurulacak. Kimse oy veremez ya da tercih değiştiremez.' : 'Türkiye oylaması yeniden açılacak.' }[x.k];
+  if (!await confirmBox({ title: `${x.l}: ${on ? (x.k === 'maintenance' ? 'bakıma al' : 'durdur') : (x.k === 'maintenance' ? 'bakımı bitir' : 'yeniden aç')}?`, text: txt, danger: on })) return;
+  b.disabled = true;
+  try { ui.site = await api.siteSet(x.k, on, x.k === 'maintenance' ? $('#smtx')?.value : null); applySite(); msg($('#smsg'), `${x.l}: ${on ? x.on.toLocaleLowerCase('tr') : x.off.toLocaleLowerCase('tr')}.`, 'ok'); await rSite(); }
+  catch (er) { msg($('#smsg'), tr(er.message), 'err'); b.disabled = false; }
+});
+document.addEventListener('click', async e => {
+  if (e.target.id !== 'srbtn') return;
+  const sel = $('#srtopic'), tid = sel.value, nm = sel.options[sel.selectedIndex].text;
+  if (!await confirmBox({ title: tid ? `${nm} oyları sıfırlansın mı?` : 'Bütün Türkiye oyları sıfırlansın mı?', text: `${tid ? `"${nm}" konusundaki` : 'Bütün konulardaki'} oylar ve kullanıcıların değiştirme hakları kalıcı olarak silinecek. Bu işlem geri alınamaz.`, word: 'SIFIRLA', ok: 'Oyları sil', danger: true })) return;
+  try { const n = await api.resetNational(tid ? +tid : null); C.clear(); msg($('#smsg'), `${n} oy silindi.`, 'ok'); } catch (er) { msg($('#smsg'), tr(er.message), 'err'); }
+});
 function renderUser() {
   const me = api.me(), r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   $('#ubox').innerHTML = (api.demo ? '<span class="demo">Önizleme</span>' : '') + `<button class="tbtn" id="themeBtn" type="button" aria-label="${dark ? 'Açık temaya geç' : 'Koyu temaya geç'}" title="${dark ? 'Açık tema' : 'Koyu tema'}">${ico(dark ? 'sun' : 'moon')}</button>` + (me ? `<button class="tbtn nbtn" id="notifBtn" type="button" aria-label="Bildirimler" aria-expanded="false" aria-controls="npanel">${ico('bell')}<i class="ndot" id="ndot" hidden></i></button><a class="who" href="#profil">@${esc(me.username)}<span class="wpts" title="${esc(lvl(me.points).name)}">${ico('star')}${(+me.points || 0).toLocaleString('tr')}</span></a>` : '<button class="btn ghost sm" id="loginBtn" type="button">Giriş yap</button><button class="btn sm" id="signupBtn" type="button">Üye ol</button>');
 }
 async function render() {
-  renderUser(); closeNotifs(); loadNotifs().then(paintNdot);
+  renderUser(); closeNotifs(); loadNotifs().then(paintNdot); applySite();
   try { await ({ duello: rKesfet, turkiye: rSehirler, liderler: rLider, profil: rProfil, yonetim: rAdmin, gizlilik: async () => { } })[ui.v](); } catch (e) { toast(tr(e.message)); }
   cdUpd();
 }
@@ -1624,6 +1686,7 @@ async function poll() {
   if (!api.demo) $('#foot').innerHTML = 'İkilem · Görseller ve alıntılar eser sahiplerine aittir. Film ve dizi görselleri TMDB API ile sağlanır; bu ürün TMDB tarafından onaylanmamıştır. Kitap kapakları Open Library, oyun kapakları IGDB, albüm kapakları Deezer kaynaklıdır. Bazı yemek fotoğrafları Pexels\'tendir. Kişi ve yemek fotoğrafları Wikimedia Commons\'tan serbest lisansla, fotoğrafçısı ve lisansı belirtilerek kullanılır. Marka adları ve logoları sahiplerine aittir; yalnızca markayı tanıtmak için gösterilir, İkilem bu markalarla bağlantılı değildir ve onlar tarafından desteklenmez.' + PL;
   if (api.demo) $('#foot').innerHTML = 'İkilem · Önizleme: veriler bu sayfada tutulur, sayfa yenilenince sıfırlanır.' + PL;
   try { await api.init(); } catch (e) { }
+  await loadSite();
   try { let v = localStorage.getItem('ikilem-vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toLowerCase(); localStorage.setItem('ikilem-vid', v); } api.track(v); } catch (e) { api.track('anon-' + Math.random().toString(36).slice(2, 12)); }
   api.onAuth(ev => { C.clear(); if (ev === 'PASSWORD_RECOVERY') openAuth('newpw'); if (api.me() && !$('#intro').hidden) introDone(); render(); });
   if (RECOVERY && api.me()) setTimeout(() => openAuth('newpw'), 300);
