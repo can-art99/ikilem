@@ -4,8 +4,8 @@
 const CFG = window.IKILEM_CFG || { demo: true };
 const URLH = location.hash + location.search, RECOVERY = /type=recovery/.test(URLH), LINKERR = /error_code=([a-z_]+)/.exec(URLH);
 let SEED = window.IKILEM_SEED; // önizleme verisi; yalnızca demo modunda yüklenir
-const CATS = { film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'PC/konsol oyunu', moyun: 'Mobil oyun', masa: 'Masa oyunu', kitap: 'Yerli roman', ykitap: 'Yabancı roman', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', sanatci: 'Yerli sanatçı', ysanatci: 'Yabancı sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Abur cubur', icecek: 'İçecek markası', gida: 'Gıda markası', mesrubat: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
-const KIND = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', ykitap: 'book', oyun: 'game', moyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', ysanatci: 'person', sarki: 'song', ysarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', mesrubat: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand', otomotiv: 'brand', atistirmalik: 'brand', icecek: 'brand', gida: 'brand', fastfood: 'brand', kahve: 'brand', spor: 'brand', giyim: 'brand' };
+const CATS = { brans: 'Spor dalı', film: 'Yerli film', yfilm: 'Yabancı film', dizi: 'Yerli dizi', ydizi: 'Yabancı dizi', oyun: 'PC/konsol oyunu', moyun: 'Mobil oyun', masa: 'Masa oyunu', kitap: 'Yerli roman', ykitap: 'Yabancı roman', yazar: 'Yazar', siir: 'Şiir', sair: 'Şair', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', sanatci: 'Yerli sanatçı', ysanatci: 'Yabancı sanatçı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Abur cubur', icecek: 'İçecek markası', gida: 'Gıda markası', mesrubat: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
+const KIND = { brans: 'person', film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', kitap: 'book', ykitap: 'book', oyun: 'game', moyun: 'game', masa: 'board', sair: 'person', yazar: 'person', sanatci: 'person', ysanatci: 'person', sarki: 'song', ysarki: 'song', siir: 'by', yemek: 'food', tatli: 'food', mesrubat: 'food', telefon: 'brand', bilgisayar: 'brand', televizyon: 'brand', beyazesya: 'brand', otomotiv: 'brand', atistirmalik: 'brand', icecek: 'brand', gida: 'brand', fastfood: 'brand', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const TALL = { film: 1, yfilm: 1, dizi: 1, ydizi: 1, kitap: 1, ykitap: 1, sair: 1, yazar: 1, sanatci: 1 };
 const LEVELS = [['Çaylak', 0], ['Meraklı', 50], ['Takipçi', 200], ['Eleştirmen', 600], ['Usta', 1500], ['Efsane', 4000]];
 const PERKS = [[50, 'Düello önerebilirsin'], [600, 'Sıralamada Eleştirmen unvanı'], [1500, 'Türkiye oyunu iki kez değiştirebilirsin'], [4000, 'Efsane unvanı ve liderlikte altın çerçeve']];
@@ -43,6 +43,7 @@ const IP = {
   person: '<circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/>',
   song: '<path d="M6 12V3.6l7-1.6v8.2"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="11.5" cy="10.2" r="1.7"/>',
   food: '<path d="M4 2v4.5a2 2 0 0 0 4 0V2M6 6.5V14M11.5 14V2c1.6.8 2.4 2.5 2.4 5h-2.4"/>',
+  ball: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5.2l2.2 1.6-.8 2.6H6.6l-.8-2.6zM8 2.5v2.7M10.2 6.8l2.9-.9M9.4 9.4l1.6 2.6M6.6 9.4 5 12M5.8 6.8l-2.9-.9"/>',
   cup: '<path d="M5 2.5h6v3a3 3 0 0 1-6 0zM5 3.5H3a2 2 0 0 0 2 2.5M11 3.5h2a2 2 0 0 1-2 2.5M8 8.5v3M5.5 13.5h5"/>',
   share: '<path d="M8 10V2.5M5 5.5l3-3 3 3M3.5 9v4.5h9V9"/>',
   chat: '<path d="M2.5 3h11v7.5h-6.5l-3 2.5v-2.5h-1.5z"/>',
@@ -70,7 +71,7 @@ const IP = {
   mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/>',
   other: '<circle cx="8" cy="8" r="5.5"/>'
 };
-const CICON = { film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', moyun: 'phone', masa: 'dice', kitap: 'book', ykitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', ysarki: 'song', sanatci: 'mic', ysanatci: 'mic', yemek: 'food', tatli: 'food', mesrubat: 'food', telefon: 'phone', bilgisayar: 'laptop', televizyon: 'tv', beyazesya: 'washer', otomotiv: 'car', atistirmalik: 'food', icecek: 'brand', gida: 'brand', fastfood: 'food', kahve: 'brand', spor: 'brand', giyim: 'brand' };
+const CICON = { brans: 'ball', film: 'movie', yfilm: 'movie', dizi: 'tv', ydizi: 'tv', oyun: 'game', moyun: 'phone', masa: 'dice', kitap: 'book', ykitap: 'book', siir: 'verse', sair: 'person', yazar: 'pen', sarki: 'song', ysarki: 'song', sanatci: 'mic', ysanatci: 'mic', yemek: 'food', tatli: 'food', mesrubat: 'food', telefon: 'phone', bilgisayar: 'laptop', televizyon: 'tv', beyazesya: 'washer', otomotiv: 'car', atistirmalik: 'food', icecek: 'brand', gida: 'brand', fastfood: 'food', kahve: 'brand', spor: 'brand', giyim: 'brand' };
 const ico = k => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || IP.other}</svg>`;
 const GROUPS = [
   { k: 'ekran', l: 'Film/Dizi', cats: ['film', 'yfilm', 'dizi', 'ydizi'], tp: ['dizi', 'film', 'ydizi', 'yfilm'] },
@@ -78,6 +79,7 @@ const GROUPS = [
   { k: 'muzik', l: 'Müzik', cats: ['sarki', 'ysarki', 'sanatci', 'ysanatci'], tp: ['sanatci', 'ysanatci', 'sarki', 'ysarki'] },
   { k: 'oyun', l: 'Oyun', cats: ['oyun', 'moyun', 'masa'], tp: ['oyun', 'moyun', 'masa'] },
   { k: 'lezzet', l: 'Yeme/İçme', cats: ['yemek', 'tatli', 'atistirmalik', 'mesrubat'], tp: ['yemek', 'tatli', 'atistirmalik', 'mesrubat'] },
+  { k: 'sporg', l: 'Spor', cats: ['brans'], tp: ['brans'] },
   { k: 'marka', l: 'Marka', cats: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'gida', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'], tp: ['telefon', 'bilgisayar', 'televizyon', 'beyazesya', 'otomotiv', 'gida', 'icecek', 'fastfood', 'kahve', 'spor', 'giyim'] }
 ];
 const gOfCat = c => GROUPS.find(g => g.cats.includes(c));
@@ -1011,7 +1013,7 @@ function route() {
 const MAP = window.IKILEM_MAP;
 const cityName = c => MAP.names[c - 1] || '';
 const eloTxt = e => { const v = Math.round(+e || 1500) - 1500; return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
-const SHORT = { dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'PC/konsol oyunu', moyun: 'Mobil oyun', masa: 'Masa oyunu', kitap: 'Yerli roman', ykitap: 'Yabancı roman', yazar: 'Yazar', sair: 'Şair', siir: 'Şiir', sanatci: 'Yerli müzisyen', ysanatci: 'Yabancı müzisyen', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Abur cubur', icecek: 'İçecek markası', gida: 'Gıda markası', mesrubat: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
+const SHORT = { brans: 'Spor dalı', dizi: 'Yerli dizi', film: 'Yerli film', ydizi: 'Yabancı dizi', yfilm: 'Yabancı film', oyun: 'PC/konsol oyunu', moyun: 'Mobil oyun', masa: 'Masa oyunu', kitap: 'Yerli roman', ykitap: 'Yabancı roman', yazar: 'Yazar', sair: 'Şair', siir: 'Şiir', sanatci: 'Yerli müzisyen', ysanatci: 'Yabancı müzisyen', sarki: 'Yerli şarkı', ysarki: 'Yabancı şarkı', yemek: 'Yemek', tatli: 'Tatlı', telefon: 'Telefon', bilgisayar: 'Bilgisayar', televizyon: 'Televizyon', beyazesya: 'Beyaz eşya', otomotiv: 'Otomotiv', atistirmalik: 'Abur cubur', icecek: 'İçecek markası', gida: 'Gıda markası', mesrubat: 'İçecek', fastfood: 'Fast food', kahve: 'Kahve', spor: 'Spor', giyim: 'Giyim' };
 const sum = o => Object.values(o).reduce((a, b) => a + Number(b), 0);
 const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
 async function getTopics(force) { if (!ui.topics || force) ui.topics = await api.topics(); return ui.topics; }

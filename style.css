@@ -718,6 +718,7 @@ body.noscroll{overflow:hidden}
   --g-muzik:light-dark(#f2b81c,#ffcf4a);--gt-muzik:#121214;
   --g-oyun:light-dark(#138a6c,#4cc3a5);--gt-oyun:light-dark(#fff,#121214);
   --g-lezzet:light-dark(#c93d84,#f08ac0);--gt-lezzet:light-dark(#fff,#121214);
+  --g-sporg:light-dark(#1b84c9,#6cbcf0);--gt-sporg:light-dark(#fff,#121214);
   --g-marka:light-dark(#5b6472,#aab3c2);--gt-marka:light-dark(#fff,#121214)}
 .gchips{display:flex;flex-wrap:wrap;gap:8px}
 .gchip{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
