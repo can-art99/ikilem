@@ -20,7 +20,16 @@ Deno.serve(async (req) => {
   const uids = [...new Set(rows.map((r) => r.user_id))];
   const { data: subs } = uids.length ? await sb.from("push_subs").select("id,user_id,endpoint,p256dh,auth").in("user_id", uids) : { data: [] };
   let sent = 0, dead = 0;
-  for (const r of rows) {
+  // Aynı turda bir kullanıcıya 2'den fazla bildirim düşerse tek özet bildirim gider (bir anda bildirim yağmuru olmasın)
+  const by: Record<string, any[]> = {}; for (const r of rows) (by[r.user_id] ||= []).push(r);
+  const send: any[] = [];
+  for (const [u, list] of Object.entries(by)) {
+    if (list.length <= 2) { send.push(...list); continue; }
+    const res = list.filter((r) => r.kind !== "daily");
+    send.push({ user_id: u, kind: "batch", ref: Date.now() % 1e9, title: `${res.length || list.length} düellon sonuçlandı`,
+      body: (res.slice(0, 2).map((r) => String(r.body || r.title).split(":")[0].trim()).join(", ") + (res.length > 2 ? ` ve ${res.length - 2} düello daha` : "") + ". Sonuçlara bak.").slice(0, 180), url: "./#duello", _all: list });
+  }
+  for (const r of send) {
     const mine = (subs || []).filter((s: any) => s.user_id === r.user_id);
     for (const s of mine) {
       try {
@@ -31,7 +40,7 @@ Deno.serve(async (req) => {
         if (e?.statusCode === 404 || e?.statusCode === 410) { await sb.from("push_subs").delete().eq("id", s.id); dead++; }
       }
     }
-    if (r.kind !== "test") await sb.from("push_log").upsert({ user_id: r.user_id, kind: r.kind, ref: r.ref }, { onConflict: "user_id,kind,ref", ignoreDuplicates: true });
+    if (r.kind !== "test") for (const x of r._all || [r]) await sb.from("push_log").upsert({ user_id: x.user_id, kind: x.kind, ref: x.ref }, { onConflict: "user_id,kind,ref", ignoreDuplicates: true });
   }
   return new Response(JSON.stringify({ due: rows.length, sent, dead }), { headers: { "Content-Type": "application/json" } });
 });
