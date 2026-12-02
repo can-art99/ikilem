@@ -431,15 +431,17 @@ const avParse = v => { const m = /^(i|l):([^:]+):(#[0-9a-f]{6})$/.exec(v || '');
 const avHtml = (v, uname, cls) => { const a = avParse(v); if (!a) return ''; return `<span class="uav ${cls || ''}" style="--ac:${a.c}" aria-hidden="true">${a.m === 'i' ? ico(AV_ICONS[a.v] || 'star') : esc(a.v)}</span>`; };
 const hasImg = w => /^https:\/\//.test(w.image_url || '');
 // Yüklenemeyen görsel boş kutu olarak kalmasın: yerine baş harf rozeti koyulur, büyütme kapatılır
-document.addEventListener('error', e => {
-  const im = e.target; if (!im || im.tagName !== 'IMG') return;
-  const box = im.closest('.wt, .cth, .th, .gth'); if (!box) return;
+// Bazı kaynaklar kapak yokken hata yerine 1×1 boş görsel döndürür; bunlar da bozuk sayılır
+document.addEventListener('load', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.naturalWidth > 0 && (im.naturalWidth < 30 || im.naturalHeight < 30)) brokenImg(im); }, true);
+document.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG') brokenImg(im); }, true);
+function brokenImg(im) {
+  const box = im.closest('.wt, .cth, .th, .gth, .media'); if (!box) return;
   const t = box.dataset.zt || im.alt || '';
   // Liderler gibi .media kutularında kutu yerinde kalır, içine baş harf yazılır (yoksa satır düzeni kayar)
   if (box.classList.contains('media')) { im.remove(); box.removeAttribute('data-zoom'); box.classList.remove('zb'); if (!box.querySelector('.ph')) { const p = document.createElement('span'); p.className = 'ph'; p.setAttribute('aria-hidden', 'true'); p.textContent = ini(t); box.appendChild(p); } return; }
   const sp = document.createElement('span'); sp.className = box.className.replace(/\bzb\b/, '') + ' ph lt'; sp.setAttribute('aria-hidden', 'true');
   if (box.style.cssText) sp.style.cssText = box.style.cssText; sp.textContent = t ? ini(t) : ''; box.replaceWith(sp);
-}, true);
+}
 // Yabancı filmlerde uluslararası ad parantez içinde (aramada da kullanılır)
 const otH = x => x && x.orig_title ? ` <span class="ot">(${esc(x.orig_title)})</span>` : '';
 const zAttr = w => `data-zoom="${esc(w.image_url)}" data-zt="${esc(w.title)}" data-zc="${esc(w.image_source || '')}" aria-label="${esc(w.title)} görselini büyüt"`;
