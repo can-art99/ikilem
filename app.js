@@ -883,7 +883,7 @@ async function rHealth() {
     ${st.maintenance || st.duels_paused || st.national_paused ? `<div class="hrow warn"><div><b>${[st.maintenance && 'Bakım modu açık', st.duels_paused && 'Düello oylaması durduruldu', st.national_paused && 'Türkiye oylaması durduruldu'].filter(Boolean).join(' · ')}</b><p class="mut sm0">Denetim sekmesindeki Site kontrolünden açabilirsin.</p></div></div>` : ''}
     <details class="hjobs" ${bad.length ? 'open' : ''}><summary>Arka plan işleri (${jobs.length})</summary>
     ${jobs.map(j => { const m = JOBS[j.name] || { l: j.name, d: '' }, f = j.last_status === 'failed';
-      return `<div class="hrow ${f ? 'bad' : ''}"><div><b><i class="hd ${f ? 'r' : j.last_status ? 'g' : ''}"></i>${esc(m.l)}</b><p class="mut sm0">${esc(m.d)} Son çalışma: ${tm(j.last_at)}${f ? ` · son 10 çalışmanın ${j.fails}'i hatalı` : ''}.</p>
+      return `<div class="hrow ${f ? 'bad' : ''}"><div><b><i class="hdot ${f ? 'r' : j.last_status ? 'g' : ''}"></i>${esc(m.l)}</b><p class="mut sm0">${esc(m.d)} Son çalışma: ${tm(j.last_at)}${f ? ` · son 10 çalışmanın ${j.fails}'i hatalı` : ''}.</p>
         ${f ? `<p class="herr">${esc(errTr(j.last_msg))}</p><details class="htech"><summary>Teknik ayrıntı</summary><code>${esc(j.last_msg || '')}</code></details>` : ''}</div>
         ${m.fix ? `<button class="btn ${f ? '' : 'ghost'} sm" type="button" data-hfix="${m.fix}">${m.fl}</button>` : ''}</div>`; }).join('')}</details>
     <p class="msg" id="hmsg" role="status"></p>`;
