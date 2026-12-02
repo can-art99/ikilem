@@ -663,6 +663,19 @@ async function rKesfet() {
   if (ui.v === 'duello') paintKesfet();
 }
 function refreshPts() { const k = todayKey(); if (ui.ptsDay === k) return; ui.ptsDay = k; setTimeout(async () => { try { await api.myPoints(); } catch (e) { } renderUser(); }, 400); }
+// Oy verilen düello sonucu birkaç saniye gösterilir, sonra listenin altındaki "Oy verdiklerin" bölümüne kayar
+function sinkLater(id) {
+  clearTimeout(ui.sinkT);
+  ui.sinkT = setTimeout(() => {
+    if (ui.v !== 'duello' || ui.dtab === 'cup' || ui.cupPlay) return;
+    const el = document.querySelector(`#live .duel[data-id="${id}"], #feat .duel[data-id="${id}"]`); if (!el) return;
+    // Kullanıcı o kartla uğraşıyorsa (neden seçtiler, paylaş, yazı) bekle
+    if (el.contains(document.activeElement) && document.activeElement !== document.body && !document.activeElement.classList.contains('pick')) return sinkLater(id);
+    const d = (ui.active || []).find(x => String(x.id) === String(id)); if (!d || !d.mine) return; // oy geri alındıysa yerinde kalsın
+    if (document.querySelector('.ov.on') || el.querySelector('input:focus, textarea:focus')) return sinkLater(id);
+    el.classList.add('gone'); setTimeout(paintKesfet, 220);
+  }, 3500);
+}
 function paintKesfet() {
   const grp = GROUPS.find(g => g.k === ui.fg), inF = d => !grp || (ui.f === 'all' ? grp.cats.includes(d.a.category) : d.a.category === ui.f);
   // Oy verilmemiş düellolar önce, oy verilenler en alta (kendi içinde bitiş saatine göre)
@@ -1099,7 +1112,7 @@ async function vote(id, c) {
   if (!api.me()) { ui.after = () => vote(id, c); openAuth('up'); return; }
   d.mine = c; d['votes_' + c]++; swap(d, true); if (ui.cupPlay) paintCup(); SND.play('tick');
   document.querySelectorAll(`.duel[data-id="${d.id}"] .side.s${c}`).forEach(e => e.classList.add('pop'));
-  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() });  } catch (e) {
+  try { await api.vote(id, c); refreshPts(); (ui.dv = ui.dv || []).push({ duel: d, choice: c, created_at: new Date().toISOString() }); sinkLater(d.id); } catch (e) {
     d['votes_' + c]--;
     // Daha önce (ör. başka cihazdan) oy verilmişse: geri alma, kayıtlı oyu ve sonuçları göster
     if (/votes_pkey|duplicate key/i.test(e.message || '') && api.myVote) { try { const was = await api.myVote(id); if (was) { d.mine = was; swap(d, false); toast('Bu düelloya daha önce oy vermişsin. Sonuçlar açıldı.'); return; } } catch (e2) { } }
