@@ -200,6 +200,9 @@ function demoApi() {
     addDuel: async (a, b, h, f) => { if (f) S.duels.forEach(d => { d.featured = false; }); mk(a, b, h, f); },
     closeDuel: async id => { const d = S.duels.find(x => x.id === id); if (d) close(d); },
     expire: async () => { S.duels.forEach(d => { if (d.status === 'active' && d.ends_at <= Date.now()) close(d); }); },
+    health: async () => ({ overdue: 0, active: (S.duels || []).length, site: S.site || {}, jobs: [] }),
+    fix: async () => 'Önizlemede çalışmaz.',
+    endDuel: async () => 'Önizlemede çalışmaz.',
     siteStatus: async () => S.site || (S.site = { maintenance: false, duels_paused: false, national_paused: false }),
     siteSet: async (k, on, m) => { const x = S.site || (S.site = {}); if (k === 'maintenance') { x.maintenance = on; x.maintenance_msg = m || null; } else x[k === 'duels' ? 'duels_paused' : 'national_paused'] = on; return { ...x }; },
     resetNational: async () => 0,
@@ -335,6 +338,9 @@ async function sbApi() {
     getKeys: async () => ok(await sb.rpc('admin_get_keys')),
     setKey: async (n, v) => { ok(await sb.rpc('admin_set_key', { p_name: n, p_value: v })); },
     siteStatus: async () => ok(await sb.rpc('site_status')),
+    health: async () => ok(await sb.rpc('admin_health')),
+    fix: async a => ok(await sb.rpc('admin_fix', { p_action: a })),
+    endDuel: async (id, cancel) => ok(await sb.rpc('admin_end_duel', { p_id: id, p_cancel: !!cancel })),
     siteSet: async (k, on, m) => ok(await sb.rpc('admin_site_set', { p_key: k, p_on: on, p_msg: m || null })),
     resetNational: async tid => ok(await sb.rpc('admin_reset_national', { p_topic: tid || null })),
     pool: async () => ({ rows: ok(await sb.rpc('admin_pool')), cfg: ok(await sb.rpc('admin_auto_get')) }),
@@ -847,7 +853,50 @@ async function fillTList() {
   updTCount();
 }
 function updTCount() { const n = document.querySelectorAll('#tlist input:checked').length, need = +$('#tsize').value; $('#tcount').textContent = `${n} / ${need} seçildi`; }
+/* ---------- Sistem sağlığı: arka plan işleri ve hızlı müdahale ---------- */
+const JOBS = {
+  'ikilem-close-duels': { l: 'Düello sonuçlandırma', d: 'Süresi dolan düelloları her dakika kapatır, kazananı belirler, yıldızları dağıtır.', fix: 'close', fl: 'Şimdi sonuçlandır', crit: true },
+  'ikilem-auto-duels': { l: 'Otomatik düello açma', d: 'Otomatik düello açıksa 20 dakikada bir eksik düelloları tamamlar.', fix: 'autofill', fl: 'Şimdi çalıştır' },
+  'ikilem-advance-tournaments': { l: 'Kupa turları', d: 'Kupa eşleşmeleri bitince bir sonraki tura geçirir.', fix: 'advance', fl: 'Şimdi çalıştır', crit: true },
+  'ikilem-push': { l: 'Bildirim gönderme', d: 'Düello sonuçlarını bildirimleri açık kullanıcılara 5 dakikada bir gönderir.', fix: 'push', fl: 'Şimdi gönder' },
+  'ikilem-push-daily': { l: 'Günün düellosu bildirimi', d: 'Her sabah günün düellosunu duyurur.' },
+  'ikilem-push-clean': { l: 'Bildirim temizliği', d: 'Geçersiz bildirim kayıtlarını siler.' },
+  'ikilem-flag-bursts': { l: 'Şüpheli oy denetimi', d: 'Aynı ağdan yığılan oyları karantinaya alır.' },
+  'ikilem-fill-images': { l: 'Görsel arama', d: 'Görseli eksik eserlere görsel bulur.', fix: 'images', fl: 'Şimdi ara' },
+  'ikilem-copy-images': { l: 'Görsel eşleme', d: 'Aynı eserin görselini düello ve Türkiye listesi arasında paylaştırır.' },
+  'ikilem-clean-visits': { l: 'Ziyaret temizliği', d: 'Eski ziyaret kayıtlarını siler.' },
+  'ikilem-cron-log-cleanup': { l: 'Kayıt temizliği', d: 'Eski iş kayıtlarını siler.' },
+  'ikilem-trq': { l: 'Kitap kapağı yenileme', d: 'Kitap kapaklarını Türkçe baskılarla değiştiren geçici iş.' },
+  'ikilem-ft': { l: 'Film adları', d: 'Geçici iş.' },
+};
+function errTr(m) { m = String(m || ''); if (/does not exist/.test(m)) return 'Kodda bir tablo ya da işlev bulunamıyor (yazılım hatası). Geçici çözüm: düğmeyle elle çalıştırmayı dene; yine olmazsa düzeltilmesi gerekir.';
+  if (/timeout|timed out/i.test(m)) return 'İşlem zaman aşımına uğradı. Bir sonraki çalışmada genelde düzelir.'; if (/permission|yetki/i.test(m)) return 'Yetki hatası.'; if (/duplicate|unique/i.test(m)) return 'Aynı kayıt iki kez eklenmeye çalışıldı; çoğunlukla zararsız.'; return 'Beklenmedik hata.'; }
+async function rHealth() {
+  const el = $('#ahealth'); if (!el) return;
+  let h; try { h = await api.health(); } catch (e) { el.innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; }
+  const jobs = (h.jobs || []).filter(j => j.active !== false), bad = jobs.filter(j => j.last_status === 'failed'), ov = +h.overdue || 0;
+  const ok2 = !bad.length && !ov, st = h.site || {};
+  const tm = t => t ? new Date(t).toLocaleString('tr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  el.innerHTML = `<div class="hsum ${ok2 ? 'ok' : 'bad'}"><b>${ok2 ? 'Her şey yolunda' : 'Dikkat gereken sorun var'}</b><span>${ok2 ? 'Arka plan işleri sorunsuz çalışıyor.' : [ov ? `Süresi dolduğu hâlde kapanmamış ${ov} düello var.` : '', bad.length ? `${bad.length} arka plan işi hata veriyor.` : ''].filter(Boolean).join(' ')}</span>
+    <button class="btn ghost sm" type="button" id="hRef">Yenile</button></div>
+    ${ov ? `<div class="hrow bad"><div><b>Sonuçlanmayı bekleyen düellolar: ${ov}</b><p class="mut sm0">En eskisinin süresi ${tm(h.oldest_overdue)} tarihinde doldu. Kullanıcılar bunları "Sonuçlanıyor…" olarak görür.</p></div><button class="btn sm" type="button" data-hfix="close">Hepsini şimdi sonuçlandır</button></div>` : ''}
+    ${st.maintenance || st.duels_paused || st.national_paused ? `<div class="hrow warn"><div><b>${[st.maintenance && 'Bakım modu açık', st.duels_paused && 'Düello oylaması durduruldu', st.national_paused && 'Türkiye oylaması durduruldu'].filter(Boolean).join(' · ')}</b><p class="mut sm0">Denetim sekmesindeki Site kontrolünden açabilirsin.</p></div></div>` : ''}
+    <details class="hjobs" ${bad.length ? 'open' : ''}><summary>Arka plan işleri (${jobs.length})</summary>
+    ${jobs.map(j => { const m = JOBS[j.name] || { l: j.name, d: '' }, f = j.last_status === 'failed';
+      return `<div class="hrow ${f ? 'bad' : ''}"><div><b><i class="hd ${f ? 'r' : j.last_status ? 'g' : ''}"></i>${esc(m.l)}</b><p class="mut sm0">${esc(m.d)} Son çalışma: ${tm(j.last_at)}${f ? ` · son 10 çalışmanın ${j.fails}'i hatalı` : ''}.</p>
+        ${f ? `<p class="herr">${esc(errTr(j.last_msg))}</p><details class="htech"><summary>Teknik ayrıntı</summary><code>${esc(j.last_msg || '')}</code></details>` : ''}</div>
+        ${m.fix ? `<button class="btn ${f ? '' : 'ghost'} sm" type="button" data-hfix="${m.fix}">${m.fl}</button>` : ''}</div>`; }).join('')}</details>
+    <p class="msg" id="hmsg" role="status"></p>`;
+  const tab = document.querySelector('.atabs [data-at="durum"]'); if (tab) tab.classList.toggle('alert', !ok2);
+}
+document.addEventListener('click', async e => {
+  if (e.target.id === 'hRef') return rHealth();
+  const b = e.target.closest('[data-hfix]'); if (!b) return;
+  if (!await confirmBox({ title: `${b.textContent.trim()}?`, text: 'Bu arka plan işi şimdi elle bir kez çalıştırılacak. Normalde kendiliğinden çalışır; takıldığında kullanılır.' })) return;
+  b.disabled = true; try { const r = await api.fix(b.dataset.hfix); msg($('#hmsg'), r || 'Tamam.', 'ok'); C.clear(); setTimeout(rHealth, 1500); } catch (er) { msg($('#hmsg'), tr(er.message), 'err'); b.disabled = false; }
+});
 async function rStats() {
+  rHealth();
   const el = $('#astats'); if (!el) return;
   let s; try { s = await api.adminStats(); } catch (e) { el.innerHTML = `<p class="empty">${esc(tr(e.message))}</p>`; return; }
   const n = x => Number(x || 0).toLocaleString('tr'), tile = (k, v, sub, ic) => `<div class="stt"><span class="sk">${ic ? ico(ic) : ''}${k}</span><b>${n(v)}</b>${sub ? `<span class="mut">${sub}</span>` : ''}</div>`;
@@ -966,7 +1015,7 @@ async function rTools() {
   await rQuar();
   const [pend, act] = await Promise.all([api.pending(), api.duels('active')]);
   $('#pend').innerHTML = pend.map(p => pRow(p, true)).join('') || '<p class="empty">Onay bekleyen öneri yok.</p>';
-  $('#act').innerHTML = act.map(d => `<div class="prow"><span class="tag">${CATS[d.a.category]}</span><div><b>${esc(d.a.title)}</b> <span class="mut">vs</span> <b>${esc(d.b.title)}</b> <span class="mut">· ${d.votes_a + d.votes_b} oy · <span data-end="${+d.ends_at}"></span></span></div><button class="btn ghost sm" data-endnow="${esc(d.id)}">Şimdi bitir</button></div>`).join('') || '<p class="empty">Açık düello yok.</p>';
+  $('#act').innerHTML = act.map(d => `<div class="prow"><span class="tag">${CATS[d.a.category]}</span><div><b>${esc(d.a.title)}</b> <span class="mut">vs</span> <b>${esc(d.b.title)}</b> <span class="mut">· ${d.votes_a + d.votes_b} oy · <span data-end="${+d.ends_at}"></span></span></div><span class="pbtns"><button class="btn ghost sm" data-endnow="${esc(d.id)}">Şimdi bitir</button><button class="btn ghost sm" data-cancel="${esc(d.id)}">İptal et</button></span></div>`).join('') || '<p class="empty">Açık düello yok.</p>';
 }
 /* ---------- Site durumu: bakım, durdurulan oylamalar ---------- */
 async function loadSite() { try { ui.site = await api.siteStatus() || {}; } catch (e) { ui.site = ui.site || {}; } applySite(); }
@@ -1357,7 +1406,8 @@ document.addEventListener('click', async e => {
     else if (t.dataset.mode) setMode(t.dataset.mode);
     else if (t.dataset.ok) { t.disabled = true; await api.approve(Number(t.dataset.ok) || t.dataset.ok, 24); toast('Öneri onaylandı, düello yayında.'); await render(); }
     else if (t.dataset.no) { t.disabled = true; await api.reject(Number(t.dataset.no) || t.dataset.no); await render(); }
-    else if (t.dataset.endnow) { t.disabled = true; await api.closeDuel(Number(t.dataset.endnow) || t.dataset.endnow); toast('Düello kapatıldı, puanlar güncellendi.'); await render(); }
+    else if (t.dataset.endnow) { if (!await confirmBox({ title: 'Düello şimdi bitirilsin mi?', text: 'Süresi beklenmeden sonuçlandırılır; o ana kadarki oylara göre kazanan belirlenir ve yıldızlar dağıtılır.' })) return; t.disabled = true; await api.closeDuel(Number(t.dataset.endnow) || t.dataset.endnow); toast('Düello kapatıldı, puanlar güncellendi.'); await render(); }
+    else if (t.dataset.cancel) { if (!await confirmBox({ title: 'Düello iptal edilsin mi?', text: 'Düello ve verilen oylar silinir; kimse yıldız kazanmaz ya da kaybetmez. Geri alınamaz.', danger: true, ok: 'İptal et' })) return; t.disabled = true; toast(await api.endDuel(Number(t.dataset.cancel), true)); await render(); }
     else if (t.dataset.cv) await natVote(Number(t.dataset.tp) || t.dataset.tp, Number(t.dataset.cv) || t.dataset.cv);
     else if (t.dataset.act === 'city') openCity();
     else if (t.dataset.act === 'signup') openAuth('up');
